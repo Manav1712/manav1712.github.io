@@ -43,6 +43,62 @@ a {
   outline-offset: 2px;
 }
 
+.page-shell {
+  max-width: 72ch;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+.page-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding-bottom: 16px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--color-surface-raised);
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 4px;
+}
+
+.muted {
+  color: var(--color-text-secondary);
+}
+
+.section-block {
+  margin-top: 32px;
+}
+
+.plain-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: grid;
+  gap: 12px;
+}
+
+.surface-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-surface-raised);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.surface-card h2,
+.surface-card h3 {
+  margin-top: 0;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
