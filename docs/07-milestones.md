@@ -4,12 +4,14 @@
 
 > **Setup already completed on `master` (`bf9eb35`):** Next.js 16 static-export app scaffolded at repository root, dependencies locked (`package-lock.json`, `.nvmrc` = `22`), base tokens/layout/404 in `src/app/`, Playwright smoke tests running against `./out`, PR CI workflow (`.github/workflows/ci.yml`), and manual Pages deploy workflow (`.github/workflows/deploy-pages.yml`). Legacy live site is preserved on `gh-pages` (`8aacde2`; last legacy source `d19facd`).
 
+> **M1 complete on `master` (`d292a1f`, #7):** Home, Files, one work record, a related note, Contact, the résumé page, and Text view export as static HTML. Deep links, browser Back, and JavaScript-off reading are covered by `tests/m1-navigation.spec.ts`. `public/assets/resume.pdf` is a valid placeholder; the real résumé PDF is still collected in M0.3 and checked in M5.4.
+
 ## Milestone Summary
 
 | Milestone | Est. Hours | Deliverable to keep | Pass gate before moving on |
 | --- | ---: | --- | --- |
 | **M0 · Reference and content** | 3–4 | Two reference frames, measurements, route inventory, copy outline | Current site and résumé mapped; four app jobs and first-tap journey agreed |
-| **M1 · Export and navigation** | 5–7 | Working Home → Files → document on a static server | Deep links and browser Back work with JS enabled; document content is readable with JS off |
+| **M1 · Export and navigation** (done, `d292a1f`) | 5–7 | Working Home → Files → document on a static server | Deep links and browser Back work with JS enabled; document content is readable with JS off |
 | **M2 · Home on two screens** | 6–8 | Two polished Home screens with functional links | Physical phone and laptop show name, trace, and résumé; overlay comparison meets geometry targets |
 | **M3 · Files and the trace** | 8–11 | Shareable trace, two work stories, research link, résumé, basic contact | User finds the `800 ms` difference and shares the current selection |
 | **M4 · Notes and Search** | 6–9 | Pinned note, decision notes, search, and entry/return motion | All seven example queries pass; keyboard and cold-link journeys work |
@@ -29,9 +31,9 @@
 
 ### M1 · Deliver one navigable slice
 - [x] **M1.1** *(Setup done in `bf9eb35`)* Known-good legacy deployment recorded (`gh-pages` `8aacde2` / source `d19facd`); Next.js static-export app scaffolded at repo root with locked dependencies and `./out` served over HTTP in Playwright tests.
-- [ ] **M1.2** Add route and app manifests (`src/content/`). Create Home, Files, one work record, Contact, and Text view (`/overview/`) using plain semantic HTML. Place the real résumé PDF at `public/assets/resume.pdf`.
-- [ ] **M1.3** Implement `src/app/[...segments]/page.tsx` static params, per-route metadata, canonical URLs, and enhanced `not-found.tsx` recovery links. Add real `<a href>` links with app-specific accessible names, one visible path back to Home, and logical parent links.
-- [ ] **M1.4** Open a nested URL directly in a new private window, reload it, follow a related note stub with meaningful text, and use browser Back. Verify page titles, URL, focus, and PDF download behavior. *(Base build/E2E PR workflow `.github/workflows/ci.yml` is already active; expand Playwright assertions for these routes.)*
+- [x] **M1.2** *(Done in `d292a1f`, #7)* Route and app manifests live in `src/content/` (`types`, `profile`, `apps`, `documents`, `routes`, `validate`). Semantic HTML covers Home, Files (`/projects/`, including `#work`), the work record `/projects/agent-observability/`, the related note `/notes/why-averages-hid-the-slow-turn/`, Notes (`/notes/`), Contact (`/contact/`), the résumé page (`/cv/`), and Text view (`/overview/`). `public/assets/resume.pdf` is a valid one-page placeholder with selectable text. No real résumé PDF exists in git history; replace the placeholder before M3/M5 (M0.3 collects it, M5.4 verifies it).
+- [x] **M1.3** *(Done in `d292a1f`, #7)* `src/app/[...segments]/page.tsx` sets `dynamicParams = false`, generates the M1 routes, and emits a title, description, and canonical URL per route. `generateStaticParams` runs `validateContentManifest()`. Every nested page has a visible Home link and a logical parent link (`Back to Files` or `Back to Notes`). `not-found.tsx` recovery links go to Home, Files, Contact, and Text view.
+- [x] **M1.4** *(Done in `d292a1f`, #7)* `tests/m1-navigation.spec.ts` opens the nested work URL, reloads it, follows the related note, and uses browser Back. It also checks titles, canonical URLs, keyboard activation, JavaScript-off reading, PDF `Content-Type` plus `%PDF-` bytes, and the 404 recovery links. `.github/workflows/ci.yml` asserts the exported M1 HTML files and `out/assets/resume.pdf`. `npm run verify` passed on `chromium`, `firefox`, `webkit`, and `mobile-webkit`.
 
 ### M2 · Finish the first screen
 - [ ] **M2.1** Produce two original wallpaper crops (portrait + landscape) and four original app faces (plus Résumé and GitHub shortcut icons). Export optimized assets with known dimensions and preview at phone, tablet, and ultrawide sizes.

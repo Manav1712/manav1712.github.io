@@ -7,15 +7,17 @@ ManavOS is a personal portfolio for Manav Jairam (`https://manav1712.github.io`)
 - **Visual target:** iPadOS 26 / iOS 26 dark appearance, default-size colored icons, full-screen apps.
 - **Estimated solo build:** 42–60 focused hours across milestones M0–M7.
 
-## Current Repository State (Setup Complete)
+## Current Repository State (M1 Complete)
 
-The initial development scaffold is already committed at the repository root (not in a `site/` subdirectory, since the legacy Jekyll source was removed in `6c63820` while the live legacy output remains on the `gh-pages` branch at `8aacde2`):
+The app lives at the repository root (not in a `site/` subdirectory). The legacy Jekyll source was removed in `6c63820`; the live legacy output remains on the `gh-pages` branch at `8aacde2`. Milestone 1 (`d292a1f`, #7) added the first navigable slice on top of the `bf9eb35` scaffold.
 
 - **Stack:** Next.js `16.4.6` (App Router, static export), React `19.3.0`, TypeScript `5`, plain CSS with custom properties, `motion` `^14.14.0`, Playwright `^1.65.1`, ESLint `9`.
 - **Node version:** `22` (`.nvmrc`, `engines.node`: `>=22 <23`).
 - **Static export config:** `next.config.ts` sets `output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`.
-- **Base files already present:** `src/app/layout.tsx`, `src/app/globals.css` (initial palette tokens, dark color scheme, focus-visible, reduced-motion), `src/app/page.tsx`, `src/app/not-found.tsx`, `tests/smoke.spec.ts`, `playwright.config.ts`, `public/assets/.gitkeep`.
-- **CI & Deploy workflows:** `.github/workflows/ci.yml` (runs lint, typecheck, build, static export checks, and Playwright across `chromium`, `firefox`, `webkit`, and `mobile-webkit`) and `.github/workflows/deploy-pages.yml` (manual `workflow_dispatch` until M7 cutover).
+- **M1 slice:** Home (`/`), Files (`/projects/`), work record (`/projects/agent-observability/`), Notes (`/notes/`), related note (`/notes/why-averages-hid-the-slow-turn/`), Contact (`/contact/`), résumé page (`/cv/`), Text view (`/overview/`), and `404.html` recovery links. Content records live in `src/content/`; `src/components/PortfolioPage.tsx` renders the catch-all routes.
+- **Résumé PDF:** `public/assets/resume.pdf` is a valid placeholder with selectable text. Replace it with the real résumé before M3/M5.
+- **Tests:** `tests/smoke.spec.ts` and `tests/m1-navigation.spec.ts` run against `./out`.
+- **CI & Deploy workflows:** `.github/workflows/ci.yml` (lint, typecheck, build, M1 export-file checks, and Playwright across `chromium`, `firefox`, `webkit`, and `mobile-webkit`) and `.github/workflows/deploy-pages.yml` (manual `workflow_dispatch` until M7 cutover).
 - **Private design references:** `/references/` is gitignored so OS reference captures stay local and are never committed.
 
 ### Common Commands
