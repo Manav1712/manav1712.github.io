@@ -14,6 +14,7 @@ The original guide assumed keeping the legacy Jekyll site on `master` and scaffo
 - Legacy Jekyll source files were removed in `6c63820` (last legacy Jekyll source commit: `d19facd`).
 - The live legacy built site remains preserved on the `gh-pages` branch (`8aacde2`) for URL auditing and rollback.
 - Next.js, Playwright, `.nvmrc` (`22`), `next.config.ts`, `.github/workflows/ci.yml`, and manual-only `.github/workflows/deploy-pages.yml` were scaffolded at the repo root in `bf9eb35`.
+- M1 (`d292a1f`, #7) added `src/content/`, `src/components/PortfolioPage.tsx`, `src/app/[...segments]/page.tsx`, the semantic slice pages, `tests/m1-navigation.spec.ts`, and a placeholder `public/assets/resume.pdf`.
 - Therefore, all paths below live at repo root (`src/`, `public/`, `out/`, `tests/`), not under `site/`.
 
 ## Planned Directory Structure
@@ -21,17 +22,18 @@ The original guide assumed keeping the legacy Jekyll site on `master` and scaffo
 | Path | Status | Responsibility |
 | --- | --- | --- |
 | `src/app/layout.tsx` | Scaffolded | Shared metadata (`metadataBase: https://manav1712.github.io`), viewport (`viewportFit: "cover"`), semantic navigation, persistent client shell, and motion preference. |
-| `src/app/page.tsx` | Scaffolded | Pre-render Home with real destination links, including a simple text view link (`/overview/`). |
-| `src/app/[...segments]/page.tsx` | Planned | Emit every canonical app, document, and retained legacy HTML route at build time. Resolve the exact same content record for metadata and body. |
-| `src/app/not-found.tsx` | Scaffolded | Clear recovery links to Home, Projects, and Contact. Exports `out/404.html`. |
-| `src/content/` | Planned | Profile, app registry, project records, notes, photo manifest, redirects/aliases, and trace fixtures. Every public object gets a stable ID. |
+| `src/app/page.tsx` | M1 | Pre-renders Home with links to the featured work record, apps, résumé, PDF, and Text view (`/overview/`). |
+| `src/app/[...segments]/page.tsx` | M1 slice | Emits the M1 routes with per-route metadata and canonical URLs. Retained legacy HTML routes remain M7. |
+| `src/app/not-found.tsx` | M1 | Recovery links to Home, Files (`/projects/`), Contact, and Text view. Exports `out/404.html`. |
+| `src/content/` | M1 slice | Profile, app registry, one project, one note, route map, and `validateContentManifest()`. Photos, redirects/aliases, and the interactive trace fixture remain later milestones. |
+| `src/components/PortfolioPage.tsx` | M1 | Shared semantic renderer for the catch-all routes. |
 | `src/components/shell/` | Planned | Home grid, dock, launch overlay, search dialog, and compact toolbar. Single search controller. |
 | `src/components/apps/` | Planned | Files browser, Notes reader, Photos grid/viewer, and Contacts card. Share semantic content across widths. |
-| `src/components/trace/` | Planned | Timeline axis, selectable span rows, and slower-request comparison reading from the shared fixture. |
-| `src/styles/` | Planned (base tokens in `src/app/globals.css`) | Design tokens, responsive layouts, glass/material fallbacks, focus-visible, and reduced-motion rules. |
-| `public/` | Scaffolded (`public/assets/.gitkeep`) | Optimized wallpaper crops, original icon artwork, media, static social preview cards, `assets/resume.pdf`, and preserved legacy asset paths. |
-| `tests/` | Scaffolded (`tests/smoke.spec.ts`) | Playwright route, search, keyboard, motion, screenshot, and legacy-link checks running against `./out`. |
-| `.github/workflows/` | Scaffolded (`ci.yml`, `deploy-pages.yml`) | PR verification (`ci.yml`) kept strictly separate from manual Pages deployment (`deploy-pages.yml`) until M7 cutover. |
+| `src/components/trace/` | Planned | Timeline axis, selectable span rows, and slower-request comparison reading from the shared fixture. M1 renders the same timings as static text inside the work record. |
+| `src/styles/` | M1 reading styles in `src/app/globals.css` | Base tokens, focus-visible, reduced-motion, and the semantic page shell. Visual system, glass, and responsive Home layout remain M2. |
+| `public/` | M1 partial | `public/assets/resume.pdf` is a placeholder PDF. Wallpaper, icons, media, social cards, and preserved legacy asset paths remain later milestones. |
+| `tests/` | M1 partial | `tests/smoke.spec.ts` and `tests/m1-navigation.spec.ts` run against `./out`. Search, motion, screenshot, and legacy-link checks remain later milestones. |
+| `.github/workflows/` | M1 | `ci.yml` verifies the M1 export files and résumé PDF. `deploy-pages.yml` stays manual until M7 cutover. |
 
 ## Content Modeling & Build-Time Validation
 
@@ -88,7 +90,8 @@ export default async function Page({
 ```
 
 - `lookupRoute` calls `notFound()` for missing records.
-- `allPagePaths` includes all canonical and retained legacy HTML routes, excludes `/` (handled by `src/app/page.tsx`), and excludes physical files like `/assets/resume.pdf`.
+- M1 `allPagePaths` emits `/projects/`, `/projects/agent-observability/`, `/notes/`, `/notes/why-averages-hid-the-slow-turn/`, `/contact/`, `/cv/`, and `/overview/`. It excludes `/` (handled by `src/app/page.tsx`) and physical files such as `/assets/resume.pdf`. Retained legacy HTML routes are added in M7.
+- The shipped page also calls `validateContentManifest()` from `generateStaticParams()` and exports `generateMetadata` for the title, description, and canonical URL.
 - Pre-render real headings, body text, and `<a href>` links in static HTML; mount interactive controls as small client components.
 
 ## State, Hydration & Safe-Area Rules
@@ -131,7 +134,7 @@ Treat launch as a migration from the live `gh-pages` site (`8aacde2`). Before cu
 2. `npm run lint` (`eslint .`)
 3. `npm run typecheck` (`next typegen && tsc --noEmit`)
 4. `npm run build` (static export to `./out`)
-5. Verify `out/index.html` and `out/404.html` exist
+5. Verify `out/index.html`, `out/404.html`, `out/projects/index.html`, `out/projects/agent-observability/index.html`, `out/notes/why-averages-hid-the-slow-turn/index.html`, `out/contact/index.html`, `out/cv/index.html`, `out/overview/index.html`, and `out/assets/resume.pdf` exist
 6. `npm run test:e2e` (Playwright starts `python3 -m http.server 4173 --directory out --bind 127.0.0.1` and tests the exported static build — never rely solely on `next dev`)
 
 Manual smoke checks against `./out`:
