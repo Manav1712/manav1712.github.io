@@ -44,6 +44,13 @@ jobs:
         run: |
           test -f out/index.html
           test -f out/404.html
+          test -f out/projects/index.html
+          test -f out/projects/agent-observability/index.html
+          test -f out/notes/why-averages-hid-the-slow-turn/index.html
+          test -f out/contact/index.html
+          test -f out/cv/index.html
+          test -f out/overview/index.html
+          test -f out/assets/resume.pdf
 
       - name: Run Playwright tests against static export
         run: npm run test:e2e
