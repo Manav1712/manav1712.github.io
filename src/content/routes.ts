@@ -30,6 +30,14 @@ const staticRoutes: readonly RouteRecord[] = [
     parentLabel: "Home",
   },
   {
+    kind: "photos",
+    canonicalPath: "/photos/",
+    title: "Photos",
+    description: "Outside work — curated personal photography and stories.",
+    parentPath: "/",
+    parentLabel: "Home",
+  },
+  {
     kind: "contact",
     canonicalPath: "/contact/",
     title: "Contact",

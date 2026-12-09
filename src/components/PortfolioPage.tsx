@@ -1,32 +1,8 @@
 import Link from "next/link";
+import { AppToolbar } from "@/components/shell/AppToolbar";
 import { profile } from "@/content/profile";
 import { getDocumentsByKind, getRelatedDocuments } from "@/content/routes";
 import type { DocumentRecord, RouteRecord } from "@/content/types";
-
-function PageHeader({ record }: { record: RouteRecord }) {
-  const showParentLink = record.parentPath !== "/";
-  const showOverviewLink = record.kind !== "overview";
-
-  return (
-    <header>
-      <nav className="page-nav" aria-label="Page navigation">
-        <Link className="nav-link" href="/">
-          Home
-        </Link>
-        {showParentLink && (
-          <Link className="nav-link" href={record.parentPath}>
-            Back to {record.parentLabel}
-          </Link>
-        )}
-        {showOverviewLink && (
-          <Link className="nav-link" href="/overview/">
-            Text view
-          </Link>
-        )}
-      </nav>
-    </header>
-  );
-}
 
 function FilesIndexView() {
   const projects = getDocumentsByKind("project");
@@ -147,6 +123,23 @@ function DocumentView({ document }: { document: DocumentRecord }) {
         </nav>
       )}
     </article>
+  );
+}
+
+function PhotosView() {
+  return (
+    <section aria-labelledby="photos-heading">
+      <h1 id="photos-heading">Photos</h1>
+      <p className="muted">
+        Outside work — curated personal photography and captions are scheduled for Milestone 5.
+      </p>
+      <div className="surface-card section-block">
+        <h2>Album preview</h2>
+        <p className="muted">
+          6–9 personal photographs with captions and a full-screen contain-fit viewer will live here.
+        </p>
+      </div>
+    </section>
   );
 }
 
@@ -277,6 +270,16 @@ function OverviewView() {
           ))}
         </ul>
 
+        <h2>Photos</h2>
+        <ul className="plain-list">
+          <li>
+            <Link className="nav-link" href="/photos/">
+              Photos album
+            </Link>
+            <span className="muted"> — Outside work photography.</span>
+          </li>
+        </ul>
+
         <h2>Contact & Résumé</h2>
         <ul className="plain-list">
           <li>
@@ -316,11 +319,12 @@ function OverviewView() {
 
 export function PortfolioPage({ record }: { record: RouteRecord }) {
   return (
-    <div className="page-shell">
-      <PageHeader record={record} />
-      <main>
+    <div className="app-screen">
+      <AppToolbar record={record} />
+      <main className="page-shell">
         {record.kind === "files-index" && <FilesIndexView />}
         {record.kind === "notes-index" && <NotesIndexView />}
+        {record.kind === "photos" && <PhotosView />}
         {record.kind === "document" && <DocumentView document={record.document} />}
         {record.kind === "contact" && <ContactView />}
         {record.kind === "cv" && <CvView />}
