@@ -1,9 +1,21 @@
 import fs from "node:fs";
 import path from "node:path";
-import { apps } from "./apps";
+import { apps, shortcuts } from "./apps";
 import { documents } from "./documents";
 import { profile } from "./profile";
 import { allRoutes, getDocumentById, hasRoute } from "./routes";
+
+const REQUIRED_WALLPAPERS = [
+  "/assets/wallpaper-landscape.webp",
+  "/assets/wallpaper-portrait.webp",
+] as const;
+
+function assertPublicFileExists(publicPath: string, label: string): void {
+  const fullPath = path.join(process.cwd(), "public", publicPath.replace(/^\/+/, ""));
+  if (!fs.existsSync(fullPath)) {
+    throw new Error(`Missing required ${label} at ${fullPath}`);
+  }
+}
 
 export function validateContentManifest(): void {
   const seenPaths = new Set<string>();
@@ -33,10 +45,29 @@ export function validateContentManifest(): void {
     }
   }
 
+  const seenDockOrders = new Set<number>();
   for (const app of apps) {
     if (!hasRoute(app.route)) {
       throw new Error(`App "${app.id}" points to unregistered route: ${app.route}`);
     }
+    if (seenDockOrders.has(app.dockOrder)) {
+      throw new Error(`Duplicate dockOrder "${app.dockOrder}" on app "${app.id}"`);
+    }
+    seenDockOrders.add(app.dockOrder);
+    assertPublicFileExists(app.iconSrc, `app icon for "${app.id}"`);
+  }
+
+  for (const shortcut of shortcuts) {
+    if (!shortcut.external && !hasRoute(shortcut.route)) {
+      throw new Error(
+        `Shortcut "${shortcut.id}" points to unregistered route: ${shortcut.route}`,
+      );
+    }
+    assertPublicFileExists(shortcut.iconSrc, `shortcut icon for "${shortcut.id}"`);
+  }
+
+  for (const wallpaperPath of REQUIRED_WALLPAPERS) {
+    assertPublicFileExists(wallpaperPath, "wallpaper asset");
   }
 
   const seenIds = new Set<string>();

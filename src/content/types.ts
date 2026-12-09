@@ -14,6 +14,7 @@ export type AppRecord = {
   readonly id: string;
   readonly label: string;
   readonly icon: string;
+  readonly iconSrc: string;
   readonly route: string;
   readonly dockOrder: number;
   readonly description: string;
@@ -22,6 +23,7 @@ export type AppRecord = {
 export type ShortcutRecord = {
   readonly id: string;
   readonly label: string;
+  readonly iconSrc: string;
   readonly route: string;
   readonly external: boolean;
   readonly description: string;
@@ -73,6 +75,14 @@ export type RouteRecord =
   | {
       readonly kind: "notes-index";
       readonly canonicalPath: "/notes/";
+      readonly title: string;
+      readonly description: string;
+      readonly parentPath: "/";
+      readonly parentLabel: "Home";
+    }
+  | {
+      readonly kind: "photos";
+      readonly canonicalPath: "/photos/";
       readonly title: string;
       readonly description: string;
       readonly parentPath: "/";

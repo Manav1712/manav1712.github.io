@@ -2,6 +2,33 @@ import type { DocumentRecord } from "./types";
 
 export const documents: readonly DocumentRecord[] = [
   {
+    id: "start-here",
+    kind: "note",
+    title: "Start here",
+    summary:
+      "I build AI infrastructure and tools for the engineers who run it. Background, featured work, and how to reach me.",
+    canonicalPath: "/notes/start-here/",
+    parentPath: "/notes/",
+    parentLabel: "Notes",
+    aliases: ["about", "bio", "intro", "manav", "start here"],
+    relatedIds: ["agent-observability", "why-averages-hid-the-slow-turn"],
+    sections: [
+      {
+        heading: "What I build",
+        paragraphs: [
+          "I build AI infrastructure and developer tools for the engineers who operate multi-step agent systems in production—focusing on observability, routing reliability, and fast debugging workflows.",
+          "Before this, I studied computer science at UC San Diego and worked on convex optimization software at Princeton.",
+        ],
+      },
+      {
+        heading: "Where to look next",
+        paragraphs: [
+          "Open Inside an agent trace in Files for a concrete walkthrough of a latency debugging problem, or grab my résumé PDF and direct contact details from the Home Screen.",
+        ],
+      },
+    ],
+  },
+  {
     id: "agent-observability",
     kind: "project",
     title: "Inside an agent trace",
