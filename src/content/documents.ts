@@ -10,8 +10,18 @@ export const documents: readonly DocumentRecord[] = [
     canonicalPath: "/projects/agent-observability/",
     parentPath: "/projects/",
     parentLabel: "Files",
+    folder: "featured-work",
     aliases: ["latency", "waterfall", "agent observability", "trace"],
     relatedIds: ["why-averages-hid-the-slow-turn"],
+    decisionLead: {
+      role: "I built a session-level trace view so engineers debugging slow or failing turns could inspect individual steps against the same request timeline.",
+      constraint:
+        "Aggregate latency dashboards could show that an agent workflow slowed down, but they could not tell an engineer which step inside a specific turn caused the delay.",
+      decision:
+        "Break each request into aligned child spans on a shared wall-clock axis.",
+      outcome:
+        "Retrieval overhead, model generation time, and post-processing become distinguishable. The timings on this page use synthetic data and do not expose internal telemetry.",
+    },
     traceSummary: {
       disclaimer: "Illustrative trace · synthetic data",
       question: "Where did this request spend 1.2 seconds?",

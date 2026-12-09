@@ -47,6 +47,15 @@ export type TraceSummary = {
   readonly rows: readonly TraceSummaryRow[];
 };
 
+export type FileFolderId = "featured-work" | "research" | "archive";
+
+export type DecisionLead = {
+  readonly role: string;
+  readonly constraint: string;
+  readonly decision: string;
+  readonly outcome: string;
+};
+
 export type DocumentRecord = {
   readonly id: string;
   readonly kind: "project" | "note";
@@ -58,6 +67,8 @@ export type DocumentRecord = {
   readonly aliases: readonly string[];
   readonly sections: readonly DocumentSection[];
   readonly relatedIds: readonly string[];
+  readonly folder?: FileFolderId;
+  readonly decisionLead?: DecisionLead;
   readonly traceSummary?: TraceSummary;
 };
 
