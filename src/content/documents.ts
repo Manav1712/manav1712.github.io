@@ -39,47 +39,20 @@ export const documents: readonly DocumentRecord[] = [
     parentLabel: "Files",
     aliases: ["latency", "waterfall", "agent observability", "trace"],
     relatedIds: ["why-averages-hid-the-slow-turn"],
-    traceSummary: {
-      disclaimer: "Illustrative trace · synthetic data",
-      question: "Where did this request spend 1.2 seconds?",
-      totalMs: 1200,
-      rows: [
-        {
-          id: "retrieve",
-          label: "Retrieve context",
-          startMs: 40,
-          endMs: 240,
-          detail: "200 ms fetching context before the model call.",
-        },
-        {
-          id: "model",
-          label: "Model call",
-          startMs: 260,
-          endMs: 1060,
-          detail: "800 ms, about two-thirds of the 1.2-second request.",
-        },
-        {
-          id: "format",
-          label: "Format response",
-          startMs: 1080,
-          endMs: 1180,
-          detail: "100 ms preparing the result after generation.",
-        },
-      ],
-    },
+    traceFixtureId: "agent-request",
     sections: [
-      {
-        heading: "Why a session-level trace mattered",
-        paragraphs: [
-          "Aggregate latency dashboards could show that an agent workflow slowed down, but they could not tell an engineer which step inside a specific turn caused the delay.",
-          "Breaking each request into aligned child spans on a shared wall-clock axis made it straightforward to distinguish retrieval overhead, model generation time, and post-processing.",
-        ],
-      },
       {
         heading: "Real-world observability work",
         paragraphs: [
           "In production agent observability work, I built a session-level trace view so engineers debugging slow or failing turns could inspect individual steps against the same request timeline instead of correlating raw logs by hand.",
           "The timings above use synthetic data to illustrate the layout without exposing internal telemetry.",
+        ],
+      },
+      {
+        heading: "Why a session-level trace mattered",
+        paragraphs: [
+          "Aggregate latency dashboards could show that an agent workflow slowed down, but they could not tell an engineer which step inside a specific turn caused the delay.",
+          "Breaking each request into aligned child spans on a shared wall-clock axis made it straightforward to distinguish retrieval overhead, model generation time, and post-processing.",
         ],
       },
     ],

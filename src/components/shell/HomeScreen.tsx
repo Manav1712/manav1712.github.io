@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { barBox } from "@/components/trace/geometry";
 import { apps, shortcuts } from "@/content/apps";
 import { profile } from "@/content/profile";
 import { getDocumentById } from "@/content/routes";
+import { agentTrace } from "@/content/trace";
 import { DesktopStatusBar } from "./DesktopStatusBar";
 
 const SPAN_COLOR_CLASS: Record<string, string> = {
@@ -14,6 +16,8 @@ const SPAN_COLOR_CLASS: Record<string, string> = {
 export function HomeScreen() {
   const startHere = getDocumentById("start-here");
   const featuredWork = getDocumentById("agent-observability");
+  const trace =
+    featuredWork?.traceFixtureId === agentTrace.id ? agentTrace : undefined;
   const dockApps = [...apps].sort((a, b) => a.dockOrder - b.dockOrder);
 
   return (
@@ -50,38 +54,31 @@ export function HomeScreen() {
                   <span className="widget-eyebrow widget-eyebrow--files">
                     Files · Agent Trace
                   </span>
-                  {featuredWork.traceSummary && (
+                  {trace && (
                     <span className="widget-trace-total tabular-nums">
-                      {(featuredWork.traceSummary.totalMs / 1000).toFixed(1)} s
+                      {(trace.samples.base.totalMs / 1000).toFixed(1)} s
                     </span>
                   )}
                 </div>
 
                 <h2 className="widget-trace-title">{featuredWork.title}</h2>
-                {featuredWork.traceSummary && (
-                  <p className="widget-trace-question">
-                    {featuredWork.traceSummary.question}
-                  </p>
+                {trace && (
+                  <p className="widget-trace-question">{trace.question}</p>
                 )}
 
-                {featuredWork.traceSummary && (
+                {trace && (
                   <div className="widget-trace-bars" aria-hidden="true">
-                    {featuredWork.traceSummary.rows.map((row) => {
-                      const total = featuredWork.traceSummary!.totalMs;
-                      const leftPct = (row.startMs / total) * 100;
-                      const widthPct = ((row.endMs - row.startMs) / total) * 100;
-                      const durationMs = row.endMs - row.startMs;
+                    {trace.spans.map((span) => {
+                      const total = trace.samples.base.totalMs;
+                      const durationMs = span.base.endMs - span.base.startMs;
 
                       return (
-                        <div key={row.id} className="trace-mini-row">
-                          <span className="trace-mini-label">{row.label}</span>
+                        <div key={span.id} className="trace-mini-row">
+                          <span className="trace-mini-label">{span.label}</span>
                           <div className="trace-mini-track">
                             <span
-                              className={`trace-bar-fill ${SPAN_COLOR_CLASS[row.id] ?? ""}`}
-                              style={{
-                                left: `${leftPct}%`,
-                                width: `${widthPct}%`,
-                              }}
+                              className={`trace-bar-fill ${SPAN_COLOR_CLASS[span.id] ?? ""}`}
+                              style={barBox(span.base.startMs, span.base.endMs, total)}
                             />
                           </div>
                           <span className="trace-mini-ms tabular-nums">
