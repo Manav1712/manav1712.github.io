@@ -1,54 +1,10 @@
 import Link from "next/link";
+import { FilesBrowser } from "@/components/apps/FilesBrowser";
+import { DocumentBody } from "@/components/DocumentBody";
 import { AppToolbar } from "@/components/shell/AppToolbar";
-import { TraceTimeline } from "@/components/trace/TraceTimeline";
 import { profile } from "@/content/profile";
-import { getDocumentsByKind, getRelatedDocuments } from "@/content/routes";
-import type { DocumentRecord, RouteRecord } from "@/content/types";
-
-function FilesIndexView() {
-  const projects = getDocumentsByKind("project");
-
-  return (
-    <section id="work" aria-labelledby="files-heading">
-      <h1 id="files-heading">Files</h1>
-      <p className="muted">
-        Featured engineering work, case studies, and downloadable résumé.
-      </p>
-
-      <section className="section-block" aria-labelledby="featured-work-heading">
-        <h2 id="featured-work-heading">Featured Work</h2>
-        <ul className="plain-list">
-          {projects.map((project) => (
-            <li key={project.id} className="surface-card">
-              <h3>
-                <Link className="nav-link" href={project.canonicalPath}>
-                  {project.title}
-                </Link>
-              </h3>
-              <p className="muted">{project.summary}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="section-block" aria-labelledby="files-resume-heading">
-        <h2 id="files-resume-heading">Documents</h2>
-        <ul className="plain-list">
-          <li>
-            <Link className="nav-link" href={profile.resumePagePath}>
-              Résumé page
-            </Link>
-          </li>
-          <li>
-            <a className="nav-link" href={profile.resumePdfPath}>
-              Download Résumé (PDF)
-            </a>
-          </li>
-        </ul>
-      </section>
-    </section>
-  );
-}
+import { getDocumentsByKind } from "@/content/routes";
+import type { RouteRecord } from "@/content/types";
 
 function NotesIndexView() {
   const notes = getDocumentsByKind("note");
@@ -70,44 +26,6 @@ function NotesIndexView() {
         ))}
       </ul>
     </section>
-  );
-}
-
-function DocumentView({ document }: { document: DocumentRecord }) {
-  const relatedDocuments = getRelatedDocuments(document);
-
-  return (
-    <article>
-      <h1>{document.title}</h1>
-      <p className="muted">{document.summary}</p>
-
-      {document.traceFixtureId && <TraceTimeline />}
-
-      {document.sections.map((section) => (
-        <section key={section.heading} className="section-block">
-          <h2>{section.heading}</h2>
-          {section.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </section>
-      ))}
-
-      {relatedDocuments.length > 0 && (
-        <nav className="section-block" aria-label="Related reading">
-          <h2>Related</h2>
-          <ul className="plain-list">
-            {relatedDocuments.map((related) => (
-              <li key={related.id}>
-                <Link className="nav-link" href={related.canonicalPath}>
-                  {related.title}
-                </Link>
-                <span className="muted"> — {related.summary}</span>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-    </article>
   );
 }
 
@@ -303,14 +221,21 @@ function OverviewView() {
 }
 
 export function PortfolioPage({ record }: { record: RouteRecord }) {
+  if (record.kind === "files-index") {
+    return <FilesBrowser />;
+  }
+
+  if (record.kind === "document" && record.document.kind === "project") {
+    return <FilesBrowser activeDocument={record.document} />;
+  }
+
   return (
     <div className="app-screen">
       <AppToolbar record={record} />
       <main className="page-shell">
-        {record.kind === "files-index" && <FilesIndexView />}
         {record.kind === "notes-index" && <NotesIndexView />}
         {record.kind === "photos" && <PhotosView />}
-        {record.kind === "document" && <DocumentView document={record.document} />}
+        {record.kind === "document" && <DocumentBody document={record.document} />}
         {record.kind === "contact" && <ContactView />}
         {record.kind === "cv" && <CvView />}
         {record.kind === "overview" && <OverviewView />}

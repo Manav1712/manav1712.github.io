@@ -25,7 +25,12 @@ test("navigates Home -> Files -> work record -> related note -> Back -> Home", a
     "https://manav1712.github.io/projects/",
   );
 
-  await page.getByRole("link", { name: "Inside an agent trace" }).click();
+  const projectLink = page.getByRole("link", { name: "Inside an agent trace" });
+  if (!(await projectLink.isVisible())) {
+    await page.getByRole("link", { name: "Featured Work" }).click();
+    await expect(projectLink).toBeVisible();
+  }
+  await projectLink.click();
   await expect(page).toHaveURL(/\/projects\/agent-observability\/$/);
   await expect(page).toHaveTitle("Inside an agent trace · Manav Jairam");
   await expect(

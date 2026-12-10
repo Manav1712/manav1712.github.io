@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { apps, shortcuts } from "./apps";
 import { documents } from "./documents";
+import { isFileFolderId } from "./folders";
 import { profile } from "./profile";
 import { allRoutes, getDocumentById, hasRoute } from "./routes";
 import { agentTrace } from "./trace";
@@ -86,6 +87,23 @@ export function validateContentManifest(): void {
         throw new Error(
           `Document "${doc.id}" references missing relatedId: "${relatedId}"`,
         );
+      }
+    }
+
+    if (doc.kind === "project" && !isFileFolderId(doc.folder)) {
+      throw new Error(`Project "${doc.id}" must name a known folder`);
+    }
+
+    if (doc.kind !== "project" && doc.folder) {
+      throw new Error(`Document "${doc.id}" cannot belong to a Files folder`);
+    }
+
+    if (doc.decisionLead) {
+      const fields = ["role", "constraint", "decision", "outcome"] as const;
+      for (const field of fields) {
+        if (!doc.decisionLead[field].trim()) {
+          throw new Error(`Document "${doc.id}" decision lead is missing ${field}`);
+        }
       }
     }
 
