@@ -37,7 +37,7 @@ test("navigates Home -> Files -> work record -> related note -> Back -> Home", a
     page.getByRole("heading", { level: 1, name: "Inside an agent trace" }),
   ).toBeVisible();
   await expect(page.getByText("Illustrative trace · synthetic data")).toBeVisible();
-  await expect(page.getByText(/Model call/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /Model call/ })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     "https://manav1712.github.io/projects/agent-observability/",

@@ -14,6 +14,7 @@ export type AppRecord = {
   readonly id: string;
   readonly label: string;
   readonly icon: string;
+  readonly iconSrc: string;
   readonly route: string;
   readonly dockOrder: number;
   readonly description: string;
@@ -22,6 +23,7 @@ export type AppRecord = {
 export type ShortcutRecord = {
   readonly id: string;
   readonly label: string;
+  readonly iconSrc: string;
   readonly route: string;
   readonly external: boolean;
   readonly description: string;
@@ -30,21 +32,6 @@ export type ShortcutRecord = {
 export type DocumentSection = {
   readonly heading: string;
   readonly paragraphs: readonly string[];
-};
-
-export type TraceSummaryRow = {
-  readonly id: string;
-  readonly label: string;
-  readonly startMs: number;
-  readonly endMs: number;
-  readonly detail: string;
-};
-
-export type TraceSummary = {
-  readonly disclaimer: string;
-  readonly question: string;
-  readonly totalMs: number;
-  readonly rows: readonly TraceSummaryRow[];
 };
 
 export type FileFolderId = "featured-work" | "research" | "archive";
@@ -69,7 +56,7 @@ export type DocumentRecord = {
   readonly relatedIds: readonly string[];
   readonly folder?: FileFolderId;
   readonly decisionLead?: DecisionLead;
-  readonly traceSummary?: TraceSummary;
+  readonly traceFixtureId?: "agent-request";
 };
 
 export type RouteRecord =
@@ -84,6 +71,14 @@ export type RouteRecord =
   | {
       readonly kind: "notes-index";
       readonly canonicalPath: "/notes/";
+      readonly title: string;
+      readonly description: string;
+      readonly parentPath: "/";
+      readonly parentLabel: "Home";
+    }
+  | {
+      readonly kind: "photos";
+      readonly canonicalPath: "/photos/";
       readonly title: string;
       readonly description: string;
       readonly parentPath: "/";
