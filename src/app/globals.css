@@ -887,6 +887,144 @@ a {
   margin-top: 0;
 }
 
+/* Agent trace reader */
+.trace-specimen {
+  display: grid;
+  gap: 12px;
+}
+
+.trace-specimen h2,
+.trace-specimen p {
+  margin: 0;
+}
+
+.trace-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trace-toggle button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.trace-toggle button[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.trace-body {
+  display: grid;
+  gap: 16px;
+}
+
+.trace-chart,
+.trace-rows,
+.trace-readout {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.trace-legend {
+  color: var(--color-text-secondary);
+}
+
+.trace-axis {
+  padding: 0 10px;
+}
+
+.trace-axis-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.trace-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label time"
+    "track track";
+  gap: 6px 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trace-row[aria-pressed="true"] {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.trace-row-label {
+  grid-area: label;
+  line-height: 1.2;
+}
+
+.trace-row-ms {
+  grid-area: time;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.trace-track {
+  grid-area: track;
+  position: relative;
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.trace-track--compare {
+  height: 22px;
+}
+
+.trace-span-bar {
+  position: absolute;
+  height: 8px;
+  border-radius: 999px;
+  min-width: 4px;
+}
+
+.trace-track:not(.trace-track--compare) .trace-span-bar {
+  top: 1px;
+}
+
+.trace-span-bar[data-layer="upper"] {
+  top: 2px;
+}
+
+.trace-span-bar[data-layer="lower"] {
+  bottom: 2px;
+}
+
+@media (min-width: 700px) {
+  .trace-body {
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 20rem);
+    align-items: start;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

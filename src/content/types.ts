@@ -34,21 +34,6 @@ export type DocumentSection = {
   readonly paragraphs: readonly string[];
 };
 
-export type TraceSummaryRow = {
-  readonly id: string;
-  readonly label: string;
-  readonly startMs: number;
-  readonly endMs: number;
-  readonly detail: string;
-};
-
-export type TraceSummary = {
-  readonly disclaimer: string;
-  readonly question: string;
-  readonly totalMs: number;
-  readonly rows: readonly TraceSummaryRow[];
-};
-
 export type DocumentRecord = {
   readonly id: string;
   readonly kind: "project" | "note";
@@ -60,7 +45,7 @@ export type DocumentRecord = {
   readonly aliases: readonly string[];
   readonly sections: readonly DocumentSection[];
   readonly relatedIds: readonly string[];
-  readonly traceSummary?: TraceSummary;
+  readonly traceFixtureId?: "agent-request";
 };
 
 export type RouteRecord =

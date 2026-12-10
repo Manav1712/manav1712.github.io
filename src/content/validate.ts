@@ -4,6 +4,7 @@ import { apps, shortcuts } from "./apps";
 import { documents } from "./documents";
 import { profile } from "./profile";
 import { allRoutes, getDocumentById, hasRoute } from "./routes";
+import { agentTrace } from "./trace";
 
 const REQUIRED_WALLPAPERS = [
   "/assets/wallpaper-landscape.webp",
@@ -88,17 +89,14 @@ export function validateContentManifest(): void {
       }
     }
 
-    if (doc.traceSummary) {
-      const { totalMs, rows } = doc.traceSummary;
-      for (const row of rows) {
-        if (row.startMs < 0 || row.endMs <= row.startMs || row.endMs > totalMs) {
-          throw new Error(
-            `Trace row "${row.id}" in "${doc.id}" has invalid bounds (${row.startMs}..${row.endMs} vs ${totalMs})`,
-          );
-        }
-      }
+    if (doc.traceFixtureId && doc.traceFixtureId !== agentTrace.id) {
+      throw new Error(
+        `Document "${doc.id}" references unknown trace fixture "${doc.traceFixtureId}"`,
+      );
     }
   }
+
+  validateAgentTrace();
 
   const resumeFile = path.join(
     process.cwd(),
@@ -107,5 +105,78 @@ export function validateContentManifest(): void {
   );
   if (!fs.existsSync(resumeFile)) {
     throw new Error(`Missing required résumé PDF at ${resumeFile}`);
+  }
+}
+
+function assertTraceWindow(
+  spanId: string,
+  sample: string,
+  startMs: number,
+  endMs: number,
+  axisMs: number,
+): void {
+  if (startMs < 0 || endMs <= startMs || endMs > axisMs) {
+    throw new Error(
+      `Trace span "${spanId}" in sample "${sample}" has invalid bounds (${startMs}..${endMs} vs ${axisMs})`,
+    );
+  }
+}
+
+function validateAgentTrace(): void {
+  const baseAxis = agentTrace.samples.base.totalMs;
+  const slowAxis = agentTrace.samples.slow.totalMs;
+  const slowdownMs = 800;
+
+  if (baseAxis !== 1200 || slowAxis !== 2000 || slowAxis - baseAxis !== slowdownMs) {
+    throw new Error("Trace axes must be 1,200 ms and 2,000 ms, 800 ms apart");
+  }
+
+  const expectedIds = ["retrieve", "model", "format"] as const;
+  const spanIds = agentTrace.spans.map((span) => span.id);
+  if (
+    spanIds.length !== expectedIds.length ||
+    expectedIds.some((id, index) => spanIds[index] !== id)
+  ) {
+    throw new Error(`Trace spans must be ${expectedIds.join(", ")}`);
+  }
+
+  const observability = documents.find((doc) => doc.id === "agent-observability");
+  if (observability?.traceFixtureId !== agentTrace.id) {
+    throw new Error(
+      'Document "agent-observability" must reference the agent trace fixture',
+    );
+  }
+
+  for (const span of agentTrace.spans) {
+    assertTraceWindow(span.id, "base", span.base.startMs, span.base.endMs, baseAxis);
+    assertTraceWindow(span.id, "slow", span.slow.startMs, span.slow.endMs, slowAxis);
+
+    const baseDuration = span.base.endMs - span.base.startMs;
+    const slowDuration = span.slow.endMs - span.slow.startMs;
+
+    const specimenColors = {
+      retrieve: "#78cbbf",
+      model: "#a19af4",
+      format: "#f3b36b",
+    } as const;
+    if (span.color !== specimenColors[span.id]) {
+      throw new Error(
+        `Trace span "${span.id}" must use specimen color ${specimenColors[span.id]}`,
+      );
+    }
+
+    if (span.id === "retrieve" || span.id === "format") {
+      if (baseDuration !== slowDuration) {
+        throw new Error(
+          `Trace span "${span.id}" must keep the same duration in both samples`,
+        );
+      }
+    }
+
+    if (span.id === "model" && slowDuration - baseDuration !== slowdownMs) {
+      throw new Error(
+        `Model span must grow by the full ${slowdownMs} ms slowdown (grew by ${slowDuration - baseDuration} ms)`,
+      );
+    }
   }
 }

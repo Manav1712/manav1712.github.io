@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AppToolbar } from "@/components/shell/AppToolbar";
+import { TraceTimeline } from "@/components/trace/TraceTimeline";
 import { profile } from "@/content/profile";
 import { getDocumentsByKind, getRelatedDocuments } from "@/content/routes";
 import type { DocumentRecord, RouteRecord } from "@/content/types";
@@ -80,23 +81,7 @@ function DocumentView({ document }: { document: DocumentRecord }) {
       <h1>{document.title}</h1>
       <p className="muted">{document.summary}</p>
 
-      {document.traceSummary && (
-        <section className="section-block surface-card" aria-labelledby="trace-summary-heading">
-          <p className="muted">{document.traceSummary.disclaimer}</p>
-          <h2 id="trace-summary-heading">{document.traceSummary.question}</h2>
-          <p className="tabular-nums">
-            Total wall-clock request time: {document.traceSummary.totalMs} ms
-          </p>
-          <ul className="plain-list">
-            {document.traceSummary.rows.map((row) => (
-              <li key={row.id} className="tabular-nums">
-                <strong>{row.label}</strong> ({row.startMs}–{row.endMs} ms,{" "}
-                {row.endMs - row.startMs} ms): {row.detail}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {document.traceFixtureId && <TraceTimeline />}
 
       {document.sections.map((section) => (
         <section key={section.heading} className="section-block">
