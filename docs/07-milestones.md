@@ -6,13 +6,15 @@
 
 > **M1 complete on `master` (`d292a1f`, #7):** Home, Files, one work record, a related note, Contact, the résumé page, and Text view export as static HTML. Deep links, browser Back, and JavaScript-off reading are covered by `tests/m1-navigation.spec.ts`. `public/assets/resume.pdf` is a valid placeholder; the real résumé PDF is still collected in M0.3 and checked in M5.4.
 
+> **M2 complete on `master` (`b029361`, #9):** Phone and laptop Home screens ship with the valley wallpaper, Profile and Trace widgets, Résumé and GitHub shortcuts, and a four-icon dock. Manual phone and laptop checks passed (name, trace, and résumé). Geometry was measured in `tests/m2-home.spec.ts`. Icons are stock macOS-style PNGs by choice, and there was no private OS overlay.
+
 ## Milestone Summary
 
 | Milestone | Est. Hours | Deliverable to keep | Pass gate before moving on |
 | --- | ---: | --- | --- |
 | **M0 · Reference and content** | 3–4 | Two reference frames, measurements, route inventory, copy outline | Current site and résumé mapped; four app jobs and first-tap journey agreed |
 | **M1 · Export and navigation** (done, `d292a1f`) | 5–7 | Working Home → Files → document on a static server | Deep links and browser Back work with JS enabled; document content is readable with JS off |
-| **M2 · Home on two screens** | 6–8 | Two polished Home screens with functional links | Physical phone and laptop show name, trace, and résumé; overlay comparison meets geometry targets |
+| **M2 · Home on two screens** (done, `b029361`) | 6–8 | Two polished Home screens with functional links | Physical phone and laptop show name, trace, and résumé; overlay comparison meets geometry targets |
 | **M3 · Files and the trace** | 8–11 | Shareable trace, two work stories, research link, résumé, basic contact | User finds the `800 ms` difference and shares the current selection |
 | **M4 · Notes and Search** | 6–9 | Pinned note, decision notes, search, and entry/return motion | All seven example queries pass; keyboard and cold-link journeys work |
 | **M5 · Photos and personal content** | 5–7 | Curated album, Wrapped note, finished contact card | All assets are yours or cleared, captions are real, and contact links are verified |
@@ -36,10 +38,10 @@
 - [x] **M1.4** *(Done in `d292a1f`, #7)* `tests/m1-navigation.spec.ts` opens the nested work URL, reloads it, follows the related note, and uses browser Back. It also checks titles, canonical URLs, keyboard activation, JavaScript-off reading, PDF `Content-Type` plus `%PDF-` bytes, and the 404 recovery links. `.github/workflows/ci.yml` asserts the exported M1 HTML files and `out/assets/resume.pdf`. `npm run verify` passed on `chromium`, `firefox`, `webkit`, and `mobile-webkit`.
 
 ### M2 · Finish the first screen
-- [ ] **M2.1** Produce two original wallpaper crops (portrait + landscape) and four original app faces (plus Résumé and GitHub shortcut icons). Export optimized assets with known dimensions and preview at phone, tablet, and ultrawide sizes.
-- [ ] **M2.2** Implement design tokens, responsive Home grid, two linked widgets, two shortcuts, and four-icon dock. Provide accessible labels (`aria-label`), pointer tooltips, and visible focus rings on dock icons. Give every tile a working destination.
-- [ ] **M2.3** Configure safe-area spacing, `>= 44 × 44px` minimum targets, keyboard tab order, responsive typography, and short-height (`< 520px`) overflow. Pin the dock to Home on tablets; inside apps use the common toolbar and Home control.
-- [ ] **M2.4** Overlay-compare both target frames (`390 × 844`, `1180 × 820`) against the OS references. Tune margins, icon scale, and dock position before adding extra effects. Record what was measured and any intentional deviations.
+- [x] **M2.1** *(Done in `b029361`, #9)* Wallpaper crops: `public/assets/wallpaper-landscape.webp` (`2560 × 1440`) and `wallpaper-portrait.webp` (`1170 × 1996`). Six `256 × 256` icons in `public/assets/icons/`. The wallpaper is the supplied valley illustration. Icons are stock macOS-style PNGs, chosen instead of original faces.
+- [x] **M2.2** *(Done in `b029361`, #9)* Design tokens and the responsive Home grid live in `src/app/globals.css` and `src/components/shell/HomeScreen.tsx`. Profile and Trace widgets, Résumé and GitHub shortcuts, and the four-icon dock each link somewhere. Dock icons have `aria-label`s, pointer tooltips, and visible focus rings.
+- [x] **M2.3** *(Done in `b029361`, #9)* Safe-area spacing, `>= 44 × 44px` targets, tab order, responsive type, and short-height scrolling are in the Home CSS and `tests/m2-home.spec.ts`. The dock stays on Home. Inside apps, `AppToolbar` provides Home and parent links.
+- [x] **M2.4** *(Done in `b029361`, #9; manual check accepted)* Geometry recorded for `390 × 844` and `1180 × 820` in the #9 description and Playwright tests. Phone and laptop manual checks passed. No private OS reference frames were available for an overlay compare.
 
 ### M3 · Ship the flagship as a standalone link
 - [ ] **M3.1** Build Files sidebar, item list, and document preview using one shared content renderer across widths. Present role, constraint, decision, and outcome above the long narrative.
