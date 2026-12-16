@@ -168,5 +168,151 @@ test("trace explanation stays in the static page with JavaScript disabled", asyn
     "/notes/why-averages-hid-the-slow-turn/",
   );
 
+  await page.goto("/projects/agent-observability/?sample=slow&span=retrieve");
+  await expect(
+    page.getByText("Model call. 800 ms, about two-thirds of the 1.2-second request."),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      "Retrieval stays at 200 ms in both requests. It adds none of the 800 ms difference.",
+    ),
+  ).toHaveCount(0);
+
   await context.close();
+});
+
+function isWebKitPrefetchNoise(message: string): boolean {
+  return message.includes("access control checks");
+}
+
+test("deep link restores the slow retrieve span after refresh", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => {
+    if (!isWebKitPrefetchNoise(err.message)) {
+      errors.push(err.message);
+    }
+  });
+  page.on("console", (msg) => {
+    if (msg.type() !== "error" || isWebKitPrefetchNoise(msg.text())) {
+      return;
+    }
+    errors.push(msg.text());
+  });
+
+  await page.goto("/projects/agent-observability/?sample=slow&span=retrieve");
+  await expect(page.getByRole("button", { name: "Compare slower request" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByRole("button", { name: /Retrieve context/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator(".trace-detail")).toHaveText(
+    "Retrieval stays at 200 ms in both requests. It adds none of the 800 ms difference.",
+  );
+
+  await page.reload();
+  await expect(page.locator(".trace-detail")).toHaveText(
+    "Retrieval stays at 200 ms in both requests. It adds none of the 800 ms difference.",
+  );
+  expect(errors).toEqual([]);
+});
+
+test("unknown trace query values fall back to the default span", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+
+  await page.goto("/projects/agent-observability/?sample=nope&span=bogus");
+  await expect(page.getByRole("button", { name: "1.2 s request" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByRole("button", { name: /Model call/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator(".trace-detail")).toHaveText(
+    "Model call. 800 ms, about two-thirds of the 1.2-second request.",
+  );
+  await expect(page).toHaveURL(/\/projects\/agent-observability\/$/);
+  expect(errors).toEqual([]);
+});
+
+test("span selection updates the query without a new history entry", async ({ page }) => {
+  await page.goto("/projects/");
+  if ((page.viewportSize()?.width ?? 0) < 700) {
+    await page.goto("/projects/#featured-work");
+  }
+
+  await page.getByRole("link", { name: "Inside an agent trace" }).click();
+  await expect(page).toHaveURL(/\/projects\/agent-observability\/$/);
+
+  const lengthBefore = await page.evaluate(() => history.length);
+  await page.getByRole("button", { name: /Retrieve context/ }).click();
+  await expect(page).toHaveURL(/[?&]sample=base(?:&|$)/);
+  await expect(page).toHaveURL(/[?&]span=retrieve(?:&|$)/);
+  expect(await page.evaluate(() => history.length)).toBe(lengthBefore);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/projects\/(?:#featured-work)?$/);
+  await expect(page).not.toHaveURL(/agent-observability/);
+});
+
+test("copy link writes the current selection", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "clipboard permissions are granted in Chromium");
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/projects/agent-observability/");
+
+  await page.getByRole("button", { name: "Copy link" }).click();
+  await expect(page.getByText("Link copied")).toBeVisible();
+  const defaultLink = await page.evaluate(() => navigator.clipboard.readText());
+  expect(defaultLink).toContain("/projects/agent-observability/");
+  expect(defaultLink).toContain("sample=base");
+  expect(defaultLink).toContain("span=model");
+  await expect(page).toHaveURL(/\/projects\/agent-observability\/$/);
+
+  await page.getByRole("button", { name: "Compare slower request" }).click();
+  await page.getByRole("button", { name: /Retrieve context/ }).click();
+  await page.getByRole("button", { name: "Copy link" }).click();
+  await expect(page.getByText("Link copied")).toBeVisible();
+  const sharedLink = await page.evaluate(() => navigator.clipboard.readText());
+  expect(sharedLink).toContain("sample=slow");
+  expect(sharedLink).toContain("span=retrieve");
+});
+
+test("copy link shows a selectable URL when the clipboard rejects", async ({ page }) => {
+  await page.addInitScript(() => {
+    const rejectWrite = () => Promise.reject(new Error("denied"));
+    const clipboard = { writeText: rejectWrite };
+    try {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: clipboard,
+      });
+    } catch {
+      Object.assign(navigator, { clipboard });
+    }
+  });
+
+  await page.goto("/projects/agent-observability/?sample=slow&span=model");
+  await page.getByRole("button", { name: "Copy link" }).click();
+
+  const fallback = page.getByRole("textbox", { name: "Shareable trace link" });
+  await expect(fallback).toBeVisible();
+  await expect(fallback).toHaveValue(/sample=slow/);
+  await expect(fallback).toHaveValue(/span=model/);
+  await expect(fallback).toHaveAttribute("readonly", "");
+  await expect
+    .poll(() =>
+      fallback.evaluate((element) => {
+        const field = element as HTMLInputElement;
+        return (field.selectionEnd ?? 0) - (field.selectionStart ?? 0);
+      }),
+    )
+    .toBeGreaterThan(0);
+  await expect(page.getByText("Link copied")).toHaveCount(0);
 });

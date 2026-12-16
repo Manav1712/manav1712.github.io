@@ -19,21 +19,26 @@ test("files index shows the three folders and files the observability project", 
   const width = await viewportWidth(page);
   const projectLink = page.getByRole("link", { name: "Inside an agent trace" });
 
+  const gatewayLink = page.getByRole("link", { name: "A shared agent gateway" });
+  const researchLink = page.getByRole("link", { name: "Convex optimization under uncertainty" });
+
   if (width < 700) {
     await expect(page.locator("#featured-work")).toBeHidden();
     await page.goto("/projects/#research");
-    await expect(page.getByText("Nothing in Research yet.")).toBeVisible();
+    await expect(researchLink).toHaveAttribute("href", "/projects/princeton/");
     await page.goto("/projects/#archive");
     await expect(page.getByText("Nothing in Archive yet.")).toBeVisible();
     await page.goto("/projects/#featured-work");
     await expect(projectLink).toHaveAttribute("href", "/projects/agent-observability/");
+    await expect(gatewayLink).toHaveAttribute("href", "/projects/agent-gateway/");
     return;
   }
 
   await expect(page.getByText("Select a project.")).toBeVisible();
   await expect(projectLink).toHaveAttribute("href", "/projects/agent-observability/");
+  await expect(gatewayLink).toHaveAttribute("href", "/projects/agent-gateway/");
   await page.getByRole("link", { name: "Research" }).click();
-  await expect(page.getByText("Nothing in Research yet.")).toBeVisible();
+  await expect(researchLink).toHaveAttribute("href", "/projects/princeton/");
   await page.getByRole("link", { name: "Archive" }).click();
   await expect(page.getByText("Nothing in Archive yet.")).toBeVisible();
 });
@@ -193,4 +198,56 @@ test("files folders and decision lead are in the static HTML without JavaScript"
   );
 
   await context.close();
+});
+
+test("gateway case study leads with the decision and has no trace", async ({ page }) => {
+  await page.goto("/projects/agent-gateway/");
+
+  await expect(page.getByRole("heading", { level: 1, name: "A shared agent gateway" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Role" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Constraint" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Decision" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Outcome" })).toBeVisible();
+  await expect(page.locator(".decision-lead")).toContainText("Apigee");
+  await expect(page.locator(".decision-lead")).toContainText("About ten agents");
+  await expect(page.locator(".trace-specimen")).toHaveCount(0);
+
+  const leadComesFirst = await page.evaluate(() => {
+    const heading = (name: string) =>
+      [...document.querySelectorAll("h2")].find((node) => node.textContent === name);
+    const role = heading("Role");
+    const narrative = heading("The shared routing problem");
+    if (!role || !narrative) {
+      return false;
+    }
+    return Boolean(role.compareDocumentPosition(narrative) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(leadComesFirst).toBe(true);
+});
+
+test("princeton research entry links to the public package", async ({ page }) => {
+  await page.goto("/projects/princeton/");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Convex optimization under uncertainty" }),
+  ).toBeVisible();
+  await expect(page.getByText("Manav Jairam")).toBeVisible();
+  await expect(page.getByRole("link", { name: "stellatogrp/lropt" })).toHaveAttribute(
+    "href",
+    "https://github.com/stellatogrp/lropt",
+  );
+  await expect(page.locator(".decision-lead")).toHaveCount(0);
+  await expect(page.locator(".trace-specimen")).toHaveCount(0);
+});
+
+test("text view lists the gateway and princeton projects", async ({ page }) => {
+  await page.goto("/overview/");
+
+  await expect(page.getByRole("link", { name: "A shared agent gateway" })).toHaveAttribute(
+    "href",
+    "/projects/agent-gateway/",
+  );
+  await expect(
+    page.getByRole("link", { name: "Convex optimization under uncertainty" }),
+  ).toHaveAttribute("href", "/projects/princeton/");
 });

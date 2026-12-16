@@ -1018,6 +1018,38 @@ a {
   bottom: 2px;
 }
 
+.trace-copy {
+  justify-self: start;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.trace-copy-status {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.trace-copy-status:empty {
+  display: none;
+}
+
+.trace-copy-fallback {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+  font: inherit;
+}
+
 @media (min-width: 700px) {
   .trace-body {
     grid-template-columns: minmax(0, 1fr) minmax(14rem, 20rem);

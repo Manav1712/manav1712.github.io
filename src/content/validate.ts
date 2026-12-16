@@ -112,6 +112,23 @@ export function validateContentManifest(): void {
         `Document "${doc.id}" references unknown trace fixture "${doc.traceFixtureId}"`,
       );
     }
+
+    for (const link of doc.links ?? []) {
+      if (!link.label.trim()) {
+        throw new Error(`Document "${doc.id}" has a link with an empty label`);
+      }
+      let url: URL;
+      try {
+        url = new URL(link.href);
+      } catch {
+        throw new Error(`Document "${doc.id}" has an invalid link href: ${link.href}`);
+      }
+      if (url.protocol !== "http:" && url.protocol !== "https:") {
+        throw new Error(
+          `Document "${doc.id}" link must use http or https: ${link.href}`,
+        );
+      }
+    }
   }
 
   validateAgentTrace();

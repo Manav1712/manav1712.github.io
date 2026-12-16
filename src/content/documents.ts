@@ -54,15 +54,81 @@ export const documents: readonly DocumentRecord[] = [
       {
         heading: "Real-world observability work",
         paragraphs: [
-          "In production agent observability work, I built a session-level trace view so engineers debugging slow or failing turns could inspect individual steps against the same request timeline instead of correlating raw logs by hand.",
-          "The timings above use synthetic data to illustrate the layout without exposing internal telemetry.",
+          "The production question was where a single agent turn spent its time when an aggregate chart said the workflow had slowed down. I built a session-level trace so an engineer could inspect that turn's steps on one timeline instead of correlating raw logs.",
+          "The chart above is an illustrative trace with synthetic timings. Those numbers are not internal telemetry, and they are not the production measurements.",
         ],
       },
       {
         heading: "Why a session-level trace mattered",
         paragraphs: [
-          "Aggregate latency dashboards could show that an agent workflow slowed down, but they could not tell an engineer which step inside a specific turn caused the delay.",
-          "Breaking each request into aligned child spans on a shared wall-clock axis made it straightforward to distinguish retrieval overhead, model generation time, and post-processing.",
+          "The alternative was to stay with aggregate latency dashboards. Averages and percentiles can show that an endpoint got slower. They cannot show which step inside one request caused it.",
+          "Putting retrieval, the model call, and response formatting on one wall-clock axis leaves the gaps between those steps visible. The person debugging can see which step grew, and which steps did not.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "agent-gateway",
+    kind: "project",
+    title: "A shared agent gateway",
+    summary:
+      "A Terraform prototype for one shared agent route, set against a managed gateway.",
+    canonicalPath: "/projects/agent-gateway/",
+    parentPath: "/projects/",
+    parentLabel: "Files",
+    folder: "featured-work",
+    aliases: ["terraform", "apigee", "gateway", "infra"],
+    relatedIds: [],
+    decisionLead: {
+      role: "I built the Terraform prototype and the tests for a shared route in front of agent traffic.",
+      constraint:
+        "Each team had been wiring its own path to model providers. A managed gateway, Apigee, was the packaged alternative.",
+      decision:
+        "Prototype the shared gateway in Terraform, and keep that implementation and its tests separate from the security team's review and from each app team's migration.",
+      outcome:
+        "The prototype made the shared route concrete enough to evaluate. About ten agents was the adoption measure for this project at the time, and that count is a dated snapshot rather than a current inventory.",
+    },
+    sections: [
+      {
+        heading: "The shared routing problem",
+        paragraphs: [
+          "Agent calls were leaving through paths that each team owned. Authentication, timeouts, and the provider target then had to be repeated, and a fix in one path did not fix the others.",
+        ],
+      },
+      {
+        heading: "Apigee and the Terraform prototype",
+        paragraphs: [
+          "Apigee was the managed gateway under consideration. The Terraform prototype was a shared route we could plan and test alongside the rest of the infrastructure, which made the comparison about a specific path rather than a product brochure.",
+          "I owned the prototype and its tests. The security team owned the review of the path. App teams owned their migrations onto it.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "princeton",
+    kind: "project",
+    title: "Convex optimization under uncertainty",
+    summary:
+      "Public research software for optimization under uncertainty, from the Princeton lab package CVXRO.",
+    canonicalPath: "/projects/princeton/",
+    parentPath: "/projects/",
+    parentLabel: "Files",
+    folder: "research",
+    aliases: ["princeton", "lropt", "optimization"],
+    relatedIds: [],
+    links: [
+      {
+        label: "stellatogrp/lropt",
+        href: "https://github.com/stellatogrp/lropt",
+      },
+    ],
+    sections: [
+      {
+        heading: "Public package",
+        paragraphs: [
+          "CVXRO, in the public stellatogrp/lropt repository, is a Python package built on CVXPY for convex optimization problems that have to hold under uncertainty.",
+          "Manav Jairam is named on that repository's team list, with the other contributors to the package.",
+          "The repository is where to inspect the code; this entry does not claim a particular commit.",
         ],
       },
     ],

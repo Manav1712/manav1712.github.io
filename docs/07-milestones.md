@@ -6,6 +6,8 @@
 
 > **M1 complete on `master` (`d292a1f`, #7):** Home, Files, one work record, a related note, Contact, the résumé page, and Text view export as static HTML. Deep links, browser Back, and JavaScript-off reading are covered by `tests/m1-navigation.spec.ts`. `public/assets/resume.pdf` is a valid placeholder; the real résumé PDF is still collected in M0.3 and checked in M5.4.
 
+> **M3 engineering complete:** Files lists the observability and gateway case studies plus the Princeton `lropt` entry. The trace selection is shareable with `?sample=` and `?span=`, including copy-link and hard refresh. The uncoached peer read in M3.4 is still open. The résumé PDF stays the M1 placeholder until M5.4.
+
 ## Milestone Summary
 
 | Milestone | Est. Hours | Deliverable to keep | Pass gate before moving on |
@@ -42,10 +44,11 @@
 - [ ] **M2.4** Overlay-compare both target frames (`390 × 844`, `1180 × 820`) against the OS references. Tune margins, icon scale, and dock position before adding extra effects. Record what was measured and any intentional deviations.
 
 ### M3 · Ship the flagship as a standalone link
-- [ ] **M3.1** Build Files sidebar, item list, and document preview using one shared content renderer across widths. Present role, constraint, decision, and outcome above the long narrative.
-- [ ] **M3.2** Implement synthetic traces and timeline (`src/components/trace/`): bar selection, `Compare slower request` mode on shared `2,000 ms` axis, text equivalents, and keyboard controls. Add the real-work explanation beneath the demo.
-- [ ] **M3.3** Write the Agent Observability and Agent Gateway case studies (one diagram per story where helpful) and the Princeton `lropt` research entry with verified public attribution.
-- [ ] **M3.4** Validate deep-linking (`?sample=...&span=...`), copy-link, and hard-refresh behavior. Wire minimal Contact and Résumé actions. Have a peer interpret both traces and fix anything that causes hesitation.
+- [x] **M3.1** Files sidebar, item list, and document preview share `DocumentBody` across widths. Role, constraint, decision, and outcome sit above the long narrative on both work stories.
+- [x] **M3.2** Synthetic trace timeline in `src/components/trace/`: bar selection, `Compare slower request` on a shared `2,000 ms` axis, text equivalents, keyboard controls, and the real-work explanation beneath the demo. The trace is the observability diagram; the gateway story stays prose.
+- [x] **M3.3** Agent Observability and Agent Gateway case studies are in Files. The Princeton entry links to `https://github.com/stellatogrp/lropt`, where the public README names Manav Jairam on the CVXRO team. No commit is claimed.
+- [x] **M3.4** Deep links (`?sample=...&span=...`), copy-link with a selectable fallback, and hard refresh are covered by `tests/m3-trace.spec.ts`. Contact and résumé stay the existing mailto, GitHub, LinkedIn, `/cv/`, and `/assets/resume.pdf` actions.
+- [ ] **M3.4 peer read** Have a peer interpret the base and slower traces and fix anything that causes hesitation.
 
 > **Recruiting checkpoint (after M3):** The flagship trace + case studies are ready for private review or a standalone preview link. Replacing the public homepage at `manav1712.github.io` still requires completing migration and release checks (M7).
 

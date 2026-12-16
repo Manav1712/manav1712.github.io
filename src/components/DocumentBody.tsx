@@ -35,6 +35,18 @@ export function DocumentBody({ document }: { document: DocumentRecord }) {
         </section>
       ))}
 
+      {document.links && document.links.length > 0 && (
+        <ul className="plain-list document-links">
+          {document.links.map((link) => (
+            <li key={link.href}>
+              <a className="nav-link" href={link.href} rel="noopener noreferrer">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+
       {relatedDocuments.length > 0 && (
         <nav className="section-block" aria-label="Related reading">
           <h2>Related</h2>
