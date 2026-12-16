@@ -15,6 +15,7 @@ The app lives at the repository root (not in a `site/` subdirectory). The legacy
 - **Node version:** `22` (`.nvmrc`, `engines.node`: `>=22 <23`).
 - **Static export config:** `next.config.ts` sets `output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`.
 - **M1 slice:** Home (`/`), Files (`/projects/`), work record (`/projects/agent-observability/`), Notes (`/notes/`), related note (`/notes/why-averages-hid-the-slow-turn/`), Contact (`/contact/`), résumé page (`/cv/`), Text view (`/overview/`), and `404.html` recovery links. Content records live in `src/content/`; `src/components/PortfolioPage.tsx` renders the catch-all routes.
+- **M3 slice:** Gateway case study (`/projects/agent-gateway/`) and Princeton research (`/projects/princeton/`, link to `stellatogrp/lropt`). The trace at `/projects/agent-observability/` syncs `?sample=` and `?span=` and can copy that link. The M3.4 peer read is still open.
 - **Résumé PDF:** `public/assets/resume.pdf` is a valid placeholder with selectable text. Replace it with the real résumé before M3/M5.
 - **Tests:** `tests/smoke.spec.ts` and `tests/m1-navigation.spec.ts` run against `./out`.
 - **CI & Deploy workflows:** `.github/workflows/ci.yml` (lint, typecheck, build, M1 export-file checks, and Playwright across `chromium`, `firefox`, `webkit`, and `mobile-webkit`) and `.github/workflows/deploy-pages.yml` (manual `workflow_dispatch` until M7 cutover).

@@ -43,6 +43,11 @@ export type DecisionLead = {
   readonly outcome: string;
 };
 
+export type DocumentLink = {
+  readonly label: string;
+  readonly href: string;
+};
+
 export type DocumentRecord = {
   readonly id: string;
   readonly kind: "project" | "note";
@@ -57,6 +62,7 @@ export type DocumentRecord = {
   readonly folder?: FileFolderId;
   readonly decisionLead?: DecisionLead;
   readonly traceFixtureId?: "agent-request";
+  readonly links?: readonly DocumentLink[];
 };
 
 export type RouteRecord =
