@@ -46,6 +46,7 @@ jobs:
           test -f out/404.html
           test -f out/projects/index.html
           test -f out/projects/agent-observability/index.html
+          test -f out/projects/agent-gateway/index.html
           test -f out/projects/princeton/index.html
           test -f out/notes/start-here/index.html
           test -f out/notes/why-averages-hid-the-slow-turn/index.html

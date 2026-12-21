@@ -1,0 +1,29 @@
+version: 3
+reviews:
+  behavior:
+    profile: quiet
+    auto_approvals:
+      enabled: true
+      allow_author_approval: false
+    status:
+      progress_updates: true
+      fail_on_error: true
+  auto_review:
+    enabled: true
+    drafts: false
+    incremental_review: false
+  output:
+    summary:
+      placement: off
+    review_info: false
+    review_details: false
+    walkthrough:
+      review_status: false
+      changed_files_summary: false
+      related_issues: false
+      related_prs: false
+    metadata:
+      labels:
+        mode: off
+      reviewers:
+        mode: off
