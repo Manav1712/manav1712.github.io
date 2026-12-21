@@ -17,20 +17,21 @@
 
 | Path | Current State | Responsibility |
 | --- | --- | --- |
-| `src/app/layout.tsx` | Committed + local edits | Shared metadata (`metadataBase: https://manav1712.github.io`), viewport (`viewportFit: "cover"`), CSS imports, and `ShellController`. Update description in R1 to retire AI-infra marketing copy. |
-| `src/app/page.tsx` | Committed | Pre-renders Home (`/`) via `HomeScreen`. Reopens in R1 for Desk & Play two-page Home. |
-| `src/app/[...segments]/page.tsx` | Committed | Catch-all static export (`dynamicParams = false`), runs `validateContentManifest()`, emits per-route `title`, `description`, and `canonical`. |
-| `src/app/not-found.tsx` | Committed | Exports `out/404.html` with recovery links to Home, Files, Contact, and Directory (`/overview/`). |
-| `src/app/globals.css` | Committed + local edits | Design tokens, Home/Files/toolbar styles. *(Has `.files-toolbar-nav .nav-link` specificity bug overriding folder toggle visibility — fix in R1/R2.)* |
-| `src/app/{notes,search,transitions}.css` | **Local only** (untracked) | Notes 1/2/3-column CSS (`notes.css` has `.notes-toolbar-nav .nav-link` specificity bug — fix in R1/R2), Search glass modal CSS, and launch/return veil CSS. |
-| `src/content/` | Committed + local edits | `profile.ts`, `apps.ts`, `folders.ts`, `documents.ts`, `routes.ts`, `types.ts`, `validate.ts`, `trace.ts` (retired), plus local-only `search.ts`. R2 adds `calculator.ts` *(proposed)* and `noteStorage.ts` *(proposed)*. |
-| `src/components/shell/` | Committed + local edits | Committed: `HomeScreen.tsx`, `AppToolbar.tsx`, `DesktopStatusBar.tsx`. Local-only: `ShellController.tsx`, `ShellContext.tsx`, `SearchModal.tsx`, `SearchTriggerButton.tsx`. R1 adds two-page `HomePager` & Desk widgets. |
-| `src/components/apps/` | Committed + local edits | Committed: `FilesBrowser.tsx`. Local-only: `NotesBrowser.tsx`, `NotesScrollMemory.tsx`, `CopyNoteLinkButton.tsx`. R2 adds Notes editor & Calculator; R4–R7 add route-split apps. |
-| `src/components/CopyActionButton.tsx` | **Local only** (untracked) | Reusable clipboard copy button with `aria-live` confirmation and selectable input fallback. Carry forward. |
-| `src/components/trace/` | Committed + local `query.ts` | **Retired** agent trace timeline (`TraceTimeline.tsx`, `geometry.ts`, `query.ts`). Schedule cleanup in R2. |
-| `public/assets/` | Committed | `wallpaper-landscape.webp` (`207 KB`), `wallpaper-portrait.webp` (`105 KB`), 6 icons in `icons/*.png`, and **901-byte placeholder** `resume.pdf` (**R3 launch blocker**). |
-| `tests/` | Committed + local-only specs | Committed: `smoke.spec.ts`, `m1-navigation.spec.ts`, `m2-home.spec.ts`, `m3-files.spec.ts`, `m3-trace.spec.ts` (retire). Local-only: `m3-actions.spec.ts`, `m4-notes.spec.ts`, `m4-search.spec.ts`, `m4-motion.spec.ts`. |
-| `.github/workflows/` | Committed + local edit (`ci.yml`) | `ci.yml` runs lint, typecheck, build, exported-file checks, and Playwright against `./out`. `deploy-pages.yml` is `workflow_dispatch` (manual-only) until R3 cutover. |
+| `src/app/layout.tsx` | Committed on `master` (`364dab7`) | Shared metadata (`metadataBase: https://manav1712.github.io`), Open Graph tags, viewport (`viewportFit: "cover"`), CSS imports, and `ShellController`. |
+| `src/app/page.tsx` | Committed on `master` (`364dab7`) | Pre-renders the two-page Desk/Play Home via `HomeScreen`. |
+| `src/app/[...segments]/page.tsx` | Committed on `master` (`364dab7`) | Catch-all static export (`dynamicParams = false`), runs `validateContentManifest()`, emits per-route `title`, `description`, canonical, and Open Graph metadata. |
+| `src/app/sitemap.ts` | Committed on `master` (`364dab7`) | Static `sitemap.xml` for launch routes and non-duplicate retained legacy routes. |
+| `src/app/not-found.tsx` | Committed on `master` (`364dab7`) | Exports `out/404.html` with recovery links to Home, Files, Contact, and Directory (`/overview/`). |
+| `src/app/globals.css` | Committed on `master` (`364dab7`) | Design tokens, Home/Files/toolbar styles, including the exclusive Folders / Close folders rules. |
+| `src/app/{calculator,notes,search,transitions}.css` | Committed on `master` (`364dab7`) | Calculator, Notes columns, Search glass modal, and launch/return veil CSS. |
+| `src/content/` | Committed on `master` (`364dab7`) | `profile.ts`, `apps.ts`, `folders.ts`, `documents.ts`, `routes.ts`, `legacy.ts`, `types.ts`, `validate.ts`, `search.ts`, `calculator.ts`, and `noteStorage.ts`. Trace fixtures are deleted. |
+| `src/components/shell/` | Committed on `master` (`364dab7`) | Desk/Play pager and widgets, `ShellController`, Search, and the Play `CalculatorWidget`. |
+| `src/components/apps/` | Committed on `master` (`364dab7`) | `FilesBrowser`, Notes workspace/editor, `CalculatorApp`, and `ContactCard`. R4–R7 add route-split apps. |
+| `src/components/CopyActionButton.tsx` | Committed on `master` (`364dab7`) | Reusable clipboard copy button with `aria-live` confirmation and selectable input fallback. |
+| `public/assets/` | Committed on `master` (`364dab7`) | `wallpaper-landscape.webp` (`207 KB`), `wallpaper-portrait.webp` (`105 KB`), app icons including `calculator.png`, and the **901-byte placeholder** `resume.pdf` (**remaining R3 launch blocker**). |
+| `public/robots.txt` | Committed on `master` (`364dab7`) | Allows indexing and points crawlers at `https://manav1712.github.io/sitemap.xml`. |
+| `tests/` | Committed on `master` (`364dab7`) | `smoke`, `m1`–`m4`, `r2-calculator`, and `r3-legacy-links`. Trace-only `m3-trace.spec.ts` is deleted. |
+| `.github/workflows/` | Committed on `master` (`364dab7`) | `ci.yml` runs lint, typecheck, build, exported-file checks (including legacy routes and `! test -e out/photos/index.html`), and Playwright against `./out`. `deploy-pages.yml` stays `workflow_dispatch` until the real résumé PDF is installed. |
 
 ## Content Modeling, Client Storage & Route-Level Code Splitting
 
@@ -105,7 +106,7 @@ Verified directly against `origin/gh-pages` (`8aacde2`) `sitemap.xml` and file t
 2. `npm run lint` (`eslint .`)
 3. `npm run typecheck` (`next typegen && tsc --noEmit`)
 4. `npm run build` (static export to `./out`)
-5. Exported file checks on `./out` *(update in R2/R3 to match launch routes and remove retired trace paths)*
+5. Exported file checks on `./out` for launch routes, the 15 retained legacy pages, `robots.txt`, `sitemap.xml`, and the absence of `out/photos/index.html`
 6. `npm run test:e2e` (Playwright serves `./out` via `python3 -m http.server 4173 --directory out --bind 127.0.0.1`)
 
 ### GitHub Pages Deployment & R3 Cutover
