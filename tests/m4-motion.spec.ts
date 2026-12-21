@@ -44,12 +44,12 @@ test("Play launch returns to Play and focuses the originating tile", async ({
 
   await page.goto("/");
   await page.getByRole("button", { name: "Play" }).click();
-  const notesTile = page.locator('[data-launch-id="widget-play-notes"]');
-  await expect(notesTile).toBeVisible();
+  const calcTile = page.locator('[data-launch-id="widget-play-calculator"]');
+  await expect(calcTile).toBeVisible();
 
-  await notesTile.click();
-  await expect(page).toHaveURL(/\/notes\/start-here\/$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Start here" })).toBeVisible();
+  await calcTile.click();
+  await expect(page).toHaveURL(/\/calculator\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Calculator" })).toBeVisible();
   await expectVeilGone(page);
 
   await page.getByRole("link", { name: "Home", exact: true }).click();
@@ -63,7 +63,7 @@ test("Play launch returns to Play and focuses the originating tile", async ({
     "aria-current",
     "page",
   );
-  await expect(page.locator('[data-launch-id="widget-play-notes"]')).toBeFocused();
+  await expect(page.locator('[data-launch-id="widget-play-calculator"]')).toBeFocused();
 
   expect(errors).toEqual([]);
 });
@@ -100,14 +100,14 @@ test("dock Notes launch lands on /notes/", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("Play notebook widget keeps a new-tab-safe href", async ({ page }) => {
+test("Play New note widget keeps a new-tab-safe href", async ({ page }) => {
   const errors = collectPageErrors(page);
 
   await page.goto("/");
   await page.getByRole("button", { name: "Play" }).click();
-  await expect(page.locator('[data-launch-id="widget-play-notes"]')).toHaveAttribute(
+  await expect(page.locator('[data-launch-id="widget-play-new-note"]')).toHaveAttribute(
     "href",
-    "/notes/start-here/",
+    "/notes/?compose=1",
   );
 
   expect(errors).toEqual([]);

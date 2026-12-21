@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { TraceTimeline } from "@/components/trace/TraceTimeline";
 import { getRelatedDocuments } from "@/content/routes";
 import type { DocumentRecord } from "@/content/types";
 
@@ -23,8 +22,6 @@ export function DocumentBody({ document }: { document: DocumentRecord }) {
           <p>{document.decisionLead.outcome}</p>
         </section>
       )}
-
-      {document.traceFixtureId && <TraceTimeline />}
 
       {document.sections.map((section) => (
         <section key={section.heading} className="section-block">

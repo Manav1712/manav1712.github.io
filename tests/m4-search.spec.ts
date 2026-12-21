@@ -61,7 +61,7 @@ test("home pill, Files toolbar Search, and Meta+K open the search dialog", async
   await expectSearchOpen(page);
 });
 
-test("empty query shows Notes, Files, Résumé, and Contact suggestions", async ({
+test("empty query shows Notes, Calculator, Files, Résumé, and Contact suggestions", async ({
   page,
 }) => {
   await page.goto("/");
@@ -70,18 +70,21 @@ test("empty query shows Notes, Files, Résumé, and Contact suggestions", async 
 
   await expect(dialog.getByText("Suggestions", { exact: true })).toBeVisible();
   const results = resultLinks(dialog);
-  await expect(results).toHaveCount(4);
+  await expect(results).toHaveCount(5);
   await expect(results.nth(0).locator(".search-result-kind")).toHaveText("App");
   await expect(results.nth(0).locator(".search-result-title")).toHaveText("Notes");
   await expect(results.nth(0)).toHaveAttribute("href", "/notes/");
-  await expect(results.nth(1).locator(".search-result-title")).toHaveText("Files");
-  await expect(results.nth(1)).toHaveAttribute("href", "/projects/");
-  await expect(results.nth(2).locator(".search-result-kind")).toHaveText("Shortcut");
-  await expect(results.nth(2).locator(".search-result-title")).toHaveText("Résumé");
-  await expect(results.nth(2)).toHaveAttribute("href", "/cv/");
-  await expect(results.nth(3).locator(".search-result-kind")).toHaveText("Contact");
-  await expect(results.nth(3).locator(".search-result-title")).toHaveText("Contact");
-  await expect(results.nth(3)).toHaveAttribute("href", "/contact/");
+  await expect(results.nth(1).locator(".search-result-kind")).toHaveText("App");
+  await expect(results.nth(1).locator(".search-result-title")).toHaveText("Calculator");
+  await expect(results.nth(1)).toHaveAttribute("href", "/calculator/");
+  await expect(results.nth(2).locator(".search-result-title")).toHaveText("Files");
+  await expect(results.nth(2)).toHaveAttribute("href", "/projects/");
+  await expect(results.nth(3).locator(".search-result-kind")).toHaveText("Shortcut");
+  await expect(results.nth(3).locator(".search-result-title")).toHaveText("Résumé");
+  await expect(results.nth(3)).toHaveAttribute("href", "/cv/");
+  await expect(results.nth(4).locator(".search-result-kind")).toHaveText("Contact");
+  await expect(results.nth(4).locator(".search-result-title")).toHaveText("Contact");
+  await expect(results.nth(4)).toHaveAttribute("href", "/contact/");
 
   await typeQuery(input, "notes");
   await expect(dialog.getByRole("button", { name: "Clear" })).toBeVisible();
@@ -90,7 +93,7 @@ test("empty query shows Notes, Files, Résumé, and Contact suggestions", async 
   await expect(dialog.getByText("Suggestions", { exact: true })).toBeVisible();
 });
 
-test("acceptance queries rank expected first (and second) results", async ({
+test("R2 launch acceptance queries rank expected results and no-match state", async ({
   page,
 }) => {
   await page.goto("/");
@@ -101,23 +104,12 @@ test("acceptance queries rank expected first (and second) results", async ({
     query: string;
     title: string;
     href: string;
-    second?: { title: string; href: string };
   }> = [
+    { query: "calculator", title: "Calculator", href: "/calculator/" },
+    { query: "notes", title: "Notes", href: "/notes/" },
+    { query: "new note", title: "Notes", href: "/notes/" },
+    { query: "files", title: "Files", href: "/projects/" },
     { query: "cv", title: "Résumé", href: "/cv/" },
-    {
-      query: "latency",
-      title: "Inside an agent trace",
-      href: "/projects/agent-observability/",
-      second: {
-        title: "Why averages hid the slow turn",
-        href: "/notes/why-averages-hid-the-slow-turn/",
-      },
-    },
-    {
-      query: "terraform",
-      title: "Agent Gateway",
-      href: "/projects/agent-gateway/",
-    },
     {
       query: "princeton",
       title: "Learning for Optimization under Uncertainty",
@@ -139,12 +131,6 @@ test("acceptance queries rank expected first (and second) results", async ({
       item.title,
     );
     await expect(results.nth(0)).toHaveAttribute("href", item.href);
-    if (item.second) {
-      await expect(results.nth(1).locator(".search-result-title")).toHaveText(
-        item.second.title,
-      );
-      await expect(results.nth(1)).toHaveAttribute("href", item.second.href);
-    }
   }
 
   await typeQuery(input, "zzzz");
@@ -195,13 +181,13 @@ test("ArrowDown + Enter navigates to the highlighted result", async ({
   const { input } = await expectSearchOpen(page);
   await expect(input).toBeFocused();
 
-  // Suggestions: Notes (0), Files (1), Résumé (2), Contact (3)
+  // Suggestions: Notes (0), Calculator (1), Files (2), Résumé (3), Contact (4)
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
 
-  await expect(page).toHaveURL(/\/projects\/$/);
+  await expect(page).toHaveURL(/\/calculator\/$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Files" }),
+    page.getByRole("heading", { level: 1, name: "Calculator" }),
   ).toBeVisible();
 });
 

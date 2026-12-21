@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { ShellController } from "@/components/shell/ShellController";
 import "./globals.css";
+import "./calculator.css";
 import "./notes.css";
 import "./search.css";
 import "./transitions.css";

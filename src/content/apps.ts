@@ -9,7 +9,7 @@ export const apps: readonly AppRecord[] = [
     iconSrc: "/assets/icons/files.png",
     route: "/projects/",
     dockOrder: 1,
-    description: "Featured engineering work, case studies, and technical artifacts.",
+    description: "Public work, research, and technical documents.",
   },
   {
     id: "notes",
@@ -18,7 +18,15 @@ export const apps: readonly AppRecord[] = [
     iconSrc: "/assets/icons/notes.png",
     route: "/notes/",
     dockOrder: 2,
-    description: "Engineering notes and architectural decisions.",
+    description: "Published notes and local drafts saved on this device.",
+  },
+  {
+    id: "calculator",
+    label: "Calculator",
+    icon: "calculator",
+    iconSrc: "/assets/icons/calculator.png",
+    route: "/calculator/",
+    description: "Interactive calculator with keyboard and percentage support.",
   },
   {
     id: "photos",

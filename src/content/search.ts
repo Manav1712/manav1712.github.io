@@ -12,6 +12,14 @@ export function normalizeSearchText(value: string): string {
     .trim();
 }
 
+const APP_ALIASES: Record<string, readonly string[]> = {
+  files: ["files", "projects", "work"],
+  notes: ["notes", "note", "new note", "draft", "drafts"],
+  calculator: ["calculator", "calc", "math", "percentage"],
+  contacts: ["contacts", "contact"],
+  photos: ["photos"],
+};
+
 function buildSearchItems(): readonly SearchItem[] {
   const items: SearchItem[] = [];
 
@@ -23,7 +31,7 @@ function buildSearchItems(): readonly SearchItem[] {
       id: `app:${app.id}`,
       type: "app",
       title: app.label,
-      aliases: [app.id, app.label.toLowerCase()],
+      aliases: APP_ALIASES[app.id] ?? [app.id, app.label.toLowerCase()],
       summary: app.description,
       route: app.route,
       featuredOrder: 100 + (app.dockOrder ?? 50),
@@ -88,6 +96,7 @@ export const searchItems: readonly SearchItem[] = buildSearchItems();
 
 export const defaultSearchSuggestions: readonly SearchItem[] = [
   searchItems.find((item) => item.id === "app:notes")!,
+  searchItems.find((item) => item.id === "app:calculator")!,
   searchItems.find((item) => item.id === "app:files")!,
   searchItems.find((item) => item.id === "shortcut:resume")!,
   searchItems.find((item) => item.id === "contact:card")!,

@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { CalculatorApp } from "@/components/apps/CalculatorApp";
+import { ContactCard } from "@/components/apps/ContactCard";
 import { FilesBrowser } from "@/components/apps/FilesBrowser";
 import { NotesBrowser } from "@/components/apps/NotesBrowser";
-import { CopyActionButton } from "@/components/CopyActionButton";
 import { AppToolbar } from "@/components/shell/AppToolbar";
 import { profile } from "@/content/profile";
 import { getDocumentById, getDocumentsByKind } from "@/content/routes";
@@ -12,90 +13,26 @@ function PhotosView() {
     <section aria-labelledby="photos-heading">
       <h1 id="photos-heading">Photos</h1>
       <p className="muted">
-        Outside work — curated personal photography and captions are scheduled for Milestone 5.
+        Outside work — curated personal photography and captions are scheduled for a later update.
       </p>
       <div className="surface-card section-block">
         <h2>Album preview</h2>
         <p className="muted">
-          6–9 personal photographs with captions and a full-screen contain-fit viewer will live here.
+          Personal photography and Photo Booth are planned for a post-launch update.
         </p>
       </div>
     </section>
   );
 }
 
-function ContactView() {
-  return (
-    <section aria-labelledby="contact-heading">
-      <h1 id="contact-heading">Contact</h1>
-      <p>
-        <strong>{profile.name}</strong> — {profile.role}
-      </p>
-      <p className="muted">{profile.location}</p>
-      <ul className="plain-list">
-        <li>
-          Email:{" "}
-          <a className="nav-link" href={`mailto:${profile.email}`}>
-            {profile.email}
-          </a>
-        </li>
-        <li>
-          <CopyActionButton
-            label="Copy email"
-            copiedLabel="Email copied"
-            fallbackLabel="Email"
-            value={profile.email}
-          />
-        </li>
-        <li>
-          GitHub:{" "}
-          <a
-            className="nav-link"
-            href={profile.githubUrl}
-            rel="noopener noreferrer"
-          >
-            {profile.githubUrl}
-          </a>
-        </li>
-        <li>
-          LinkedIn:{" "}
-          <a
-            className="nav-link"
-            href={profile.linkedinUrl}
-            rel="noopener noreferrer"
-          >
-            {profile.linkedinUrl}
-          </a>
-        </li>
-        <li>
-          Résumé:{" "}
-          <Link className="nav-link" href={profile.resumePagePath}>
-            View résumé page
-          </Link>{" "}
-          /{" "}
-          <a className="nav-link" href={profile.resumePdfPath}>
-            Download Résumé (PDF)
-          </a>
-        </li>
-        <li>
-          <Link className="nav-link" href="/overview/">
-            Directory
-          </Link>
-        </li>
-      </ul>
-    </section>
-  );
-}
-
 function CvView() {
-  const featuredWork = getDocumentById("agent-observability");
   const princeton = getDocumentById("princeton");
 
   return (
     <section aria-labelledby="cv-heading">
       <h1 id="cv-heading">Résumé</h1>
       <p>
-        <strong>{profile.name}</strong> — {profile.headline}
+        <strong>{profile.name}</strong> — {profile.role}
       </p>
       <p>
         <a className="nav-link" href={profile.resumePdfPath}>
@@ -110,13 +47,6 @@ function CvView() {
               Browse Files
             </Link>
           </li>
-          {featuredWork && (
-            <li>
-              <Link className="nav-link" href={featuredWork.canonicalPath}>
-                {featuredWork.title}
-              </Link>
-            </li>
-          )}
           {princeton && (
             <li>
               <Link className="nav-link" href={princeton.canonicalPath}>
@@ -124,6 +54,11 @@ function CvView() {
               </Link>
             </li>
           )}
+          <li>
+            <Link className="nav-link" href="/notes/">
+              Browse Notes
+            </Link>
+          </li>
           <li>
             <Link className="nav-link" href="/contact/">
               Contact {profile.name}
@@ -143,11 +78,11 @@ function OverviewView() {
     <section aria-labelledby="overview-heading">
       <h1 id="overview-heading">Text view</h1>
       <p>
-        <strong>{profile.name}</strong> — {profile.headline}
+        <strong>{profile.name}</strong> — {profile.role}
       </p>
 
       <nav className="section-block" aria-label="All portfolio destinations">
-        <h2>Featured Work</h2>
+        <h2>Files</h2>
         <ul className="plain-list">
           <li>
             <Link className="nav-link" href="/projects/">
@@ -181,8 +116,14 @@ function OverviewView() {
           ))}
         </ul>
 
-        <h2>Photos</h2>
+        <h2>Apps</h2>
         <ul className="plain-list">
+          <li>
+            <Link className="nav-link" href="/calculator/">
+              Calculator
+            </Link>
+            <span className="muted"> — Interactive calculator with keyboard and percentage support.</span>
+          </li>
           <li>
             <Link className="nav-link" href="/photos/">
               Photos album
@@ -249,8 +190,9 @@ export function PortfolioPage({ record }: { record: RouteRecord }) {
     <div className="app-screen">
       <AppToolbar record={record} />
       <main className="page-shell">
+        {record.kind === "calculator" && <CalculatorApp />}
         {record.kind === "photos" && <PhotosView />}
-        {record.kind === "contact" && <ContactView />}
+        {record.kind === "contact" && <ContactCard />}
         {record.kind === "cv" && <CvView />}
         {record.kind === "overview" && <OverviewView />}
       </main>

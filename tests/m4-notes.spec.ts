@@ -32,9 +32,10 @@ test("notes index shows folders, pinned Start here, and real dates", async ({ pa
   await page.goto("/notes/");
 
   await expect(page.getByRole("heading", { level: 1, name: "Notes" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "All Notes" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Engineering" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Outside Work" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /All Notes/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Local drafts/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Engineering/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Outside Work/ })).toBeVisible();
 
   await ensureNotesListVisible(page);
 
@@ -52,6 +53,80 @@ test("notes index shows folders, pinned Start here, and real dates", async ({ pa
   for (let i = 0; i < dateCount; i++) {
     await expect(dates.nth(i)).toHaveText(/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/);
   }
+
+  expect(errors).toEqual([]);
+});
+
+test("Play compose shortcut writes, edits, and persists a local draft across reload", async ({
+  page,
+}) => {
+  const errors = collectPageErrors(page);
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Play" }).click();
+  await page.locator('[data-launch-id="widget-play-new-note"]').click();
+
+  await expect(page).toHaveURL(/\/notes\//);
+  const titleInput = page.getByRole("textbox", { name: "Title" });
+  const bodyInput = page.getByRole("textbox", { name: "Note" });
+  await expect(titleInput).toBeVisible();
+
+  await titleInput.fill("Weekend run notes");
+  await bodyInput.fill("Easy 8 miles along the bay trail.");
+  await expect(page.getByText("Saved on this device")).toBeVisible();
+
+  await bodyInput.fill("Easy 8 miles along the bay trail, negative split.");
+  await page.getByRole("button", { name: "Save note" }).click();
+  await expect(page.getByText("Saved on this device")).toBeVisible();
+
+  // Return Home, then reopen and hard-refresh /notes/
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("[data-home-pager]")).toHaveAttribute(
+    "data-active-page",
+    "play",
+  );
+
+  await page.goto("/notes/");
+  await page.reload();
+  await ensureNotesListVisible(page);
+
+  const draftRow = page
+    .locator("#all")
+    .getByRole("button", { name: /Weekend run notes/ });
+  await expect(draftRow).toBeVisible();
+  await draftRow.click();
+
+  await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue(
+    "Weekend run notes",
+  );
+  await expect(page.getByRole("textbox", { name: "Note" })).toHaveValue(
+    "Easy 8 miles along the bay trail, negative split.",
+  );
+
+  expect(errors).toEqual([]);
+});
+
+test("Notes falls back cleanly when localStorage throws", async ({ page }) => {
+  const errors = collectPageErrors(page);
+
+  await page.addInitScript(() => {
+    const fail = () => {
+      throw new DOMException("Storage disabled", "SecurityError");
+    };
+    Storage.prototype.getItem = fail;
+    Storage.prototype.setItem = fail;
+  });
+
+  await page.goto("/notes/");
+  await expect(page.getByRole("status")).toContainText(
+    "Local storage is unavailable",
+  );
+
+  await page.getByRole("button", { name: "New note" }).click();
+  await page.getByRole("textbox", { name: "Title" }).fill("Private mode note");
+  await page.getByRole("textbox", { name: "Note" }).fill("Still editable without crashing.");
+  await expect(page.getByText("Kept in memory for this session")).toBeVisible();
 
   expect(errors).toEqual([]);
 });
@@ -74,14 +149,14 @@ test("notes column layout matches phone, mid, and wide viewports", async ({ page
     await expect(page.locator("#all")).toBeVisible();
     await expect(page.getByRole("link", { name: "Back to folders" })).toBeVisible();
 
-    await page.goto("/notes/why-averages-hid-the-slow-turn/");
+    await page.goto("/notes/start-here/");
     await expect(page.locator(".notes-reader")).toBeVisible();
     await expect(page.locator("#notes-folders")).toBeHidden();
     await expect(page.locator("#all")).toBeHidden();
   }
 
   await page.setViewportSize({ width: 800, height: 820 });
-  await page.goto("/notes/why-averages-hid-the-slow-turn/");
+  await page.goto("/notes/start-here/");
 
   const foldersToggle = page.getByRole("link", { name: "Folders", exact: true });
   await expect(foldersToggle).toBeVisible();
@@ -92,7 +167,7 @@ test("notes column layout matches phone, mid, and wide viewports", async ({ page
   await foldersToggle.click();
   await expect(page).toHaveURL(/#notes-folders$/);
   await expect(page.locator("#notes-folders")).toBeVisible();
-  await expect(page.getByRole("link", { name: "All Notes" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /All Notes/ })).toBeVisible();
   await expect(page.locator("#engineering")).toBeHidden();
 
   await page.getByRole("link", { name: "Close folders" }).click();
@@ -105,7 +180,7 @@ test("notes column layout matches phone, mid, and wide viewports", async ({ page
     { width: 1440, height: 900 },
   ]) {
     await page.setViewportSize(size);
-    await page.goto("/notes/why-averages-hid-the-slow-turn/");
+    await page.goto("/notes/start-here/");
 
     await expect(page.locator("#notes-folders")).toBeVisible();
     await expect(page.locator("#engineering")).toBeVisible();
@@ -136,7 +211,7 @@ test("Folders and Close folders are never simultaneously visible", async ({
     { width: 1180, height: 820 },
   ]) {
     await page.setViewportSize(size);
-    await page.goto("/notes/why-averages-hid-the-slow-turn/");
+    await page.goto("/notes/start-here/");
     const foldersVisible = await page
       .getByRole("link", { name: "Folders", exact: true })
       .isVisible();
@@ -157,11 +232,11 @@ test("note deep-link keeps Back to Notes, copy link, and reload survival", async
   const errors = collectPageErrors(page);
 
   await stubClipboardSuccess(page);
-  await page.goto("/notes/why-averages-hid-the-slow-turn/");
+  await page.goto("/notes/custom-spotify-wrapped/");
 
-  await expect(page).toHaveURL(/\/notes\/why-averages-hid-the-slow-turn\/$/);
+  await expect(page).toHaveURL(/\/notes\/custom-spotify-wrapped\/$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Why averages hid the slow turn" }),
+    page.getByRole("heading", { level: 1, name: "Custom Spotify Wrapped" }),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "Back to Notes" })).toHaveAttribute(
     "href",
@@ -174,7 +249,7 @@ test("note deep-link keeps Back to Notes, copy link, and reload survival", async
   const copied = await page.evaluate(
     () => (window as unknown as { __copiedText?: string }).__copiedText,
   );
-  expect(copied).toMatch(/\/notes\/why-averages-hid-the-slow-turn\/$/);
+  expect(copied).toMatch(/\/notes\/custom-spotify-wrapped\/$/);
 
   const shareContext = await browser.newContext();
   const sharePage = await shareContext.newPage();
@@ -183,13 +258,13 @@ test("note deep-link keeps Back to Notes, copy link, and reload survival", async
   const response = await sharePage.goto(copied!);
   expect(response?.status()).toBe(200);
   await expect(
-    sharePage.getByRole("heading", { level: 1, name: "Why averages hid the slow turn" }),
+    sharePage.getByRole("heading", { level: 1, name: "Custom Spotify Wrapped" }),
   ).toBeVisible();
 
   const reloadResponse = await sharePage.reload();
   expect([200, 304]).toContain(reloadResponse?.status());
   await expect(
-    sharePage.getByRole("heading", { level: 1, name: "Why averages hid the slow turn" }),
+    sharePage.getByRole("heading", { level: 1, name: "Custom Spotify Wrapped" }),
   ).toBeVisible();
   await expect(sharePage.getByRole("link", { name: "Back to Notes" })).toHaveAttribute(
     "href",
@@ -208,31 +283,28 @@ test("note links open from keyboard focus", async ({ page }) => {
   await ensureNotesListVisible(page);
 
   const first = page.locator("#all").getByRole("link", {
-    name: /Why averages hid the slow turn/,
+    name: /Start here/,
   });
   await first.focus();
   await expect(first).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/notes\/why-averages-hid-the-slow-turn\/$/);
+  await expect(page).toHaveURL(/\/notes\/start-here\/$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Why averages hid the slow turn" }),
+    page.getByRole("heading", { level: 1, name: "Start here" }),
   ).toBeVisible();
 
-  if ((await viewportWidth(page)) < 700) {
-    await page.getByRole("link", { name: "Back to Notes" }).click();
-    await ensureNotesListVisible(page);
-  }
+  await page.goto("/notes/");
+  await ensureNotesListVisible(page);
 
-  const listId = (await viewportWidth(page)) < 700 ? "#all" : "#engineering";
-  const second = page.locator(listId).getByRole("link", {
-    name: /How we chose an agent gateway/,
+  const second = page.locator("#all").getByRole("link", {
+    name: /Custom Spotify Wrapped/,
   });
   await second.focus();
   await expect(second).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/notes\/how-we-chose-an-agent-gateway\/$/);
+  await expect(page).toHaveURL(/\/notes\/custom-spotify-wrapped\/$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: "How we chose an agent gateway" }),
+    page.getByRole("heading", { level: 1, name: "Custom Spotify Wrapped" }),
   ).toBeVisible();
 
   expect(errors).toEqual([]);

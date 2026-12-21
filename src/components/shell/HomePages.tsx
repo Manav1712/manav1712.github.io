@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CalculatorWidget } from "@/components/shell/CalculatorWidget";
 import { HomeClockWidget } from "@/components/shell/HomeClockWidget";
 import { HomeNotebookWidget } from "@/components/shell/HomeNotebookWidget";
 import { profile } from "@/content/profile";
-import { getDocumentById } from "@/content/routes";
 
 type HomeTile = {
   readonly id: string;
@@ -43,6 +43,12 @@ const deskTiles: readonly HomeTile[] = [
 
 const playTiles: readonly HomeTile[] = [
   {
+    id: "calculator",
+    label: "Calculator",
+    href: "/calculator/",
+    iconSrc: "/assets/icons/calculator.png",
+  },
+  {
     id: "notes",
     label: "Notes",
     href: "/notes/",
@@ -53,12 +59,6 @@ const playTiles: readonly HomeTile[] = [
     label: "Files",
     href: "/projects/",
     iconSrc: "/assets/icons/files.png",
-  },
-  {
-    id: "resume",
-    label: "Résumé",
-    href: profile.resumePagePath,
-    iconSrc: "/assets/icons/resume.png",
   },
   {
     id: "contact",
@@ -131,38 +131,22 @@ export function DeskPage() {
 }
 
 export function PlayPage() {
-  const startHere = getDocumentById("start-here");
-  const research = getDocumentById("princeton");
-
   return (
     <div className="home-grid">
+      <CalculatorWidget />
       <Link
-        className="home-widget home-widget--notes"
-        href={startHere?.canonicalPath ?? "/notes/"}
-        data-launch-id="widget-play-notes"
+        className="home-widget home-widget--notes home-widget--play-compose"
+        href="/notes/?compose=1"
+        data-launch-id="widget-play-new-note"
         data-home-page="play"
       >
         <span className="widget-notes-bar" aria-hidden="true" />
         <div className="widget-body">
           <span className="widget-eyebrow widget-eyebrow--notes">Notes</span>
-          <h2 className="widget-play-title">{startHere?.title ?? "Start here"}</h2>
-          <span className="widget-footer-hint">Open note</span>
+          <h2 className="widget-play-title">New note</h2>
+          <span className="widget-footer-hint">Start writing</span>
         </div>
       </Link>
-      {research && (
-        <Link
-          className="home-widget home-widget--research"
-          href={research.canonicalPath}
-          data-launch-id="widget-play-research"
-          data-home-page="play"
-        >
-          <div className="widget-body">
-            <span className="widget-eyebrow widget-eyebrow--files">Files</span>
-            <h2 className="widget-play-title">{research.title}</h2>
-            <span className="widget-footer-hint">Open research</span>
-          </div>
-        </Link>
-      )}
       <nav className="home-shortcuts" aria-label="Play shortcuts">
         {playTiles.map((tile) => (
           <ShortcutTile key={tile.id} tile={tile} page="play" />

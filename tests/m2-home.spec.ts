@@ -10,7 +10,6 @@ const HOME_VIEWPORTS = [
   { name: "short-landscape", width: 844, height: 390 },
 ] as const;
 
-
 async function expectNoHorizontalOverflow(page: Page, label: string) {
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
@@ -124,7 +123,7 @@ test("Desk renders clock, notebook, shortcuts, Directory, and a 4-icon dock", as
   expect(errors).toEqual([]);
 });
 
-test("Play page exposes working Notes, research, and shortcut destinations", async ({
+test("Play page exposes working Calculator widget, New note shortcut, and app tiles", async ({
   page,
 }) => {
   await page.goto("/");
@@ -139,15 +138,19 @@ test("Play page exposes working Notes, research, and shortcut destinations", asy
     "page",
   );
 
-  const notesWidget = page.locator('[data-launch-id="widget-play-notes"]');
-  await expect(notesWidget).toBeVisible();
-  await expect(notesWidget).toHaveAttribute("href", "/notes/start-here/");
+  const calcWidgetLink = page.locator('[data-launch-id="widget-play-calculator"]');
+  await expect(calcWidgetLink).toBeVisible();
+  await expect(calcWidgetLink).toHaveAttribute("href", "/calculator/");
 
-  const researchWidget = page.locator('[data-launch-id="widget-play-research"]');
-  await expect(researchWidget).toBeVisible();
-  await expect(researchWidget).toHaveAttribute("href", "/projects/princeton/");
+  const composeWidget = page.locator('[data-launch-id="widget-play-new-note"]');
+  await expect(composeWidget).toBeVisible();
+  await expect(composeWidget).toHaveAttribute("href", "/notes/?compose=1");
 
   const playShortcuts = page.getByRole("navigation", { name: "Play shortcuts" });
+  await expect(playShortcuts.getByRole("link", { name: "Calculator" })).toHaveAttribute(
+    "href",
+    "/calculator/",
+  );
   await expect(playShortcuts.getByRole("link", { name: "Notes" })).toHaveAttribute(
     "href",
     "/notes/",
@@ -156,10 +159,6 @@ test("Play page exposes working Notes, research, and shortcut destinations", asy
     "href",
     "/projects/",
   );
-  await expect(playShortcuts.getByRole("link", { name: "Résumé" })).toHaveAttribute(
-    "href",
-    "/cv/",
-  );
   await expect(playShortcuts.getByRole("link", { name: "Contact" })).toHaveAttribute(
     "href",
     "/contact/",
@@ -167,9 +166,9 @@ test("Play page exposes working Notes, research, and shortcut destinations", asy
 
   await expectDecodedIcons(page, '[data-home-page="play"]');
 
-  await notesWidget.click();
-  await expect(page).toHaveURL(/\/notes\/start-here\/$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Start here" })).toBeVisible();
+  await calcWidgetLink.click();
+  await expect(page).toHaveURL(/\/calculator\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Calculator" })).toBeVisible();
 });
 
 test("Desk and Play stay usable across viewports without overflow or moving the dock", async ({
@@ -203,8 +202,8 @@ test("Desk and Play stay usable across viewports without overflow or moving the 
     );
     await expectNoHorizontalOverflow(page, `${vp.name} Play`);
     await expectInteractiveTargets(page, `${vp.name} Play`);
-    await expect(page.locator('[data-launch-id="widget-play-notes"]')).toBeVisible();
-    await expect(page.locator('[data-launch-id="widget-play-research"]')).toBeVisible();
+    await expect(page.locator('[data-launch-id="widget-play-calculator"]')).toBeVisible();
+    await expect(page.locator('[data-launch-id="widget-play-new-note"]')).toBeVisible();
 
     const dockAfter = await page.locator(".home-dock").boundingBox();
     expect(dockAfter).not.toBeNull();
@@ -221,6 +220,7 @@ test("page indicators, keyboard arrows, swipe, and inert keep paging accessible"
 
   await expect(page.locator('.home-page[data-home-page="play"]')).toHaveAttribute("inert", "");
   await expect(page.locator('.home-page[data-home-page="desk"]')).not.toHaveAttribute("inert");
+  await expect(page.locator("[data-home-pager]")).toHaveAttribute("data-pager-ready", "true");
 
   await page.keyboard.press("ArrowRight");
   await expect(page.locator("[data-home-pager]")).toHaveAttribute(
@@ -277,11 +277,11 @@ test("keyboard tab order and dock tooltips work cleanly", async ({ page }) => {
     "/contact/",
     "/cv/",
     "https://github.com/Manav1712",
-    "/notes/start-here/",
-    "/projects/princeton/",
+    "/calculator/",
+    "/notes/?compose=1",
+    "/calculator/",
     "/notes/",
     "/projects/",
-    "/cv/",
     "/contact/",
     "/overview/",
     "/projects/",
