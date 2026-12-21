@@ -35,16 +35,26 @@ export function DocumentBody({ document }: { document: DocumentRecord }) {
         </section>
       ))}
 
-      {document.links && document.links.length > 0 && (
-        <ul className="plain-list document-links">
-          {document.links.map((link) => (
-            <li key={link.href}>
-              <a className="nav-link" href={link.href} rel="noopener noreferrer">
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
+      {document.externalLinks && document.externalLinks.length > 0 && (
+        <nav className="section-block" aria-label="External links">
+          <h2>External links</h2>
+          <ul className="plain-list">
+            {document.externalLinks.map((link) => (
+              <li key={link.href}>
+                <a
+                  className="nav-link"
+                  href={link.href}
+                  rel="noopener noreferrer"
+                >
+                  {link.label}
+                </a>
+                {link.description ? (
+                  <span className="muted"> — {link.description}</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </nav>
       )}
 
       {relatedDocuments.length > 0 && (

@@ -1,0 +1,33 @@
+/* ==========================================================================
+   Shell launch / return transition veil (MM4.3)
+   ========================================================================== */
+
+.shell-transition-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+  background: var(--color-surface, #1c1c20);
+  opacity: 1;
+}
+
+[data-launch-id].is-pressed,
+[data-launch-id].shell-press {
+  transition: transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-transition-veil {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  [data-launch-id].is-pressed,
+  [data-launch-id].shell-press {
+    transition-duration: 0.01ms;
+    transform: none;
+  }
+}

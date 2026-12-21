@@ -1,13 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { collectPageErrors } from "./console";
 
 test("navigates Home -> Files -> work record -> related note -> Back -> Home", async ({
   page,
 }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (err) => errors.push(err.message));
-  page.on("console", (msg) => {
-    if (msg.type() === "error") errors.push(msg.text());
-  });
+  const errors = collectPageErrors(page);
 
   await page.goto("/");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -121,7 +118,11 @@ test("core routes remain readable and navigable with JavaScript disabled", async
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
   }
 
-  await page.goto("/overview/");
+  await page.goto("/");
+  await page.getByRole("link", { name: "Directory" }).click();
+  await expect(page).toHaveURL(/\/overview\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Text view" })).toBeVisible();
+
   await page.getByRole("link", { name: "Inside an agent trace" }).click();
   await expect(page).toHaveURL(/\/projects\/agent-observability\/$/);
   await expect(page.getByText(/Total wall-clock request time: 1200 ms/)).toBeVisible();
@@ -132,15 +133,13 @@ test("core routes remain readable and navigable with JavaScript disabled", async
 test("keyboard focus activates primary destination links", async ({ page }) => {
   await page.goto("/");
 
-  const featuredLink = page.getByRole("link", { name: "Inside an agent trace" });
-  await featuredLink.focus();
-  await expect(featuredLink).toBeFocused();
+  const notebook = page.locator('[data-launch-id="widget-notebook"]');
+  await notebook.focus();
+  await expect(notebook).toBeFocused();
   await page.keyboard.press("Enter");
 
-  await expect(page).toHaveURL(/\/projects\/agent-observability\/$/);
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Inside an agent trace" }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/notes\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Notes" })).toBeVisible();
 });
 
 test("resume page links to a valid downloadable PDF", async ({ page, request }) => {
@@ -158,7 +157,7 @@ test("resume page links to a valid downloadable PDF", async ({ page, request }) 
   expect(body.subarray(0, 5).toString("ascii")).toBe("%PDF-");
 });
 
-test("static 404 page includes Home, Files, Contact, and Text view recovery links", async ({
+test("static 404 page includes Home, Files, Contact, and Directory recovery links", async ({
   page,
 }) => {
   const response = await page.goto("/404.html");
@@ -176,7 +175,7 @@ test("static 404 page includes Home, Files, Contact, and Text view recovery link
     "href",
     "/contact/",
   );
-  await expect(page.getByRole("link", { name: "Text view" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Directory" })).toHaveAttribute(
     "href",
     "/overview/",
   );

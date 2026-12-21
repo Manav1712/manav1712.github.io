@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { SearchTriggerButton } from "@/components/shell/SearchTriggerButton";
 import type { RouteRecord } from "@/content/types";
 
 export function AppToolbar({ record }: { record: RouteRecord }) {
   const showParentLink = record.parentPath !== "/";
-  const showOverviewLink = record.kind !== "overview";
 
   return (
     <header className="app-toolbar">
@@ -25,11 +25,7 @@ export function AppToolbar({ record }: { record: RouteRecord }) {
           </span>
 
           <div className="app-toolbar-group app-toolbar-group--end">
-            {showOverviewLink && (
-              <Link className="toolbar-btn toolbar-btn--muted" href="/overview/">
-                Text view
-              </Link>
-            )}
+            <SearchTriggerButton variant="toolbar" />
           </div>
         </nav>
       </div>

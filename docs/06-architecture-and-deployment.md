@@ -2,54 +2,50 @@
 
 ## Stack and Code Boundaries
 
-- **Framework & libraries:** Next.js App Router (`16.4.6`), React (`19.3.0`), TypeScript (`5`), plain CSS with custom properties, Motion for React (`motion`), and Playwright (`@playwright/test`) for static-export E2E tests.
-- **Output mode:** Pure static HTML export (`output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`) deployed to GitHub Pages at the root domain `https://manav1712.github.io`.
-- **Content source:** Local TypeScript/static files only. Do **not** introduce a backend service (e.g., FastAPI), database, or authentication.
-- **No template fork:** Study [`byma4n/bymanOS`](https://github.com/byma4n/bymanOS) for app-registry and search patterns only; build the iPadOS/iOS shells fresh. If any MIT-licensed code is copied from `bymanOS`, include the upstream copyright and license notice alongside it and audit any assets separately.
+- **Framework & libraries:** Next.js App Router (`16.4.6`), React (`19.3.0`), TypeScript (`5`), plain CSS with custom properties, Motion for React (`motion` `^14.14.0`), Playwright (`@playwright/test` `^1.65.1`), ESLint (`9`).
+- **Node version:** `22` (`.nvmrc`, `engines.node: ">=22 <23"`).
+- **Output mode:** Pure static HTML export (`output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`) written to `./out` and deployed to GitHub Pages at `https://manav1712.github.io`.
+- **No backend:** Content lives in local TypeScript/static files (`src/content/`, `public/`). Visitor state (such as R2 Notes drafts or R4 explicit local Photo Booth saves) lives strictly on the visitor's device (`localStorage` / browser download) with graceful degradation when storage is unavailable. Never add a backend service, database, auth, or leaderboard.
+- **Next.js 16 rule:** Per `AGENTS.md`, check `node_modules/next/dist/docs/` before relying on Next.js APIs or conventions that may have changed.
 
-### Reconciliation with Current Repo Setup
+### Repository History & Legacy Preservation
+- Legacy Jekyll source files were removed on `master` in `6c63820` (last legacy Jekyll source commit: `d19facd`).
+- The live legacy built site remains preserved on `origin/gh-pages` at `8aacde2` for URL auditing and production rollback.
+- Next.js, Playwright, `.github/workflows/ci.yml`, and manual-only `.github/workflows/deploy-pages.yml` live at the **repository root** (`src/`, `public/`, `out/`, `tests/`).
 
-The original guide assumed keeping the legacy Jekyll site on `master` and scaffolding Next.js in a `site/` subdirectory on `feat/manavos`. In this repository, setup is already complete at the **repository root**:
+## Actual Directory Structure (Verified Checkout Audit)
 
-- Legacy Jekyll source files were removed in `6c63820` (last legacy Jekyll source commit: `d19facd`).
-- The live legacy built site remains preserved on the `gh-pages` branch (`8aacde2`) for URL auditing and rollback.
-- Next.js, Playwright, `.nvmrc` (`22`), `next.config.ts`, `.github/workflows/ci.yml`, and manual-only `.github/workflows/deploy-pages.yml` were scaffolded at the repo root in `bf9eb35`.
-- M1 (`d292a1f`, #7) added `src/content/`, `src/components/PortfolioPage.tsx`, `src/app/[...segments]/page.tsx`, the semantic slice pages, `tests/m1-navigation.spec.ts`, and a placeholder `public/assets/resume.pdf`.
-- Therefore, all paths below live at repo root (`src/`, `public/`, `out/`, `tests/`), not under `site/`.
-
-## Planned Directory Structure
-
-| Path | Status | Responsibility |
+| Path | Current State | Responsibility |
 | --- | --- | --- |
-| `src/app/layout.tsx` | Scaffolded | Shared metadata (`metadataBase: https://manav1712.github.io`), viewport (`viewportFit: "cover"`), semantic navigation, persistent client shell, and motion preference. |
-| `src/app/page.tsx` | M1 | Pre-renders Home with links to the featured work record, apps, résumé, PDF, and Text view (`/overview/`). |
-| `src/app/[...segments]/page.tsx` | M1 slice | Emits the M1 routes with per-route metadata and canonical URLs. Retained legacy HTML routes remain M7. |
-| `src/app/not-found.tsx` | M1 | Recovery links to Home, Files (`/projects/`), Contact, and Text view. Exports `out/404.html`. |
-| `src/content/` | M1 slice | Profile, app registry, one project, one note, route map, and `validateContentManifest()`. Photos, redirects/aliases, and the interactive trace fixture remain later milestones. |
-| `src/components/PortfolioPage.tsx` | M1 | Shared semantic renderer for the catch-all routes. |
-| `src/components/shell/` | Planned | Home grid, dock, launch overlay, search dialog, and compact toolbar. Single search controller. |
-| `src/components/apps/` | Planned | Files browser, Notes reader, Photos grid/viewer, and Contacts card. Share semantic content across widths. |
-| `src/components/trace/` | Planned | Timeline axis, selectable span rows, and slower-request comparison reading from the shared fixture. M1 renders the same timings as static text inside the work record. |
-| `src/styles/` | M1 reading styles in `src/app/globals.css` | Base tokens, focus-visible, reduced-motion, and the semantic page shell. Visual system, glass, and responsive Home layout remain M2. |
-| `public/` | M1 partial | `public/assets/resume.pdf` is a placeholder PDF. Wallpaper, icons, media, social cards, and preserved legacy asset paths remain later milestones. |
-| `tests/` | M1 partial | `tests/smoke.spec.ts` and `tests/m1-navigation.spec.ts` run against `./out`. Search, motion, screenshot, and legacy-link checks remain later milestones. |
-| `.github/workflows/` | M1 | `ci.yml` verifies the M1 export files and résumé PDF. `deploy-pages.yml` stays manual until M7 cutover. |
+| `src/app/layout.tsx` | Committed + local edits | Shared metadata (`metadataBase: https://manav1712.github.io`), viewport (`viewportFit: "cover"`), CSS imports, and `ShellController`. Update description in R1 to retire AI-infra marketing copy. |
+| `src/app/page.tsx` | Committed | Pre-renders Home (`/`) via `HomeScreen`. Reopens in R1 for Desk & Play two-page Home. |
+| `src/app/[...segments]/page.tsx` | Committed | Catch-all static export (`dynamicParams = false`), runs `validateContentManifest()`, emits per-route `title`, `description`, and `canonical`. |
+| `src/app/not-found.tsx` | Committed | Exports `out/404.html` with recovery links to Home, Files, Contact, and Directory (`/overview/`). |
+| `src/app/globals.css` | Committed + local edits | Design tokens, Home/Files/toolbar styles. *(Has `.files-toolbar-nav .nav-link` specificity bug overriding folder toggle visibility — fix in R1/R2.)* |
+| `src/app/{notes,search,transitions}.css` | **Local only** (untracked) | Notes 1/2/3-column CSS (`notes.css` has `.notes-toolbar-nav .nav-link` specificity bug — fix in R1/R2), Search glass modal CSS, and launch/return veil CSS. |
+| `src/content/` | Committed + local edits | `profile.ts`, `apps.ts`, `folders.ts`, `documents.ts`, `routes.ts`, `types.ts`, `validate.ts`, `trace.ts` (retired), plus local-only `search.ts`. R2 adds `calculator.ts` *(proposed)* and `noteStorage.ts` *(proposed)*. |
+| `src/components/shell/` | Committed + local edits | Committed: `HomeScreen.tsx`, `AppToolbar.tsx`, `DesktopStatusBar.tsx`. Local-only: `ShellController.tsx`, `ShellContext.tsx`, `SearchModal.tsx`, `SearchTriggerButton.tsx`. R1 adds two-page `HomePager` & Desk widgets. |
+| `src/components/apps/` | Committed + local edits | Committed: `FilesBrowser.tsx`. Local-only: `NotesBrowser.tsx`, `NotesScrollMemory.tsx`, `CopyNoteLinkButton.tsx`. R2 adds Notes editor & Calculator; R4–R7 add route-split apps. |
+| `src/components/CopyActionButton.tsx` | **Local only** (untracked) | Reusable clipboard copy button with `aria-live` confirmation and selectable input fallback. Carry forward. |
+| `src/components/trace/` | Committed + local `query.ts` | **Retired** agent trace timeline (`TraceTimeline.tsx`, `geometry.ts`, `query.ts`). Schedule cleanup in R2. |
+| `public/assets/` | Committed | `wallpaper-landscape.webp` (`207 KB`), `wallpaper-portrait.webp` (`105 KB`), 6 icons in `icons/*.png`, and **901-byte placeholder** `resume.pdf` (**R3 launch blocker**). |
+| `tests/` | Committed + local-only specs | Committed: `smoke.spec.ts`, `m1-navigation.spec.ts`, `m2-home.spec.ts`, `m3-files.spec.ts`, `m3-trace.spec.ts` (retire). Local-only: `m3-actions.spec.ts`, `m4-notes.spec.ts`, `m4-search.spec.ts`, `m4-motion.spec.ts`. |
+| `.github/workflows/` | Committed + local edit (`ci.yml`) | `ci.yml` runs lint, typecheck, build, exported-file checks, and Playwright against `./out`. `deploy-pages.yml` is `workflow_dispatch` (manual-only) until R3 cutover. |
 
-## Content Modeling & Build-Time Validation
+## Content Modeling, Client Storage & Route-Level Code Splitting
 
-Model all content once in `src/content/` — keep React/view components **out** of content records:
+- **Single source of truth in `src/content/`:** Keep React components out of content records. Validate unique canonical routes, valid `parentPath` / `relatedIds`, required assets, and search integrity at build time via `validateContentManifest()`.
+- **Static HTML + progressive enhancement:** Pre-render real headings, content, and `<a href>` links in static HTML so published notes, Files, Contact, `/cv/`, and `/overview/` remain readable with JavaScript disabled.
+- **Client-side storage (R2 Notes drafts, R4 explicit Photo Booth saves):**
+  - Read `localStorage` / `sessionStorage` strictly after hydration (`useEffect` / `useSyncExternalStore`) so static HTML never mismatches client render.
+  - Wrap all storage reads/writes in `try/catch` and render a clear non-crashing fallback when storage is blocked or full (e.g., private browsing or quota errors).
+- **Route-level code splitting for heavy apps (R4, R6, R7):**
+  - Load Camera/canvas processing (R4), Neural Lab training/canvas engine (R6), and Arcade game loop/renderer (R7) **only on their own routes** (dedicated route page or `next/dynamic` on the app route) so Home's initial compressed JS stays small.
+  - Every stateful loop or hardware handle (`MediaStreamTrack` & countdown timers in R4, training loop in R6, `requestAnimationFrame` game loop in R7) must tear down completely on unmount, route exit, and visibility/focus loss.
 
-- **App record:** `id`, `label`, `icon`, `route`, `dockOrder`.
-- **Document record (projects & notes):** stable `id`, `kind`, `title`, `summary`, `canonicalPath`, `aliases`, `body`, optional `relatedIds`.
-- **Photo record:** `id`, local thumbnail & detail image sources, intrinsic `width` / `height`, `alt`, `caption`.
-- **Trace span record:** `id`, `label`, `startMs`, `endMs`, `explanation` (plus compare-mode timings/copy).
-- **Build-time checks:** Validate unique routes, valid `relatedIds` references, non-zero photo dimensions, valid trace fixture boundaries (`0 <= start < end <= total`), and presence of `public/assets/resume.pdf`.
-- **Single search source:** Generate the local search index from these same records so `"Résumé"` in the dock and `"cv"` in Search always resolve to the exact same destination.
+## Static Export & Catch-All Routing Pattern
 
-## Static Export & Dynamic Routing Pattern
-
-`next.config.ts` (already configured):
-
+`next.config.ts`:
 ```ts
 import type { NextConfig } from "next";
 
@@ -64,106 +60,64 @@ const nextConfig: NextConfig = {
 export default nextConfig;
 ```
 
-Catch-all static route pattern for `src/app/[...segments]/page.tsx`:
-
-```tsx
-import { allPagePaths, lookupRoute } from "@/content/routes";
-import { PortfolioPage } from "@/components/PortfolioPage";
-
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return allPagePaths.map((path) => ({
-    segments: path.split("/").filter(Boolean),
-  }));
-}
-
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ segments: string[] }>;
-}) {
-  const { segments } = await params;
-  const record = lookupRoute("/" + segments.join("/") + "/");
-  return <PortfolioPage record={record} />;
-}
-```
-
-- `lookupRoute` calls `notFound()` for missing records.
-- M1 `allPagePaths` emits `/projects/`, `/projects/agent-observability/`, `/notes/`, `/notes/why-averages-hid-the-slow-turn/`, `/contact/`, `/cv/`, and `/overview/`. It excludes `/` (handled by `src/app/page.tsx`) and physical files such as `/assets/resume.pdf`. Retained legacy HTML routes are added in M7.
-- The shipped page also calls `validateContentManifest()` from `generateStaticParams()` and exports `generateMetadata` for the title, description, and canonical URL.
-- Pre-render real headings, body text, and `<a href>` links in static HTML; mount interactive controls as small client components.
+- `src/app/[...segments]/page.tsx` sets `export const dynamicParams = false;` and emits static HTML for `allPagePaths` (excluding `/` handled by `src/app/page.tsx` and physical assets in `public/`).
+- Every canonical and retained legacy HTML route must emit a physical `index.html` inside its directory because GitHub Pages does not execute Next.js middleware or server redirects.
 
 ## State, Hydration & Safe-Area Rules
 
-- **URL state:** Keep app identity and document identity in the real pathname; use query params only for meaningful shareable selections (e.g., `?sample=slow&span=model`).
-- **In-memory / session state:** Keep open overlays, focused icon, originating tile rect, and temporary transitions in React memory. Store per-list scroll offsets in `sessionStorage` keyed by route.
-- **Hydration safety:** Read browser-only values (local clock, `sessionStorage`, clipboard support) strictly after hydration. Never let a clock or stored preference alter initial SSR/static HTML markup.
-- **CSS-first layout:** CSS media queries and container queries determine layout before JavaScript loads.
-- **Safe areas:**
-  - Viewport: `width: "device-width", initialScale: 1, viewportFit: "cover"` (never disable user zoom).
-  - Viewport height: `min-height: 100vh; min-height: 100dvh;`.
-  - Dock bottom offset: `max(12px, env(safe-area-inset-bottom))`; reserve dock clearance once.
-  - Test software keyboard inside a separate scrollable overlay.
+- **URL state:** Keep app and document identity in the pathname; use query parameters only for explicit shareable or entry states (e.g., `/notes/?compose=1` for Play's compose shortcut) with allowlist validation.
+- **Shell memory:** Keep Search open state, active transition veil, originating `launchId`, and originating Home page (`desk` | `play`) in `ShellController` (with `sessionStorage` handoff across static navigation where needed so Page 2 → app → Home restores Page 2 reliably).
+- **Hydration safety:** Local clocks (`DesktopStatusBar`, Desk clock widget), `localStorage` drafts, `sessionStorage` scroll memory, and `navigator.clipboard` must read only client-side after mount.
+- **CSS-first layout & safe areas:**
+  - Viewport: `width: "device-width", initialScale: 1, viewportFit: "cover"` (never disable zoom).
+  - Height: `min-height: 100vh; min-height: 100dvh;`.
+  - Dock offset: `max(12px, env(safe-area-inset-bottom))`; reserve dock space once.
+  - Search mobile keyboard: size modal against `window.visualViewport.height`.
 
-## Legacy Links & URL Migration Map
+## Legacy Links & URL Migration Map (`origin/gh-pages` `8aacde2`)
 
-Treat launch as a migration from the live `gh-pages` site (`8aacde2`). Before cutover (M0.1 / M7.1), crawl `gh-pages` (which also contains `blog/`, `robots.txt`, and `sitemap.xml`) so no incoming link, PDF, anchor, or feed breaks.
+Verified directly against `origin/gh-pages` (`8aacde2`) `sitemap.xml` and file tree. Audit and resolve every row before **R3** public cutover:
 
-| Existing / Target URL | Post-launch destination & contract |
+| Legacy URL on `gh-pages` (`8aacde2`) | R3 Post-Cutover Contract |
 | --- | --- |
-| `/` | New Home screen. Name, specialty, trace widget, résumé shortcut, and dock visible immediately. |
-| `/cv/` and `/assets/resume.pdf` | Accessible résumé page at `/cv/`, and the actual current PDF bytes served at `/assets/resume.pdf`. |
-| `/experience/` | Readable experience page with dated roles and links into related work. |
-| `/projects/` and `/projects/#work` | Files project browser with a real `id="work"` anchor so existing deep links land cleanly. |
-| `/projects/1_project/`, `/projects/2_project/`, `/projects/5_project/`, `/projects/6_project/`, `/projects/7_project/`, `/projects/8_project/` | Retain every legacy path (in order: neural-network visualization, mushroom analysis, League of Legends, video summarization, Amazon game reviews, Custom Spotify Wrapped). Render each from its mapped record with a `<link rel="canonical">` to the canonical page. |
-| `/outside-work/` plus `#reading`, `#listening`, `#photos` | Index linking Notes, music, and Photos. Keep all three fragment IDs visible and meaningful. |
-| `/news/` and `/feed.xml` | Preserve the news archive and RSS feed contract (at minimum preserve the last valid RSS XML document and its advertised article links). |
-| New canonical paths | `/projects/agent-observability/`, `/projects/agent-gateway/`, `/projects/princeton/`, `/notes/`, `/notes/start-here/`, `/photos/`, `/contact/`, `/overview/`. |
+| `/` | New ManavOS two-page Home Screen (`Desk` & `Play`, stationary glass dock). |
+| `/cv/` and `/assets/resume.pdf` | Accessible résumé page at `/cv/` + **genuine, human-verified PDF** served at `/assets/resume.pdf`. *(Note: legacy `/cv/` already links to `/assets/resume.pdf`, even though `8aacde2` itself omitted that file.)* |
+| `/experience/` | Retain readable static page or mapped route with dated verified roles and links. |
+| `/projects/` and `/projects/#work` | Files browser keeping `id="work"` so existing `#work` deep links land cleanly. |
+| `/projects/1_project/` (*Interactive Neural Network Visualization*) | Retain physical HTML route (canonical/archive entry; links forward to R6 Neural Lab once shipped). |
+| `/projects/2_project/` (*Mushroom Analysis*) | Retain physical HTML route mapped to archive record or preserved summary. |
+| `/projects/3_project/` (*Learning for Optimization for Uncertainty*) | **Previously missed in old docs — present on `gh-pages`!** Retain physical HTML route mapped to Princeton research entry (`/projects/princeton/`). |
+| `/projects/5_project/` (*Exploring League of Legends*) | Retain physical HTML route mapped to archive record. |
+| `/projects/6_project/` (*Video Summarization*) | Retain physical HTML route mapped to archive record. |
+| `/projects/7_project/` (*Amazon Game Review Predictions*) | Retain physical HTML route mapped to archive record. |
+| `/projects/8_project/` (*Custom Spotify Wrapped*) | Retain physical HTML route mapped to Custom Spotify Wrapped entry. |
+| `/outside-work/` (`#reading`, `#listening`, `#photos`) | Retain readable page preserving `#reading`, `#listening`, and `#photos` fragment IDs. |
+| `/news/` + `announcement_1..5/` | Retain archive index/entries or explicitly document retirement decision in R3 checklist. |
+| `/blog/...` and `/feed.xml` | Preserve valid `/feed.xml` and advertised links or explicitly audit and decide in R3 before cutover. |
+| `/robots.txt`, `/404.html`, `/assets/html/relativity.html` | Verify whether externally linked; preserve `404.html` recovery links and any required static assets. |
+| **New canonical launch routes (R1–R3)** | `/`, `/notes/`, `/notes/<slug>/`, `/calculator/`, `/projects/`, `/contact/`, `/cv/`, `/overview/`. *(Hide `/photos/` stub until R4.)* |
 
-### Static SEO & Shareability Rules
-- Every canonical and retained legacy HTML route must emit a physical `index.html` inside its directory (GitHub Pages does not run Next.js server redirects or middleware).
-- Maintain a crawlable `/overview/` text view with plain links, résumé download, and email; expose a `"Text view"` link in the shell.
-- Include an absolute canonical URL, unique `<title>`, meta description, and static Open Graph / social preview card image for featured case studies so shared outreach links preview *that specific project*.
-
-## CI Verification, Rehearsal, Cutover & Rollback
+## CI Verification, R3 Cutover & Rollback
 
 ### Local & PR Verification
-`.github/workflows/ci.yml` already runs on PRs and pushes to `master`:
-1. `npm ci` (Node `22` from `.nvmrc`)
+`.github/workflows/ci.yml` runs on PRs and pushes to `master`:
+1. `npm ci` (Node `22`)
 2. `npm run lint` (`eslint .`)
 3. `npm run typecheck` (`next typegen && tsc --noEmit`)
 4. `npm run build` (static export to `./out`)
-5. Verify `out/index.html`, `out/404.html`, `out/projects/index.html`, `out/projects/agent-observability/index.html`, `out/notes/why-averages-hid-the-slow-turn/index.html`, `out/contact/index.html`, `out/cv/index.html`, `out/overview/index.html`, and `out/assets/resume.pdf` exist
-6. `npm run test:e2e` (Playwright starts `python3 -m http.server 4173 --directory out --bind 127.0.0.1` and tests the exported static build — never rely solely on `next dev`)
+5. Exported file checks on `./out` *(update in R2/R3 to match launch routes and remove retired trace paths)*
+6. `npm run test:e2e` (Playwright serves `./out` via `python3 -m http.server 4173 --directory out --bind 127.0.0.1`)
 
-Manual smoke checks against `./out`:
-
-```bash
-# Terminal 1
-npm run serve:out
-
-# Terminal 2
-curl -fsSI http://127.0.0.1:4173/projects/agent-observability/
-curl -fsSI http://127.0.0.1:4173/cv/
-curl -fsSI http://127.0.0.1:4173/assets/resume.pdf
-```
-
-### GitHub Pages Deployment
-- `.github/workflows/deploy-pages.yml` is currently `workflow_dispatch` (manual-only) until M7 cutover.
-- Permissions: `contents: read`, `pages: write`, `id-token: write`; concurrency group `pages` with `cancel-in-progress: false`; uploads `./out` via `actions/upload-pages-artifact@v3` and deploys via `actions/deploy-pages@v4` to environment `github-pages`.
-
-### Rehearsal, Cutover & Rollback
-- **Rehearsal:** Download the exact Pages artifact or serve `./out` at a root-mounted HTTPS preview (never rely on a repo subpath preview for launch equivalence without its own `basePath`). Hard-refresh featured URLs, test in a private window, inspect exported HTML social-card metadata, and test Clipboard API over HTTPS.
-- **Cutover (M7):**
-  1. Confirm the known-good legacy rollback revision (`gh-pages` commit `8aacde2`, source commit `d19facd`).
-  2. Switch GitHub repository `Settings -> Pages -> Source` to **GitHub Actions** and add `push: branches: [master]` to `.github/workflows/deploy-pages.yml` so exactly one workflow publishes Pages.
-  3. Preserve any `CNAME` if present.
-  4. Smoke-test on the live public hostname (desktop + cellular): Home, `/cv/`, `/assets/resume.pdf` (verify `Content-Type: application/pdf`), all featured deep links, `/feed.xml`, and `/404.html`.
-- **Rollback:** If assets or legacy routes break in production, switch GitHub Pages source back to the legacy `gh-pages` branch (`8aacde2`) or redeploy the last known-good artifact, rerun the URL smoke tests, fix on a feature branch, and re-verify before re-releasing.
+### GitHub Pages Deployment & R3 Cutover
+- `.github/workflows/deploy-pages.yml` stays `workflow_dispatch` (manual-only) until **R3**.
+- **R3 Cutover sequence:**
+  1. Complete every item in the R3 Launch Checklist ([`07-milestones.md`](./07-milestones.md#5-r3-launch-checklist-public-cutover-gate)), including human verification of the real `public/assets/resume.pdf`.
+  2. Confirm `origin/gh-pages` commit `8aacde2` (built from `d19facd`) is intact and note whether any `CNAME` exists (none on `8aacde2`).
+  3. Switch repository `Settings -> Pages -> Source` to **GitHub Actions** and add `push: branches: [master]` to `.github/workflows/deploy-pages.yml` so **exactly one publisher** is active.
+  4. Smoke-test `https://manav1712.github.io` on desktop and mobile cellular: hard-refresh `/`, `/notes/`, `/calculator/`, `/projects/`, `/contact/`, `/cv/`, `/assets/resume.pdf` (`Content-Type: application/pdf` + visual check), `/overview/`, retained legacy links, and `/404.html`.
+- **Rollback:** If production breaks, switch `Settings -> Pages -> Source` back to branch `gh-pages` (`8aacde2`), re-run live URL checks, fix on a feature branch, and re-verify before re-deploying.
 
 ### References
 - [Next.js static exports guide](https://nextjs.org/docs/app/guides/static-exports)
-- [GitHub Pages site types](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
 - [GitHub Pages publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 - [GitHub Actions Next.js Pages starter workflow](https://github.com/actions/starter-workflows/blob/main/pages/nextjs.yml)

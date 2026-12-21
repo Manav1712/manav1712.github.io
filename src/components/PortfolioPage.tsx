@@ -1,33 +1,11 @@
 import Link from "next/link";
 import { FilesBrowser } from "@/components/apps/FilesBrowser";
-import { DocumentBody } from "@/components/DocumentBody";
+import { NotesBrowser } from "@/components/apps/NotesBrowser";
+import { CopyActionButton } from "@/components/CopyActionButton";
 import { AppToolbar } from "@/components/shell/AppToolbar";
 import { profile } from "@/content/profile";
-import { getDocumentsByKind } from "@/content/routes";
+import { getDocumentById, getDocumentsByKind } from "@/content/routes";
 import type { RouteRecord } from "@/content/types";
-
-function NotesIndexView() {
-  const notes = getDocumentsByKind("note");
-
-  return (
-    <section aria-labelledby="notes-heading">
-      <h1 id="notes-heading">Notes</h1>
-      <p className="muted">Short engineering notes and architectural decisions.</p>
-      <ul className="plain-list">
-        {notes.map((note) => (
-          <li key={note.id} className="surface-card">
-            <h2>
-              <Link className="nav-link" href={note.canonicalPath}>
-                {note.title}
-              </Link>
-            </h2>
-            <p className="muted">{note.summary}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
 
 function PhotosView() {
   return (
@@ -62,6 +40,14 @@ function ContactView() {
           </a>
         </li>
         <li>
+          <CopyActionButton
+            label="Copy email"
+            copiedLabel="Email copied"
+            fallbackLabel="Email"
+            value={profile.email}
+          />
+        </li>
+        <li>
           GitHub:{" "}
           <a
             className="nav-link"
@@ -91,12 +77,20 @@ function ContactView() {
             Download Résumé (PDF)
           </a>
         </li>
+        <li>
+          <Link className="nav-link" href="/overview/">
+            Directory
+          </Link>
+        </li>
       </ul>
     </section>
   );
 }
 
 function CvView() {
+  const featuredWork = getDocumentById("agent-observability");
+  const princeton = getDocumentById("princeton");
+
   return (
     <section aria-labelledby="cv-heading">
       <h1 id="cv-heading">Résumé</h1>
@@ -116,6 +110,20 @@ function CvView() {
               Browse Files
             </Link>
           </li>
+          {featuredWork && (
+            <li>
+              <Link className="nav-link" href={featuredWork.canonicalPath}>
+                {featuredWork.title}
+              </Link>
+            </li>
+          )}
+          {princeton && (
+            <li>
+              <Link className="nav-link" href={princeton.canonicalPath}>
+                {princeton.title}
+              </Link>
+            </li>
+          )}
           <li>
             <Link className="nav-link" href="/contact/">
               Contact {profile.name}
@@ -229,13 +237,19 @@ export function PortfolioPage({ record }: { record: RouteRecord }) {
     return <FilesBrowser activeDocument={record.document} />;
   }
 
+  if (record.kind === "notes-index") {
+    return <NotesBrowser />;
+  }
+
+  if (record.kind === "document" && record.document.kind === "note") {
+    return <NotesBrowser activeDocument={record.document} />;
+  }
+
   return (
     <div className="app-screen">
       <AppToolbar record={record} />
       <main className="page-shell">
-        {record.kind === "notes-index" && <NotesIndexView />}
         {record.kind === "photos" && <PhotosView />}
-        {record.kind === "document" && <DocumentBody document={record.document} />}
         {record.kind === "contact" && <ContactView />}
         {record.kind === "cv" && <CvView />}
         {record.kind === "overview" && <OverviewView />}

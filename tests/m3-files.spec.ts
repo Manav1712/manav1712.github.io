@@ -18,29 +18,77 @@ test("files index shows the three folders and files the observability project", 
 
   const width = await viewportWidth(page);
   const projectLink = page.getByRole("link", { name: "Inside an agent trace" });
-
-  const gatewayLink = page.getByRole("link", { name: "A shared agent gateway" });
-  const researchLink = page.getByRole("link", { name: "Convex optimization under uncertainty" });
+  const princetonLink = page.getByRole("link", { name: /Learning for Optimization|Princeton|lropt/i });
 
   if (width < 700) {
     await expect(page.locator("#featured-work")).toBeHidden();
     await page.goto("/projects/#research");
-    await expect(researchLink).toHaveAttribute("href", "/projects/princeton/");
+    await expect(princetonLink).toHaveAttribute("href", "/projects/princeton/");
     await page.goto("/projects/#archive");
     await expect(page.getByText("Nothing in Archive yet.")).toBeVisible();
     await page.goto("/projects/#featured-work");
     await expect(projectLink).toHaveAttribute("href", "/projects/agent-observability/");
-    await expect(gatewayLink).toHaveAttribute("href", "/projects/agent-gateway/");
     return;
   }
 
   await expect(page.getByText("Select a project.")).toBeVisible();
   await expect(projectLink).toHaveAttribute("href", "/projects/agent-observability/");
-  await expect(gatewayLink).toHaveAttribute("href", "/projects/agent-gateway/");
   await page.getByRole("link", { name: "Research" }).click();
-  await expect(researchLink).toHaveAttribute("href", "/projects/princeton/");
+  await expect(princetonLink).toHaveAttribute("href", "/projects/princeton/");
   await page.getByRole("link", { name: "Archive" }).click();
   await expect(page.getByText("Nothing in Archive yet.")).toBeVisible();
+});
+
+test("princeton research entry renders with verified attribution and public link", async ({
+  page,
+}) => {
+  await page.goto("/projects/princeton/");
+
+  await expect(page).toHaveURL(/\/projects\/princeton\/$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://manav1712.github.io/projects/princeton/",
+  );
+
+  const article = page.getByRole("article");
+  await expect(
+    article.getByRole("heading", {
+      level: 1,
+      name: "Learning for Optimization under Uncertainty",
+    }),
+  ).toBeVisible();
+  await expect(
+    article.getByText(
+      /During a summer internship at Princeton Research Computing under Professor Bartolomeo Stellato/i,
+    ),
+  ).toBeVisible();
+
+  const lroptLink = article.getByRole("link", { name: "stellatogrp/lropt on GitHub" });
+  await expect(lroptLink).toHaveAttribute("href", "https://github.com/stellatogrp/lropt");
+  await expect(lroptLink).toHaveAttribute("rel", /noopener/);
+});
+
+test("document view keeps résumé and contact actions in the files sidebar", async ({
+  page,
+}) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1000, "wide three-column layout only");
+
+  await page.goto("/projects/agent-observability/");
+
+  const folders = page.getByRole("navigation", { name: "Folders" });
+  await expect(folders).toBeVisible();
+  await expect(folders.getByRole("link", { name: "Résumé page" })).toHaveAttribute(
+    "href",
+    "/cv/",
+  );
+  await expect(folders.getByRole("link", { name: "Download Résumé (PDF)" })).toHaveAttribute(
+    "href",
+    "/assets/resume.pdf",
+  );
+  await expect(folders.getByRole("link", { name: "Contact", exact: true })).toHaveAttribute(
+    "href",
+    "/contact/",
+  );
 });
 
 test("decision lead sits above the long narrative", async ({ page }) => {
@@ -77,7 +125,7 @@ test("document layout shows the columns that fit the viewport", async ({ page })
   expect(toolbarBox!.height).toBeLessThanOrEqual(52);
 
   await expect(page.getByRole("link", { name: "Home", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Text view" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Text view" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Back to Files" })).toBeVisible();
   await expect(
     page.getByRole("heading", { level: 1, name: "Inside an agent trace" }),
@@ -147,6 +195,30 @@ test("mid-width folders control opens and closes the folder rail", async ({ page
   await expect(page.locator("#featured-work")).toBeVisible();
 });
 
+test("Folders and Close folders are never simultaneously visible", async ({
+  page,
+}) => {
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 820, height: 1180 },
+    { width: 1000, height: 820 },
+    { width: 1180, height: 820 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.goto("/projects/agent-observability/");
+    const foldersVisible = await page
+      .getByRole("link", { name: "Folders", exact: true })
+      .isVisible();
+    const closeVisible = await page
+      .getByRole("link", { name: "Close folders" })
+      .isVisible();
+    expect(
+      foldersVisible && closeVisible,
+      `${size.width}px should not show Folders and Close folders together`,
+    ).toBe(false);
+  }
+});
+
 test("folder and project links accept keyboard focus", async ({ page }) => {
   await page.goto("/projects/");
 
@@ -198,56 +270,4 @@ test("files folders and decision lead are in the static HTML without JavaScript"
   );
 
   await context.close();
-});
-
-test("gateway case study leads with the decision and has no trace", async ({ page }) => {
-  await page.goto("/projects/agent-gateway/");
-
-  await expect(page.getByRole("heading", { level: 1, name: "A shared agent gateway" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Role" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Constraint" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Decision" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Outcome" })).toBeVisible();
-  await expect(page.locator(".decision-lead")).toContainText("Apigee");
-  await expect(page.locator(".decision-lead")).toContainText("About ten agents");
-  await expect(page.locator(".trace-specimen")).toHaveCount(0);
-
-  const leadComesFirst = await page.evaluate(() => {
-    const heading = (name: string) =>
-      [...document.querySelectorAll("h2")].find((node) => node.textContent === name);
-    const role = heading("Role");
-    const narrative = heading("The shared routing problem");
-    if (!role || !narrative) {
-      return false;
-    }
-    return Boolean(role.compareDocumentPosition(narrative) & Node.DOCUMENT_POSITION_FOLLOWING);
-  });
-  expect(leadComesFirst).toBe(true);
-});
-
-test("princeton research entry links to the public package", async ({ page }) => {
-  await page.goto("/projects/princeton/");
-
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Convex optimization under uncertainty" }),
-  ).toBeVisible();
-  await expect(page.getByText("Manav Jairam")).toBeVisible();
-  await expect(page.getByRole("link", { name: "stellatogrp/lropt" })).toHaveAttribute(
-    "href",
-    "https://github.com/stellatogrp/lropt",
-  );
-  await expect(page.locator(".decision-lead")).toHaveCount(0);
-  await expect(page.locator(".trace-specimen")).toHaveCount(0);
-});
-
-test("text view lists the gateway and princeton projects", async ({ page }) => {
-  await page.goto("/overview/");
-
-  await expect(page.getByRole("link", { name: "A shared agent gateway" })).toHaveAttribute(
-    "href",
-    "/projects/agent-gateway/",
-  );
-  await expect(
-    page.getByRole("link", { name: "Convex optimization under uncertainty" }),
-  ).toHaveAttribute("href", "/projects/princeton/");
 });

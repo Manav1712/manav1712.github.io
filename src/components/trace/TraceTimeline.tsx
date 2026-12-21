@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
+import { CopyActionButton } from "@/components/CopyActionButton";
 import {
   agentTrace,
   defaultTraceSelection,
@@ -9,17 +10,20 @@ import {
   type TraceSpanId,
 } from "@/content/trace";
 import { barBox } from "./geometry";
-
-const SELECTION_EVENT = "trace-selection-change";
+import { buildTraceShareUrl, parseTraceSelection, serializeTraceSearch } from "./query";
 
 const numberFormat = new Intl.NumberFormat("en-US");
+
+const spanById = new Map(
+  agentTrace.spans.map((span) => [span.id, span] as const),
+);
 
 function formatMs(ms: number): string {
   return numberFormat.format(ms);
 }
 
-function spanById(spanId: TraceSpanId) {
-  const span = agentTrace.spans.find((item) => item.id === spanId);
+function getSpan(spanId: TraceSpanId) {
+  const span = spanById.get(spanId);
   if (!span) {
     throw new Error(`Missing trace span "${spanId}"`);
   }
@@ -27,7 +31,7 @@ function spanById(spanId: TraceSpanId) {
 }
 
 function rowTiming(spanId: TraceSpanId, comparing: boolean): string {
-  const span = spanById(spanId);
+  const span = getSpan(spanId);
   const baseMs = span.base.endMs - span.base.startMs;
   if (!comparing) {
     return `${formatMs(baseMs)} ms`;
@@ -36,140 +40,50 @@ function rowTiming(spanId: TraceSpanId, comparing: boolean): string {
   return `${formatMs(baseMs)} / ${formatMs(slowMs)} ms`;
 }
 
-function isSampleId(value: string | null): value is TraceSampleId {
-  return value === "base" || value === "slow";
-}
-
-function isSpanId(value: string | null): value is TraceSpanId {
-  return value === "retrieve" || value === "model" || value === "format";
-}
-
-function readSelection(search: string): TraceSelection {
-  const params = new URLSearchParams(search);
-  const sample = params.get("sample");
-  const span = params.get("span");
-  return {
-    sample: isSampleId(sample) ? sample : defaultTraceSelection.sample,
-    span: isSpanId(span) ? span : defaultTraceSelection.span,
-  };
-}
-
-function isDefaultSelection(selection: TraceSelection): boolean {
-  return (
-    selection.sample === defaultTraceSelection.sample &&
-    selection.span === defaultTraceSelection.span
-  );
-}
-
-function syncSelectionToUrl(selection: TraceSelection) {
-  const url = new URL(window.location.href);
-  if (isDefaultSelection(selection)) {
-    url.searchParams.delete("sample");
-    url.searchParams.delete("span");
-  } else {
-    url.searchParams.set("sample", selection.sample);
-    url.searchParams.set("span", selection.span);
-  }
-  const next = `${url.pathname}${url.search}${url.hash}`;
+function writeSelectionToUrl(selection: TraceSelection) {
+  const next = `${window.location.pathname}${serializeTraceSearch(selection)}${window.location.hash}`;
   const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
   if (next !== current) {
     window.history.replaceState(window.history.state, "", next);
   }
 }
 
-function shareUrl(selection: TraceSelection): string {
-  const url = new URL(window.location.href);
-  url.hash = "";
-  url.searchParams.set("sample", selection.sample);
-  url.searchParams.set("span", selection.span);
-  return url.toString();
-}
-
-let snapshotSearch: string | null = null;
-let snapshotSelection: TraceSelection = defaultTraceSelection;
-
-function getSnapshot(): TraceSelection {
-  const search = window.location.search;
-  if (search !== snapshotSearch) {
-    snapshotSearch = search;
-    const parsed = readSelection(search);
-    snapshotSelection = isDefaultSelection(parsed) ? defaultTraceSelection : parsed;
-  }
-  return snapshotSelection;
-}
-
-function getServerSnapshot(): TraceSelection {
-  return defaultTraceSelection;
-}
-
-function subscribe(onStoreChange: () => void) {
-  syncSelectionToUrl(readSelection(window.location.search));
-  snapshotSearch = null;
-  window.addEventListener("popstate", onStoreChange);
-  window.addEventListener(SELECTION_EVENT, onStoreChange);
-  return () => {
-    window.removeEventListener("popstate", onStoreChange);
-    window.removeEventListener(SELECTION_EVENT, onStoreChange);
-  };
-}
-
-function publishSelection(selection: TraceSelection) {
-  syncSelectionToUrl(selection);
-  snapshotSearch = window.location.search;
-  snapshotSelection = isDefaultSelection(selection) ? defaultTraceSelection : selection;
-  window.dispatchEvent(new Event(SELECTION_EVENT));
-}
-
 export function TraceTimeline() {
-  const selection = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
-  const [failedUrl, setFailedUrl] = useState("");
-  const fallbackRef = useRef<HTMLInputElement>(null);
+  const [selection, setSelection] = useState<TraceSelection>(defaultTraceSelection);
+  const skipUrlWrite = useRef(true);
   const comparing = selection.sample === "slow";
   const axisMs = comparing
     ? agentTrace.samples.slow.totalMs
     : agentTrace.samples.base.totalMs;
   const detail = comparing
-    ? spanById(selection.span).copy.compare
-    : spanById(selection.span).copy.base;
+    ? getSpan(selection.span).copy.compare
+    : getSpan(selection.span).copy.base;
 
   useEffect(() => {
-    if (copyState !== "failed") {
-      return;
+    function syncFromLocation() {
+      skipUrlWrite.current = true;
+      setSelection(parseTraceSelection(window.location.search));
     }
-    const field = fallbackRef.current;
-    if (!field) {
-      return;
-    }
-    field.focus();
-    field.select();
-  }, [copyState, failedUrl]);
 
-  function clearCopyStatus() {
-    setCopyState("idle");
-    setFailedUrl("");
-  }
+    syncFromLocation();
+    window.addEventListener("popstate", syncFromLocation);
+    return () => window.removeEventListener("popstate", syncFromLocation);
+  }, []);
+
+  useEffect(() => {
+    if (skipUrlWrite.current) {
+      skipUrlWrite.current = false;
+      return;
+    }
+    writeSelectionToUrl(selection);
+  }, [selection]);
 
   function selectSample(sample: TraceSampleId) {
-    clearCopyStatus();
-    publishSelection({ ...selection, sample });
+    setSelection((current) => ({ ...current, sample }));
   }
 
   function selectSpan(span: TraceSpanId) {
-    clearCopyStatus();
-    publishSelection({ ...selection, span });
-  }
-
-  async function copyLink() {
-    const href = shareUrl(selection);
-    try {
-      await navigator.clipboard.writeText(href);
-      setFailedUrl("");
-      setCopyState("copied");
-    } catch {
-      setFailedUrl(href);
-      setCopyState("failed");
-    }
+    setSelection((current) => ({ ...current, span }));
   }
 
   return (
@@ -264,21 +178,23 @@ export function TraceTimeline() {
             {detail}
           </p>
           {comparing && <p className="trace-delta tabular-nums">{agentTrace.deltaLine}</p>}
-          <button type="button" className="trace-copy" onClick={() => void copyLink()}>
-            Copy link
-          </button>
-          <p className="trace-copy-status" aria-live="polite">
-            {copyState === "copied" ? "Link copied" : ""}
-          </p>
-          {copyState === "failed" && (
-            <input
-              ref={fallbackRef}
-              className="trace-copy-fallback"
-              readOnly
-              value={failedUrl}
-              aria-label="Shareable trace link"
+          <div className="trace-actions">
+            <CopyActionButton
+              key={`${selection.sample}:${selection.span}`}
+              label="Copy link"
+              copiedLabel="Link copied"
+              fallbackLabel="Shareable link"
+              value={
+                typeof window === "undefined"
+                  ? ""
+                  : buildTraceShareUrl(
+                      window.location.origin,
+                      window.location.pathname,
+                      selection,
+                    )
+              }
             />
-          )}
+          </div>
         </div>
       </div>
     </section>

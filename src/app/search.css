@@ -1,0 +1,373 @@
+/* ==========================================================================
+   Local Search — trigger + modal
+   ========================================================================== */
+
+.search-trigger {
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  font: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+button.search-trigger--home {
+  /* Match .home-pill link chrome when rendered as a <button> */
+  color: var(--color-text);
+}
+
+.search-trigger--inactive {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.search-trigger--toolbar {
+  gap: 6px;
+  color: var(--color-accent-files);
+  background: transparent;
+  border: none;
+}
+
+.search-trigger-icon {
+  flex-shrink: 0;
+  display: block;
+}
+
+.search-trigger-label {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+@media (max-width: 520px) {
+  .search-trigger--toolbar .search-trigger-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+.search-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: max(12px, env(safe-area-inset-top)) 12px 12px;
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+}
+
+.search-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 10, 18, 0.55);
+  cursor: pointer;
+}
+
+.search-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 560px);
+  max-height: var(--search-viewport-height, 100dvh);
+  margin-top: 0;
+  border-radius: 18px;
+  background: rgba(33, 33, 43, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 18px 48px rgba(4, 6, 14, 0.48);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  overflow: hidden;
+  color: var(--color-text);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .search-panel {
+    background: rgba(28, 28, 36, 0.96);
+  }
+}
+
+.search-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 10px 12px 0;
+}
+
+.search-panel-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.search-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-accent-files);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.search-cancel:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.search-cancel:focus-visible {
+  outline: 2px solid var(--color-accent-files);
+  outline-offset: 3px;
+}
+
+.search-input-row {
+  flex-shrink: 0;
+  padding: 4px 12px 10px;
+}
+
+.search-input-shell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 8px 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(18, 20, 28, 0.72);
+}
+
+.search-input-icon {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
+
+.search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-accent-files);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.search-clear:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.search-input-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.search-input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 16px;
+  line-height: 1.3;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search-input:focus-visible {
+  outline: none;
+}
+
+.search-input-shell:focus-within {
+  outline: 2px solid var(--color-accent-files);
+  outline-offset: 3px;
+  border-color: rgba(100, 173, 255, 0.55);
+}
+
+.search-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.search-results-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 8px 12px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.search-results-label {
+  margin: 0 8px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.search-result-item {
+  margin: 0;
+}
+
+.search-result-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.search-result-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.search-result-link--active {
+  background: rgba(100, 173, 255, 0.16);
+}
+
+.search-result-link:focus-visible {
+  outline: 2px solid var(--color-accent-files);
+  outline-offset: 2px;
+}
+
+.search-result-kind {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.search-result-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.search-panel[data-compact="true"] .search-panel-header,
+.search-panel[data-compact="true"] .search-input-row {
+  padding-top: 2px;
+  padding-bottom: 4px;
+}
+
+.search-panel[data-compact="true"] .search-result-summary {
+  -webkit-line-clamp: 1;
+}
+
+.search-result-summary {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--color-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.search-empty {
+  padding: 16px 12px 8px;
+}
+
+.search-empty-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.search-empty-copy {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.search-empty-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.search-empty-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-accent-files);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.search-empty-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.search-empty-link:focus-visible {
+  outline: 2px solid var(--color-accent-files);
+  outline-offset: 3px;
+}

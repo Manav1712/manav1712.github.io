@@ -1,99 +1,75 @@
-# Part 04 · Make It Feel Like One Device
+# Part 04 · Interactions, Two-Page Navigation, Motion & Local Search
 
-## Core Navigation & Interaction Spec
+## Core Navigation & Two-Page Home Spec
 
-| Action | Implementation | Acceptance test |
+| Action | Implementation | Acceptance Check |
 | --- | --- | --- |
-| **Open from Home** | Use a real `<a href="...">` link. On ordinary same-tab activation, capture the tapped tile's bounding box, mount one temporary animation layer above the page, expand its clipped surface into the app panel, then reveal text. | Widget, dock, and keyboard launches open the right destination. `Cmd`-click and "Open in New Tab" still work natively. |
-| **Return Home** | Visible Home control links to `/`. On a warm return, animate back toward the originating tile if present in the DOM. On a cold link or changed layout, use a short fade. Restore focus to the initiating tile when possible. | Launch from the trace widget and return to that widget. Launch from a shared URL and return to a usable Home. |
-| **Move within an app** | Phone lists push to detail. Tablet selection updates the reader in place. In-app **Back** always points to the logical parent (even on a cold visit). Browser **Back** follows actual browser history. | Opening a deep link never causes the in-app Back button to exit to an unrelated external site. |
-| **Open Search** | Home Search pill, toolbar magnifier, and `Cmd/Ctrl+K` all open the same single search modal. A short downward swipe starting on unused Home canvas can also open it. Focus the input immediately. | Search works via mouse, touch, and keyboard with zero gesture knowledge required. |
-| **Dismiss Search** | `Escape`, `Cancel`, and backdrop click close the modal. Selecting a result navigates to its concrete destination and closes the overlay. Restore focus to the opener on cancel, or to the destination heading on selection. | `Tab` remains trapped inside the open dialog. Pressing `Escape` once closes only the top overlay. |
-| **Rotate / resize** | Derive layout purely from CSS (media & container queries). Preserve selected document, list scroll position, and photo index. Clear stale transition coordinates. | Rotate mid-read or while Search is open: no lost selections, duplicate panels, or invisible focus. |
-| **Reduced motion** | Respect `prefers-reduced-motion: reduce` before animating; fall back to an immediate change or brief opacity fade. | Complete user journey works with reduced motion, keyboard only, and 200% text size. |
+| **Page between Desk & Play** | Horizontal pager on `/` housing Page 1 (**Desk**) and Page 2 (**Play**) while keeping `.home-dock` stationary outside the pager. Support pointer/touch swipe, interactive page indicator buttons (`Desk` / `Play`), and keyboard navigation (Left/Right arrow or page controls). | Both pages work independently at phone (`390 × 844`, `320 × 568`) and tablet (`820 × 1180`, `1180 × 820`, `1440 × 900`) widths; dock never scrolls horizontally. |
+| **Open app from Home** | Use real `<a href="...">` links (`next/link`) carrying `data-launch-id` (and originating page `desk` \| `play`). `ShellController` captures the tile rect and page without calling `preventDefault`, preserving native `Cmd/Ctrl`-click and Open in New Tab. | Widget, tile, dock, and keyboard launches open the right destination; modifier-clicks still open new tabs natively. |
+| **Origin-aware Return Home** | Visible in-app **Home** link points to `/`. On a warm return, restore the originating Home page (`Desk` or `Play`) before measuring `[data-launch-id]` so the shrink animation targets the exact tile on that page, then restore keyboard focus to that tile. On a cold visit or resized viewport, open Page 1 (`Desk`) with a short opacity fade and no stuck veil. | Launch an app from Page 2 (`Play`) → tap Home → lands back on Page 2 with focus on the originating tile. Cold-open `/notes/` → tap Home → lands predictably on Page 1 (`Desk`). |
+| **Move within an app** | Phone lists navigate to detail; tablet updates reader in place. In-app **Back** always points to the logical parent (never `history.back()` to an external referrer). Browser **Back** follows browser history. | Cold deep links keep logical parent navigation intact. |
+| **Open Search** | Home Search pill, app toolbar magnifier, `Cmd/Ctrl+K`, and downward swipe on unused Home canvas open the single `SearchModal` owned by `ShellController`. Focus input immediately. | Mouse, touch, and keyboard all open Search with zero gesture knowledge required. |
+| **Dismiss Search** | `Escape`, `Cancel`, and backdrop click close `SearchModal` and restore focus to the opener. Selecting a result closes the overlay, navigates to its canonical URL, and focuses the destination `<h1>`. | `Tab` / `Shift+Tab` stay trapped inside the open dialog; `Escape` closes only the top overlay. |
+| **Rotate / resize** | Derive layout purely from CSS (media & container queries). Preserve active Home page where practical, active document, and list scroll position; clear stale transition coordinates in `ShellController`. | Resizing or rotating mid-read or while Search is open leaves no stuck veil, duplicate pane, or lost focus. |
+| **Reduced motion** | Respect `prefers-reduced-motion: reduce` before animating; skip scaling veils and horizontal spring slides in favor of immediate state switches or brief opacity fades. | Full journey (paging, launch, return, Search, Notes, Calculator) works cleanly with reduced motion and keyboard only. |
 
-## Motion Tuning
+## Motion Tuning (Preserving `ShellController.tsx`)
 
-- **Starting durations:**
-  - Press response: `90 ms`
-  - App launch: `300–380 ms`
-  - Return Home: `220–300 ms`
-  - List push (phone): `160–220 ms`
-- **Easing curve:** Start with decelerating `cubic-bezier(0.2, 0.8, 0.2, 1)` and refine frame-by-frame against physical device recordings.
-- **GPU-only properties:** Animate only `transform` and `opacity`.
-- **No stretched typography:** Render document content at its final typesetting dimensions and fade it in late during expansion so letters never warp.
-- **Interruptibility:** Cancel/interrupt an in-flight animation immediately if the user chooses another destination.
-- **Single animation owner:** Keep one controller responsible for navigation transitions. Link navigation, focus management, and URL updates must still work cleanly if the animation layer is absent or disabled.
-- Reference: [Motion shared-layout guidance](https://motion.dev/docs/react-layout-animations)
+Keep the existing single-owner architecture in `src/components/shell/ShellController.tsx` and `src/app/transitions.css`:
+
+- **Durations:** Press response `90 ms`, app launch `300–380 ms` (`340 ms` current), return Home `220–300 ms` (`260 ms` current), cold fade `180 ms`.
+- **Easing:** `cubic-bezier(0.2, 0.8, 0.2, 1)`.
+- **GPU-only properties:** Animate only `transform` and `opacity`. Never stretch typography during expansion.
+- **Interruptibility:** Rapid taps or double dock clicks increment the sequence counter and stop any active `motion` animation immediately so `.shell-transition-veil` can never remain stuck.
+- **Graceful absence:** Native `<a href>` navigation, URL updates, and focus management must continue working even if animations are disabled.
+- Reference: [Motion layout guidance](https://motion.dev/docs/react-layout-animations)
 
 ## Gesture Boundaries
 
-- **Search pull-down (Home only):**
-  - Listen only on unused Home canvas background.
-  - Starting threshold to test: `>= 60px` vertical drag with horizontal movement `< 50%` of vertical movement.
-  - Must begin away from top and side screen edges.
-  - Cancel immediately if the gesture starts on a link, button, text input, or scrollable panel, or on `pointercancel`.
-- **Photo viewer swipe:**
-  - Restrict horizontal swipes strictly to the Photos detail viewer.
-  - Always provide visible **Previous** / **Next** buttons and preserve pinch-to-zoom.
-- **Browser / OS ownership:**
-  - On mobile Safari, never fight browser edge-back or OS bottom-edge home-bar gestures.
-- References:
-  - [Apple Spotlight gestures](https://support.apple.com/en-us/118232)
-  - [WCAG 2.2 Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
+- **Home horizontal paging (Desk ↔ Play):**
+  - Distinguish horizontal page swipe (`|dx| > |dy|`) from vertical pull-down Search (`dy >= 60px`, `|dx| < 0.5 * dy`) and vertical page scroll on shallow viewports.
+  - Always provide single-tap page indicator buttons and keyboard controls ([WCAG 2.2 Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)).
+- **Home pull-down Search (`[data-home-canvas]`):**
+  - Start away from top and side screen edges (`>= 32px` inset), ignore touches starting on `a, button, input, textarea, [data-scrollable]`, and cancel cleanly on `pointercancel`.
+- **Browser / OS ownership:** Never intercept mobile Safari's left/right edge-back or bottom home-bar gestures.
 
-## Local Search Specification
+## Local Search Specification (Preserve Engine, Redesign States)
 
-### Index Schema
-Generate a local search array at build time from the unified content manifest (`src/content/`):
+### What to Preserve (Existing Local Implementation)
+Keep the working foundations already in `src/content/search.ts`, `src/components/shell/SearchModal.tsx`, and `src/components/shell/ShellController.tsx`:
+- Build-time `SearchItem` generation from the unified content manifest (`src/content/`).
+- Normalization for case, accents/diacritics (`résumé` ↔ `resume`), and collapsed whitespace (`normalizeSearchText`).
+- Deterministic priority ranking:
+  1. Exact `title` or exact `alias` match
+  2. `title` prefix match
+  3. All query words found across `title` or `aliases`
+  4. `summary` hits
+  5. Tie-breakers: `featuredOrder` ascending, then alphabetical `title`
+- Route deduplication so one canonical URL does not appear twice.
+- Keyboard handling (`Cmd/Ctrl+K`, `ArrowDown`/`ArrowUp`, `Enter`, `Tab` focus trap, `Escape` focus restore), ARIA modal semantics (`role="dialog"`, `aria-modal="true"`, live count announcement), and `window.visualViewport` height syncing (`--search-viewport-height`).
 
-```ts
-type SearchItem = {
-  id: string;
-  type: "app" | "project" | "note" | "photo" | "shortcut" | "contact";
-  title: string;
-  aliases: string[];
-  summary: string;
-  route: string;
-  featuredOrder?: number;
-};
-```
+### What to Redesign & Clean Up (R1 & R2)
+- **Visual states (R1):** Redesign the four modal states for glass clarity and ergonomics over real wallpaper:
+  1. **Empty state:** Clean default suggestions pointing to real launch destinations (e.g., **Notes**, **Calculator** once R2 ships, **Files**, **Résumé**, **Contact** — remove `suggestion:trace-demo`).
+  2. **Typed state:** Clear visual hierarchy for item kind/icon, title, summary, and active keyboard highlight.
+  3. **No-result state:** Calm empty state with quick links to live destinations (e.g., **Notes**, **Files**, **Contact**).
+  4. **Phone keyboard-open state:** Input and at least the first result remain comfortably visible and scrollable within `visualViewport.height` on a short/keyboard-open mobile viewport.
+- **Retire obsolete trace queries & aliases (R1–R2):**
+  - Remove `suggestion:trace-demo` and retire trace/gateway marketing aliases (`latency`, `waterfall`, `terraform`, `infra`) from required Search validation in `src/content/validate.ts` and `tests/m4-search.spec.ts`.
+  - Hide unfinished apps (e.g., `/photos/` placeholder stub) from `searchItems` before R3 cutover.
 
-- Every item opens the exact same canonical URL whether launched from a widget, folder, dock, or Search.
+### Updated Search Acceptance Queries (Target for R2/R3)
 
-### Normalization & Ranking Order
-Normalize query and indexed fields for case, accents/diacritics (e.g., `résumé` ↔ `resume`), and extra whitespace.
+*(In R1, before Calculator ships in R2, keep acceptance queries aligned with existing working destinations such as `"notes"`, `"files"`, `"cv"`, `"résumé"`, `"email"`, `"zzzz"`.)*
 
-Rank matches in strict priority order:
-1. Exact `title` or exact `alias` match
-2. `title` prefix match
-3. All query words found across `title` or `aliases`
-4. `summary` hits
-5. Tie-breakers: `featuredOrder` ascending, then stable alphabetical `title` order
-
-### Empty Query, No Results & Accessibility
-- **Empty query default suggestions:** Trace demo, Résumé, Contact.
-- **No-results state:** Intentional empty state offering quick links to **Files** and **Contact**.
-- **Keyboard:** Arrow keys + `Enter` select results; ordinary `Tab` navigation also works inside the modal.
-- **ARIA:** Properly label the modal dialog (`role="dialog"`, `aria-modal="true"`), announce result count via live region, and keep row order/reading order stable while typing.
-- **Mobile software keyboard:** Opening the iOS keyboard must keep both the search input and at least the first result visible using a scrollable results panel (verify on a real iPhone).
-- References:
-  - [W3C Modal Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
-  - [W3C Combobox Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
-
-### Suggested Aliases
-Include at least: `"resume"`, `"cv"`, `"latency"`, `"waterfall"`, `"infra"`, `"terraform"`, `"princeton"`, `"music"`, `"email"`.
-
-### Required Search Acceptance Queries
-
-All seven queries must pass in automated and manual checks:
-
-| Query | Expected top result(s) |
+| Query | Expected Result (R2/R3 Launch) |
 | --- | --- |
-| `"cv"` | Résumé first |
-| `"latency"` | Trace demo first, engineering note second |
-| `"terraform"` | Agent Gateway case study |
-| `"princeton"` | Princeton research package (`lropt`) entry |
-| `"music"` | Custom Spotify Wrapped note |
-| `"email"` | Contact card |
-| `"zzzz"` | Intentional empty state offering Files and Contact |
+| `"calculator"` | Calculator (`/calculator/`) first |
+| `"notes"` | Notes (`/notes/`) first |
+| `"cv"` and `"  résumé  "` | Résumé (`/cv/`) first (verifies alias + diacritic/whitespace normalization) |
+| `"files"` | Files (`/projects/`) first |
+| `"email"` | Contact (`/contact/`) first |
+| `"princeton"` *(if retained in Files)* | Princeton research entry (`/projects/princeton/`) |
+| `"zzzz"` | Intentional no-results state with quick links to live apps |
+
+- References: [W3C Modal Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) · [W3C Combobox Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)

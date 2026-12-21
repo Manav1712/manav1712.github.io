@@ -1,55 +1,46 @@
-# Part 01 · The First Thirty Seconds
+# Part 01 · Product Vision & References
 
-A visitor following Manav's résumé link must immediately see his name, what he builds, and one thing worth opening before touching the screen. Provide two equally clear paths in:
+ManavOS (`https://manav1712.github.io`) is a personal, explorable iPad/iPhone-inspired website for Manav Jairam. Instead of a static résumé billboard, it invites visitors to discover things they can actually do: turn a Home page, write and keep a note, calculate something, browse a shelf, experiment with a neural network, play a short game, and take a photo strip home.
 
-1. **Engineer path:** Open the agent trace and investigate a slow request.
-2. **Recruiter path:** Open the résumé or contact card.
-3. **Longer-stay path:** Explore writing, music, and life outside work.
+> **Retired direction:** An earlier draft framed ManavOS around a flagship "Inside an agent trace" observability demo and AI-infrastructure marketing panels on Home. That direction is **retired**. Do not build or promote agentic-AI marketing copy, trace timings, or gateway case studies on the public Home Screen or Search defaults. See [`05-agent-trace-spec.md`](./05-agent-trace-spec.md) for the retirement record and [`07-milestones.md`](./07-milestones.md) for the canonical **R0–R7** plan.
 
-## The Opening Frame
+## What Visitors Discover
 
-- A deep indigo wallpaper fills the viewport.
-- **Left widget (Profile / Pinned Note):** Broad Notes-style widget introducing **Manav Jairam** — *"I build AI infrastructure and tools for the engineers who run it."*
-- **Right widget (Trace / Files):** Second widget showing three colored timing bars and the title **Inside an agent trace**, with subheading **Where did this request spend 1.2 seconds?**
-- **Below widgets:** Two Home Screen shortcuts — **Résumé** (document icon) and **GitHub** (code-brackets icon).
-- **Bottom:** Search pill (`Search`) above a glass dock containing four colored, unlabeled app icons (**Files**, **Notes**, **Photos**, **Contacts**).
-- Empty wallpaper space is intentional.
-- **Phone layout:** Widgets stack vertically, the trace question remains readable, shortcuts stay visible below, and the dock sits above Safari's lower controls.
+1. **Explore the Home Screen (R1):** Two genuinely navigable pages — **Desk** and **Play** — over the illustrated landscape wallpaper, anchored by a stationary translucent glass dock. No tour or hidden gesture is required.
+2. **Do something real at launch (R2–R3):**
+   - **Desk:** Check a working local clock, glance at a personal notebook widget, open **Files**, reach **Contact**, or download the **Résumé** PDF.
+   - **Play:** Calculate directly in a working **Calculation widget** or open the full **Calculator** app, or jump straight into **Notes** in compose mode to write and save a local note that survives refresh.
+   - **Search & Directory:** Open a calm glass Search modal (`Cmd/Ctrl+K`, Home pill, or toolbar magnifier) or reach the JavaScript-off **Directory** (`/overview/`) via an ordinary link.
+3. **Grow over time without blocking launch (R4–R7):** Independent public updates add **Camera & Photo Booth**, **Books**, **Neural Lab**, and **Arcade**, each bringing a functional destination (and optional Home widget) only when it works end to end.
 
-## The First Tap
+## Design Priority: Fidelity of Interaction
 
-1. Visitor taps the Trace widget.
-2. It opens directly to a **Files** document preview.
-3. Three horizontal bars align against the same time axis.
-4. Visitor selects the longest bar (`Model call`) and learns what the model was waiting for.
-5. One link opens the Notes piece explaining why a session-level trace mattered.
-6. The visible **Home** control returns them to the violet wallpaper.
-7. No tour or hidden gesture is required to understand or navigate the portfolio.
+Visual polish serves interaction craft, not oversized marketing banners:
 
-## First-30-Seconds Usability Timeline
+- **Stationary glass dock** anchored outside the horizontal Home pager.
+- **Two real Home pages** (`Desk` and `Play`) verified separately at both phone and tablet widths (responsive layout ≠ Home paging).
+- **Contextual app controls** assigned to the pane they control — never repetitive toolbars or contradictory buttons like `"Folders"` and `"Close folders"` side by side.
+- **Touch and keyboard parity** across paging, Search, Notes, Calculator, and all later interactive apps.
+- **Origin-aware launch and return:** Apps open from the tapped tile and return to the originating Home page and tile, while cold deep links still offer a clean route Home.
+- **Convincing glass over real wallpaper:** Start with glass on the dock, Search, and compact toolbars; verify readability over bright and dark wallpaper regions, reduced motion, and an opaque fallback.
+- **Original ManavOS artwork and styling:** Own all icons, illustrations, wallpapers, and UI chrome.
 
-| Time | What the visitor sees | What you learn in a usability test |
-| --- | --- | --- |
-| 0–5 seconds | Name, engineering focus, trace, Résumé | Can a stranger identify the owner and what they build? |
-| 5–15 seconds | Trace preview or readable résumé | Can they reach either without instructions? |
-| 15–30 seconds | One technical choice, one outcome, and contact | Can they explain something you personally contributed? |
-| After 30 seconds | Notes, photos, Princeton work, music | Do they choose an additional destination on their own? |
+## Editorial Integrity & Fixtures
 
-## Which Reference Decides What
+- For editorial copy Manav has not yet written, use **Lorem ipsum** in design fixtures rather than invented prose.
+- Always keep navigation labels, control names, error messages, and accessibility text meaningful and real.
+- **Never invent** Manav's reading history, opinions, biography, photographs, or project attribution.
 
-- **Reference screenshot → Art direction.** Carry across the saturated blue-violet wallpaper, warm color in the foreground, dark reading surface, and low floating dock. The screenshot is a small macOS thumbnail and cannot establish tablet measurements, gesture thresholds, or animation timings.
-- **Live bymanOS → Interaction premise.** Desktop launches an About Me window over a dark photographic background; Search focuses an input and returns launchable app results (e.g., typing `"notes"` returns Notes); repository documents an app registry, deep links, and a separate mobile layout. Reuse first-tap-into-app, instant search, and common navigation, while giving the wide layout an iPad identity instead of a Mac window manager.
-  - [bymanOS live site](https://byman.me/)
-  - [bymanOS source and implementation map](https://github.com/byma4n/bymanOS)
-- **Apple → Visual target for selected surfaces.** Freeze **iPadOS 26 and iOS 26, default-size colored icons, dark appearance, full-screen apps**. This versioned choice fixes one family of toolbars, icons, and materials for measurement. Windowed mode is out of scope for launch and may inform a later experiment.
-  - [iPad customization (iPadOS 26)](https://support.apple.com/guide/ipad/make-your-ipad-your-own-ipad99d8ff68/26/ipados/26)
-  - [iPhone customization (iOS 26)](https://support.apple.com/guide/iphone/customize-apps-and-widgets-on-the-home-screen-iph385473442/26/ios/26)
-  - [iPad multitasking](https://support.apple.com/en-us/125309)
-- **Alana Goyal → Reading experience.** Test with a keyboard, select a note, and inspect at phone width. Match the clarity of note titles, sidebar density, short previews, and speed of moving between pieces. Case studies deserve the same craft as the launcher.
-  - [Alana Goyal's website](https://www.alanagoyal.com/)
+## Inspiration & Reference Hierarchy
 
-## What "1:1" Means for This Build
+- **Alana Goyal → Interaction depth in personal writing.** Take inspiration from the craft and interactivity of [Alana Goyal's site](https://www.alanagoyal.com/) — especially the ability for a visitor to write, edit, pin, and navigate notes effortlessly across desktop and phone widths.
+- **Apple iPadOS / iOS conventions → Interaction geometry and materials.** Use iPadOS 26 / iOS 26 dark appearance, colored icons, full-screen apps, stationary dock, and translucent glass as measurement references (kept privately in gitignored `/references/`). Build all shipping assets from scratch.
+  - [iPad Home customization (iPadOS 26)](https://support.apple.com/guide/ipad/make-your-ipad-your-own-ipad99d8ff68/26/ipados/26)
+  - [iPhone Home customization (iOS 26)](https://support.apple.com/guide/iphone/customize-apps-and-widgets-on-the-home-screen-iph385473442/26/ios/26)
+- **bymanOS → App registry & instant search premise.** Reuse first-tap-into-app, unified app registry, deep links, and instant keyboard Search while maintaining an iPad/iPhone identity (full-screen apps, no Mac window manager).
+  - [bymanOS live site](https://byman.me/) · [bymanOS source](https://github.com/byma4n/bymanOS)
 
-- **In scope:** Match visible geometry, relative scale, material, navigation behavior, and launch/return motion for a fixed list of screens and viewports (measured via the procedure in [`03-layout-and-visual-design.md`](./03-layout-and-visual-design.md)).
-- **Original assets:** Content, wallpaper, illustrations, and icons belong to Manav.
-- **Out of scope / browser-owned:** Browser chrome, system keyboard, hardware cutouts, and OS-reserved edge gestures belong to the visitor's device and cannot be reproduced consistently in a browser tab. A literal whole-OS pixel match is outside the target.
+## Browser-Owned Boundaries
+
+- **In scope:** Geometry, relative scale, glass materials, two-page paging, contextual app chrome, and launch/return motion across supported web viewports.
+- **Out of scope / browser-owned:** Browser chrome, system software keyboard, hardware cutouts, and OS-reserved edge gestures belong to the visitor's device. Never draw fake notches or fake battery indicators.

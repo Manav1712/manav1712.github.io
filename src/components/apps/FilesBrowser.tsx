@@ -1,16 +1,54 @@
 import Link from "next/link";
 import { DocumentBody } from "@/components/DocumentBody";
+import { SearchTriggerButton } from "@/components/shell/SearchTriggerButton";
 import { fileFolders } from "@/content/folders";
 import { profile } from "@/content/profile";
 import { getDocumentsByKind } from "@/content/routes";
 import type { DocumentRecord, FileFolderId } from "@/content/types";
 
-function projectsInFolder(folderId: FileFolderId): readonly DocumentRecord[] {
-  return getDocumentsByKind("project").filter((project) => project.folder === folderId);
+function groupProjectsByFolder(): Record<FileFolderId, readonly DocumentRecord[]> {
+  const projects = getDocumentsByKind("project");
+  const grouped = Object.fromEntries(
+    fileFolders.map((folder) => [folder.id, [] as DocumentRecord[]]),
+  ) as Record<FileFolderId, DocumentRecord[]>;
+
+  for (const project of projects) {
+    if (project.folder) {
+      grouped[project.folder].push(project);
+    }
+  }
+
+  return grouped;
+}
+
+function DocumentsActions() {
+  return (
+    <section className="files-resume" aria-labelledby="files-resume-heading">
+      <h2 id="files-resume-heading">Documents</h2>
+      <ul className="plain-list">
+        <li>
+          <Link className="nav-link" href={profile.resumePagePath}>
+            Résumé page
+          </Link>
+        </li>
+        <li>
+          <a className="nav-link" href={profile.resumePdfPath}>
+            Download Résumé (PDF)
+          </a>
+        </li>
+        <li>
+          <Link className="nav-link" href="/contact/">
+            Contact
+          </Link>
+        </li>
+      </ul>
+    </section>
+  );
 }
 
 export function FilesBrowser({ activeDocument }: { activeDocument?: DocumentRecord }) {
   const currentFolderId = activeDocument?.folder ?? "featured-work";
+  const projectsByFolder = groupProjectsByFolder();
 
   return (
     <div
@@ -29,9 +67,7 @@ export function FilesBrowser({ activeDocument }: { activeDocument?: DocumentReco
                 Back to Files
               </Link>
             )}
-            <Link className="nav-link" href="/overview/">
-              Text view
-            </Link>
+            <SearchTriggerButton variant="toolbar" />
             <a className="nav-link files-folders-toggle" href="#folders">
               Folders
             </a>
@@ -68,28 +104,12 @@ export function FilesBrowser({ activeDocument }: { activeDocument?: DocumentReco
             })}
           </ul>
 
-          {!activeDocument && (
-            <section className="files-resume" aria-labelledby="files-resume-heading">
-              <h2 id="files-resume-heading">Documents</h2>
-              <ul className="plain-list">
-                <li>
-                  <Link className="nav-link" href={profile.resumePagePath}>
-                    Résumé page
-                  </Link>
-                </li>
-                <li>
-                  <a className="nav-link" href={profile.resumePdfPath}>
-                    Download Résumé (PDF)
-                  </a>
-                </li>
-              </ul>
-            </section>
-          )}
+          <DocumentsActions />
         </nav>
 
         <div className="files-lists">
           {fileFolders.map((folder) => {
-            const projects = projectsInFolder(folder.id);
+            const projects = projectsByFolder[folder.id];
             const isCurrent = folder.id === currentFolderId;
 
             return (
