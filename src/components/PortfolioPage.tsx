@@ -77,6 +77,11 @@ function ContactView() {
             Download Résumé (PDF)
           </a>
         </li>
+        <li>
+          <Link className="nav-link" href="/overview/">
+            Directory
+          </Link>
+        </li>
       </ul>
     </section>
   );

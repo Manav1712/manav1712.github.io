@@ -52,13 +52,19 @@ export function validateContentManifest(): void {
 
   const seenDockOrders = new Set<number>();
   for (const app of apps) {
-    if (!hasRoute(app.route)) {
+    if (app.external) {
+      if (!app.route.startsWith("https://")) {
+        throw new Error(`External app "${app.id}" must use an https:// URL`);
+      }
+    } else if (!hasRoute(app.route)) {
       throw new Error(`App "${app.id}" points to unregistered route: ${app.route}`);
     }
-    if (seenDockOrders.has(app.dockOrder)) {
-      throw new Error(`Duplicate dockOrder "${app.dockOrder}" on app "${app.id}"`);
+    if (app.dockOrder !== undefined) {
+      if (seenDockOrders.has(app.dockOrder)) {
+        throw new Error(`Duplicate dockOrder "${app.dockOrder}" on app "${app.id}"`);
+      }
+      seenDockOrders.add(app.dockOrder);
     }
-    seenDockOrders.add(app.dockOrder);
     assertPublicFileExists(app.iconSrc, `app icon for "${app.id}"`);
   }
 

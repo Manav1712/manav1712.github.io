@@ -1,11 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { collectPageErrors } from "./console";
 
 test("home page renders static export without runtime errors", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (err) => errors.push(err.message));
-  page.on("console", (msg) => {
-    if (msg.type() === "error") errors.push(msg.text());
-  });
+  const errors = collectPageErrors(page);
 
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);

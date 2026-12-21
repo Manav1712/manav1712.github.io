@@ -11,7 +11,11 @@ import {
   type ReactNode,
 } from "react";
 import { SearchModal } from "./SearchModal";
-import { ShellContext, type ShellContextValue } from "./ShellContext";
+import {
+  ShellContext,
+  type HomePageId,
+  type ShellContextValue,
+} from "./ShellContext";
 import "../../app/transitions.css";
 
 const FOCUS_HEADING_KEY = "manavos:focus-heading";
@@ -41,6 +45,7 @@ type PendingReturn = {
   seq: number;
   warm: boolean;
   launchId: string | null;
+  originPage: HomePageId;
 };
 
 type PendingTransition = PendingLaunch | PendingReturn;
@@ -79,6 +84,10 @@ function getInternalHref(anchor: HTMLAnchorElement): string | null {
 
 function isHomePath(pathname: string): boolean {
   return pathname === "/";
+}
+
+function readHomePage(value: string | null): HomePageId | null {
+  return value === "desk" || value === "play" ? value : null;
 }
 
 function isHomeHref(href: string): boolean {
@@ -132,10 +141,13 @@ export function ShellController({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [showVeil, setShowVeil] = useState(false);
   const [transitionEpoch, setTransitionEpoch] = useState(0);
+  const [activeHomePage, setActiveHomePageState] = useState<HomePageId>("desk");
 
   const launchIdRef = useRef<string | null>(null);
+  const originPageRef = useRef<HomePageId | null>(null);
   const originRectRef = useRef<DOMRect | null>(null);
   const originViewportRef = useRef<OriginViewport | null>(null);
+  const activeHomePageRef = useRef<HomePageId>("desk");
   const sequenceRef = useRef(0);
   const veilRef = useRef<HTMLDivElement | null>(null);
   const pendingRef = useRef<PendingTransition | null>(null);
@@ -146,8 +158,14 @@ export function ShellController({ children }: { children: ReactNode }) {
     pathnameRef.current = pathname;
   }, [pathname]);
 
+  const setActiveHomePage = useCallback((page: HomePageId) => {
+    activeHomePageRef.current = page;
+    setActiveHomePageState(page);
+  }, []);
+
   const clearLaunchMemory = useCallback(() => {
     launchIdRef.current = null;
+    originPageRef.current = null;
     originRectRef.current = null;
     originViewportRef.current = null;
   }, []);
@@ -203,12 +221,21 @@ export function ShellController({ children }: { children: ReactNode }) {
       openSearch,
       closeSearch,
       navigateFromSearch,
+      activeHomePage,
+      setActiveHomePage,
     }),
-    [isSearchOpen, openSearch, closeSearch, navigateFromSearch],
+    [
+      isSearchOpen,
+      openSearch,
+      closeSearch,
+      navigateFromSearch,
+      activeHomePage,
+      setActiveHomePage,
+    ],
   );
 
   const beginLaunch = useCallback(
-    (launchId: string, originEl: HTMLElement) => {
+    (launchId: string, originEl: HTMLElement, originPage: HomePageId) => {
       const seq = ++sequenceRef.current;
       stopActiveAnim();
 
@@ -217,6 +244,7 @@ export function ShellController({ children }: { children: ReactNode }) {
       const vh = window.innerHeight;
 
       launchIdRef.current = launchId;
+      originPageRef.current = originPage;
       originRectRef.current = rect;
       originViewportRef.current = { w: vw, h: vh };
 
@@ -245,6 +273,7 @@ export function ShellController({ children }: { children: ReactNode }) {
     stopActiveAnim();
 
     const launchId = launchIdRef.current;
+    const originPage = originPageRef.current ?? "desk";
     const originViewport = originViewportRef.current;
     const current = { w: window.innerWidth, h: window.innerHeight };
     const warm =
@@ -253,16 +282,19 @@ export function ShellController({ children }: { children: ReactNode }) {
       viewportMatches(originViewport!, current) &&
       !prefersReducedMotion();
 
+    setActiveHomePage(launchId ? originPage : "desk");
+
     pendingRef.current = {
       kind: "return",
       seq,
       warm,
       launchId,
+      originPage: launchId ? originPage : "desk",
     };
     setPhase(warm ? "returning" : "fading");
     setShowVeil(true);
     setTransitionEpoch((n) => n + 1);
-  }, [stopActiveAnim]);
+  }, [setActiveHomePage, stopActiveAnim]);
 
   // Global Cmd/Ctrl+K and Escape
   useEffect(() => {
@@ -462,7 +494,10 @@ export function ShellController({ children }: { children: ReactNode }) {
         if (launchId && link instanceof HTMLAnchorElement) {
           const href = getInternalHref(link);
           if (href && !isHomeHref(href)) {
-            beginLaunch(launchId, launchEl);
+            const originPage =
+              readHomePage(launchEl.getAttribute("data-home-page")) ??
+              activeHomePageRef.current;
+            beginLaunch(launchId, launchEl, originPage);
             return;
           }
         }
@@ -594,6 +629,12 @@ export function ShellController({ children }: { children: ReactNode }) {
       veil.style.opacity = "1";
 
       if (!job.warm || !job.launchId) {
+        const tile = job.launchId
+          ? await waitForLaunchTile(job.launchId, 800)
+          : null;
+        if (isStale()) {
+          return;
+        }
         const fade = animate(
           veil,
           { opacity: 0 },
@@ -605,6 +646,9 @@ export function ShellController({ children }: { children: ReactNode }) {
         }
         clearLaunchMemory();
         removeVeil();
+        if (tile?.isConnected) {
+          tile.focus();
+        }
         return;
       }
 

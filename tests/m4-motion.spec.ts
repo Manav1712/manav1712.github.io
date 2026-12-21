@@ -1,10 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-
-function capturePageErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on("pageerror", (err) => errors.push(err.message));
-  return errors;
-}
+import { collectPageErrors } from "./console";
 
 async function expectVeilGone(page: Page) {
   await expect(page.locator(".shell-transition-veil")).toHaveCount(0, {
@@ -12,61 +7,89 @@ async function expectVeilGone(page: Page) {
   });
 }
 
-test("warm launch from Trace widget and Home return restores focus when possible", async ({
+test("Desk notebook launch and Home return restores focus when possible", async ({
   page,
 }) => {
-  const errors = capturePageErrors(page);
+  const errors = collectPageErrors(page);
 
   await page.goto("/");
-  const traceTile = page.locator('[data-launch-id="widget-trace"]');
-  await expect(traceTile).toBeVisible();
+  const notebook = page.locator('[data-launch-id="widget-notebook"]');
+  await expect(notebook).toBeVisible();
 
-  await traceTile.click();
-  await expect(page).toHaveURL(/\/projects\/agent-observability\/$/);
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Inside an agent trace" }),
-  ).toBeVisible();
+  await notebook.click();
+  await expect(page).toHaveURL(/\/notes\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Notes" })).toBeVisible();
   await expectVeilGone(page);
 
   await page.getByRole("link", { name: "Home", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "Manav Jairam" })).toBeVisible();
   await expectVeilGone(page);
+  await expect(page.locator("[data-home-pager]")).toHaveAttribute(
+    "data-active-page",
+    "desk",
+  );
 
-  const returnedTile = page.locator('[data-launch-id="widget-trace"]');
+  const returnedTile = page.locator('[data-launch-id="widget-notebook"]');
   await expect(returnedTile).toBeVisible();
-  // Prefer warm-return focus; if timing misses, tile must still be focusable.
-  const focused = await returnedTile.evaluate((el) => document.activeElement === el);
-  if (focused) {
-    await expect(returnedTile).toBeFocused();
-  } else {
-    await returnedTile.focus();
-    await expect(returnedTile).toBeFocused();
-  }
+  await expect(returnedTile).toBeFocused();
 
   expect(errors).toEqual([]);
 });
 
-test("cold deep-link Home return settles without a stuck transition veil", async ({
+test("Play launch returns to Play and focuses the originating tile", async ({
   page,
 }) => {
-  const errors = capturePageErrors(page);
+  const errors = collectPageErrors(page);
 
-  await page.goto("/projects/agent-observability/");
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Inside an agent trace" }),
-  ).toBeVisible();
+  await page.goto("/");
+  await page.getByRole("button", { name: "Play" }).click();
+  const notesTile = page.locator('[data-launch-id="widget-play-notes"]');
+  await expect(notesTile).toBeVisible();
+
+  await notesTile.click();
+  await expect(page).toHaveURL(/\/notes\/start-here\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Start here" })).toBeVisible();
+  await expectVeilGone(page);
+
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expectVeilGone(page);
+  await expect(page.locator("[data-home-pager]")).toHaveAttribute(
+    "data-active-page",
+    "play",
+  );
+  await expect(page.getByRole("button", { name: "Play" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(page.locator('[data-launch-id="widget-play-notes"]')).toBeFocused();
+
+  expect(errors).toEqual([]);
+});
+
+test("cold deep-link Home return lands on Desk without a stuck transition veil", async ({
+  page,
+}) => {
+  const errors = collectPageErrors(page);
+
+  await page.goto("/notes/");
+  await expect(page.getByRole("heading", { level: 1, name: "Notes" })).toBeVisible();
 
   await page.getByRole("link", { name: "Home", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "Manav Jairam" })).toBeVisible();
   await expectVeilGone(page);
+  await expect(page.locator("[data-home-pager]")).toHaveAttribute(
+    "data-active-page",
+    "desk",
+  );
 
   expect(errors).toEqual([]);
 });
 
 test("dock Notes launch lands on /notes/", async ({ page }) => {
-  const errors = capturePageErrors(page);
+  const errors = collectPageErrors(page);
 
   await page.goto("/");
   await page.locator('[data-launch-id="dock-notes"]').click();
@@ -77,13 +100,14 @@ test("dock Notes launch lands on /notes/", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("Trace widget keeps new-tab-safe href", async ({ page }) => {
-  const errors = capturePageErrors(page);
+test("Play notebook widget keeps a new-tab-safe href", async ({ page }) => {
+  const errors = collectPageErrors(page);
 
   await page.goto("/");
-  await expect(page.locator('[data-launch-id="widget-trace"]')).toHaveAttribute(
+  await page.getByRole("button", { name: "Play" }).click();
+  await expect(page.locator('[data-launch-id="widget-play-notes"]')).toHaveAttribute(
     "href",
-    "/projects/agent-observability/",
+    "/notes/start-here/",
   );
 
   expect(errors).toEqual([]);
@@ -92,11 +116,10 @@ test("Trace widget keeps new-tab-safe href", async ({ page }) => {
 test("rapid double dock navigation clears the veil and lands on a valid app", async ({
   page,
 }) => {
-  const errors = capturePageErrors(page);
+  const errors = collectPageErrors(page);
 
   await page.goto("/");
   await page.locator('[data-launch-id="dock-files"]').click();
-  // Second click may lose the race if Home already unmounted — either destination is fine.
   await page
     .locator('[data-launch-id="dock-notes"]')
     .click({ timeout: 400 })
@@ -109,17 +132,18 @@ test("rapid double dock navigation clears the veil and lands on a valid app", as
   expect(errors).toEqual([]);
 });
 
-test("reduced motion Home → Files → Home completes without page errors", async ({
+test("reduced motion Home → Play → Files → Home restores Play and focus", async ({
   browser,
 }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
-  const errors = capturePageErrors(page);
+  const errors = collectPageErrors(page);
 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Manav Jairam" })).toBeVisible();
 
-  await page.locator('[data-launch-id="dock-files"]').click();
+  await page.getByRole("button", { name: "Play" }).click();
+  await page.locator('[data-launch-id="shortcut-play-files"]').click();
   await expect(page).toHaveURL(/\/projects\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "Files" })).toBeVisible();
   await expectVeilGone(page);
@@ -128,6 +152,11 @@ test("reduced motion Home → Files → Home completes without page errors", asy
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "Manav Jairam" })).toBeVisible();
   await expectVeilGone(page);
+  await expect(page.locator("[data-home-pager]")).toHaveAttribute(
+    "data-active-page",
+    "play",
+  );
+  await expect(page.locator('[data-launch-id="shortcut-play-files"]')).toBeFocused();
 
   expect(errors).toEqual([]);
   await context.close();

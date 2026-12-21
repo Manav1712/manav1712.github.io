@@ -26,7 +26,6 @@ export const apps: readonly AppRecord[] = [
     icon: "photos",
     iconSrc: "/assets/icons/photos.png",
     route: "/photos/",
-    dockOrder: 3,
     description: "Outside work — curated personal photography and stories.",
   },
   {
@@ -35,10 +34,25 @@ export const apps: readonly AppRecord[] = [
     icon: "contacts",
     iconSrc: "/assets/icons/contacts.png",
     route: "/contact/",
-    dockOrder: 4,
+    dockOrder: 3,
     description: "Direct email, résumé, and public profiles.",
   },
+  {
+    id: "github",
+    label: "GitHub",
+    icon: "github",
+    iconSrc: "/assets/icons/github.png",
+    route: profile.githubUrl,
+    dockOrder: 4,
+    external: true,
+    description: "Public repositories and open-source contributions.",
+  },
 ];
+
+export const dockApps: readonly AppRecord[] = apps
+  .filter((app) => app.dockOrder !== undefined)
+  .slice()
+  .sort((a, b) => (a.dockOrder ?? 0) - (b.dockOrder ?? 0));
 
 export const shortcuts: readonly ShortcutRecord[] = [
   {

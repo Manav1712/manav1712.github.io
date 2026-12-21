@@ -11,7 +11,8 @@ export const metadata: Metadata = {
     default: "Manav Jairam",
     template: "%s · Manav Jairam",
   },
-  description: "I build AI infrastructure and tools for the engineers who run it.",
+  description:
+    "Manav Jairam's personal workspace for notes, files, contact details, and a résumé.",
 };
 
 export const viewport: Viewport = {

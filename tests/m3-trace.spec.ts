@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { collectPageErrors } from "./console";
 
 function stylePercent(style: string, property: "left" | "width"): number {
   const match = style.match(new RegExp(`${property}:\\s*([\\d.]+)%`));
@@ -15,11 +16,7 @@ async function barStyle(page: Page, span: string, layer: string): Promise<string
 }
 
 test("default trace selects the model call on the 1.2 s axis", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (err) => errors.push(err.message));
-  page.on("console", (msg) => {
-    if (msg.type() === "error") errors.push(msg.text());
-  });
+  const errors = collectPageErrors(page);
 
   await page.goto("/projects/agent-observability/");
 
@@ -172,11 +169,7 @@ test("trace explanation stays in the static page with JavaScript disabled", asyn
 });
 
 test("deep link selects sample and span and survives hard refresh", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (err) => errors.push(err.message));
-  page.on("console", (msg) => {
-    if (msg.type() === "error") errors.push(msg.text());
-  });
+  const errors = collectPageErrors(page);
 
   await page.goto("/projects/agent-observability/?sample=slow&span=retrieve");
 
@@ -233,11 +226,7 @@ test("selection updates the shareable URL and clearing defaults removes query pa
 });
 
 test("unknown query values fall back silently without console errors", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (err) => errors.push(err.message));
-  page.on("console", (msg) => {
-    if (msg.type() === "error") errors.push(msg.text());
-  });
+  const errors = collectPageErrors(page);
 
   await page.goto("/projects/agent-observability/?sample=invalid&span=unknown");
   await expect(page.getByRole("button", { name: "1.2 s request" })).toHaveAttribute(

@@ -16,6 +16,15 @@ import {
 import type { SearchItem } from "@/content/types";
 import "../../app/search.css";
 
+const KIND_LABEL: Record<SearchItem["type"], string> = {
+  app: "App",
+  project: "Project",
+  note: "Note",
+  photo: "Photo",
+  shortcut: "Shortcut",
+  contact: "Contact",
+};
+
 export type SearchModalProps = {
   open: boolean;
   onClose: (options?: { restoreFocus?: boolean }) => void;
@@ -91,6 +100,7 @@ export function SearchModal({ open, onClose, onSelect, opener }: SearchModalProp
         "--search-viewport-height",
         `${viewport.height}px`,
       );
+      panelRef.current.dataset.compact = viewport.height <= 420 ? "true" : "false";
     }
 
     syncViewportHeight();
@@ -240,20 +250,50 @@ export function SearchModal({ open, onClose, onSelect, opener }: SearchModalProp
           <label className="search-input-label" htmlFor="manavos-search-input">
             Search ManavOS
           </label>
-          <input
-            ref={inputRef}
-            id="manavos-search-input"
-            className="search-input"
-            type="search"
-            value={query}
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            placeholder="Search apps, projects, notes…"
-            aria-controls="manavos-search-results"
-            aria-describedby={liveId}
-            onChange={(event) => setQuery(event.target.value)}
-          />
+          <div className="search-input-shell">
+            <svg
+              className="search-input-icon"
+              width="18"
+              height="18"
+              viewBox="0 0 20 20"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.75" />
+              <path
+                d="M12.75 12.75L16.5 16.5"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+              />
+            </svg>
+            <input
+              ref={inputRef}
+              id="manavos-search-input"
+              className="search-input"
+              type="search"
+              value={query}
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              placeholder="Search apps, projects, notes…"
+              aria-controls="manavos-search-results"
+              aria-describedby={liveId}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            {query.length > 0 ? (
+              <button
+                type="button"
+                className="search-clear"
+                onClick={() => {
+                  setQuery("");
+                  inputRef.current?.focus();
+                }}
+              >
+                Clear
+              </button>
+            ) : null}
+          </div>
         </div>
 
         <div
@@ -281,6 +321,7 @@ export function SearchModal({ open, onClose, onSelect, opener }: SearchModalProp
                       onClick={(event) => handleResultClick(event, item.route)}
                       onMouseEnter={() => setActiveIndex(index)}
                     >
+                      <span className="search-result-kind">{KIND_LABEL[item.type]}</span>
                       <span className="search-result-title">{item.title}</span>
                       <span className="search-result-summary">{item.summary}</span>
                     </Link>
@@ -292,9 +333,16 @@ export function SearchModal({ open, onClose, onSelect, opener }: SearchModalProp
             <div className="search-empty" id="manavos-search-results">
               <p className="search-empty-title">No matches</p>
               <p className="search-empty-copy">
-                Try a different term, or jump to Files or Contact.
+                Try a different term, or jump to Notes, Files, or Contact.
               </p>
               <div className="search-empty-links">
+                <Link
+                  href="/notes/"
+                  className="search-empty-link"
+                  onClick={(event) => handleResultClick(event, "/notes/")}
+                >
+                  Notes
+                </Link>
                 <Link
                   href="/projects/"
                   className="search-empty-link"

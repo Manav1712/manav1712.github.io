@@ -2,11 +2,15 @@
 
 import { createContext, useContext } from "react";
 
+export type HomePageId = "desk" | "play";
+
 export type ShellContextValue = {
   isSearchOpen: boolean;
   openSearch: (opener?: HTMLElement | null) => void;
   closeSearch: (options?: { restoreFocus?: boolean }) => void;
   navigateFromSearch: (route: string) => void;
+  activeHomePage: HomePageId;
+  setActiveHomePage: (page: HomePageId) => void;
 };
 
 export const ShellContext = createContext<ShellContextValue | null>(null);

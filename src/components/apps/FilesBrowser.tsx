@@ -68,9 +68,6 @@ export function FilesBrowser({ activeDocument }: { activeDocument?: DocumentReco
               </Link>
             )}
             <SearchTriggerButton variant="toolbar" />
-            <Link className="nav-link" href="/overview/">
-              Text view
-            </Link>
             <a className="nav-link files-folders-toggle" href="#folders">
               Folders
             </a>

@@ -4,7 +4,6 @@ import type { RouteRecord } from "@/content/types";
 
 export function AppToolbar({ record }: { record: RouteRecord }) {
   const showParentLink = record.parentPath !== "/";
-  const showOverviewLink = record.kind !== "overview";
 
   return (
     <header className="app-toolbar">
@@ -27,11 +26,6 @@ export function AppToolbar({ record }: { record: RouteRecord }) {
 
           <div className="app-toolbar-group app-toolbar-group--end">
             <SearchTriggerButton variant="toolbar" />
-            {showOverviewLink && (
-              <Link className="toolbar-btn toolbar-btn--muted" href="/overview/">
-                Text view
-              </Link>
-            )}
           </div>
         </nav>
       </div>

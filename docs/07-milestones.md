@@ -11,19 +11,20 @@ This file is the **single authoritative roadmap** for ManavOS (`https://manav171
 
 ## 1. Current Repository State (Verified Checkout Audit)
 
-Audited on `master` at commit `e835461` (`origin/master` synced; `0` staged files, `15` modified tracked files, `17` untracked files). No tests were executed during this documentation-only audit.
+Re-audited on 2026-12-21 after R0 checkpoint `bbb570d` and the R1 two-page Home implementation on `cursor/cloud-agent-1797833801085-c003e`. `origin/master` is `3cb89b1`. The live site is still the legacy Pages build.
 
 | Area | Status | Evidence in This Checkout | Notes & Action |
 | --- | --- | --- | --- |
 | **Core scaffold & static export** | Committed (`bf9eb35`, `d292a1f`) | Repo-root Next.js `16.4.6` (`output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`), React `19.3.0`, TypeScript `5`, plain CSS, `motion` `^14.14.0`, Playwright `^1.65.1`, Node `22` (`.nvmrc`). Exports to `./out`. | Carry forward. |
-| **Static routing, Files, first Home layout & trace** | Committed (`d292a1f`, `b029361`, `4e07eb4`, `d9235a5`, `e835461`) | `src/app/page.tsx`, `src/app/[...segments]/page.tsx`, `src/app/not-found.tsx`, `src/components/PortfolioPage.tsx`, `src/components/shell/HomeScreen.tsx`, `AppToolbar.tsx`, `DesktopStatusBar.tsx`, `src/components/apps/FilesBrowser.tsx`, `src/components/trace/TraceTimeline.tsx`, `public/assets/wallpaper-{landscape,portrait}.webp`, `public/assets/icons/*.png`. | Routing & Files carry forward; Home reopens in R1 (two pages, smaller widgets, stationary glass dock); trace retires in R1–R2. |
-| **Notes, Search, copy actions & launch motion** | **Local working tree only** (uncommitted) | Modified (15): `.github/workflows/ci.yml`, `src/app/globals.css`, `src/app/layout.tsx`, `src/components/DocumentBody.tsx`, `PortfolioPage.tsx`, `FilesBrowser.tsx`, `AppToolbar.tsx`, `HomeScreen.tsx`, `TraceTimeline.tsx`, `src/content/{documents,folders,types,validate}.ts`, `tests/m3-{files,trace}.spec.ts`. Untracked (17): `src/app/{notes,search,transitions}.css`, `src/components/{CopyActionButton.tsx,apps/{CopyNoteLinkButton,NotesBrowser,NotesScrollMemory}.tsx,shell/{SearchModal,SearchTriggerButton,ShellContext,ShellController}.tsx,trace/query.ts}`, `src/content/search.ts`, `tests/{m3-actions,m4-motion,m4-notes,m4-search}.spec.ts`. | **Preserve and checkpoint in R0** — do not rebuild from scratch. Fix toolbar CSS specificity bug in `notes.css` / `globals.css` (see R1/R2). |
+| **Static routing, Files, first Home layout & trace** | Committed (`d292a1f`, `b029361`, `4e07eb4`, `d9235a5`, `e835461`) | `src/app/page.tsx`, `src/app/[...segments]/page.tsx`, `src/app/not-found.tsx`, `src/components/PortfolioPage.tsx`, `src/components/shell/HomeScreen.tsx`, `AppToolbar.tsx`, `DesktopStatusBar.tsx`, `src/components/apps/FilesBrowser.tsx`, `src/components/trace/TraceTimeline.tsx`, `public/assets/wallpaper-{landscape,portrait}.webp`, `public/assets/icons/*.png`. | Routing and Files carry forward. Home is the R1 two-page Desk/Play screen. Trace fixtures remain until R2. |
+| **Notes, Search, copy actions & launch motion** | Checkpointed (`670ba12`, merged with `origin/master` in `bbb570d`) | Notes, Search, copy actions, and `ShellController` are in the branch. R1 adds origin-aware Desk/Play return and the redesigned Search overlay. | Do not rebuild. R2 adds Notes drafts and Calculator. |
 | **Résumé PDF (`/assets/resume.pdf`)** | **Placeholder** (`d292a1f`) | `public/assets/resume.pdf` is `901` bytes and contains the literal text `"Placeholder PDF for Milestone 1 static export verification."` Git history (`--all`) and `origin/gh-pages` (`8aacde2`) contain **no real résumé PDF**. | **R3 launch blocker.** Must supply and human-verify the real PDF before cutover. |
-| **Photos (`/photos/`)** | **Placeholder** | `PhotosView` in `src/components/PortfolioPage.tsx` renders a Milestone 5 stub. | Hide from public discovery at R3; replaced by R4 Camera & Photo Booth. |
-| **Agent trace & gateway marketing copy** | **Retired** (still present in code/content) | `src/components/shell/HomeScreen.tsx` (`home-widget--trace`), `src/content/trace.ts`, `src/components/trace/`, `src/content/documents.ts`, `src/content/search.ts` (`suggestion:trace-demo`, trace aliases), `src/content/validate.ts`, `src/app/layout.tsx` metadata description, `tests/m3-trace.spec.ts`. | Remove from public Home/Search/metadata in R1–R2; retire trace-only validation and tests cleanly. |
+| **Photos (`/photos/`)** | **Placeholder, off the dock** | `/photos/` stays registered. The Home dock is Files, Notes, Contacts, and GitHub. | Hide from Search and Directory at R3; replaced by R4 Camera & Photo Booth. |
+| **Two-page Home (R1)** | `preview verified` on this branch, not on `master` and not live | Desk/Play pager, stationary glass dock, origin-aware return, Search states, Directory link, Folders specificity fix. Home initial JS referenced by `out/index.html` is `213.8 KB` gzipped (`<= 250 KB`). | Next is R2. Do not enable Pages auto-deploy. |
+| **Agent trace & gateway marketing copy** | Removed from Home, Search defaults, and site description; fixtures remain | Trace widget and `suggestion:trace-demo` are gone. `src/content/trace.ts`, `src/components/trace/`, and `tests/m3-trace.spec.ts` remain for the observability document. | Retire trace-only validation and tests in R2. |
 | **Legacy site & rollback target** | Preserved on `origin/gh-pages` | `origin/gh-pages` HEAD is `8aacde2` (built from last legacy Jekyll source `d19facd`; Jekyll source removed on `master` in `6c63820`). Contains `/`, `/cv/`, `/experience/`, `/projects/` (`#work`), `/projects/{1,2,3,5,6,7,8}_project/`, `/outside-work/` (`#reading`, `#listening`, `#photos`), `/news/`, `/blog/...`, `/feed.xml`, `/sitemap.xml`, `/robots.txt`, `/404.html`, `/assets/html/relativity.html`, `/assets/pdf/example_pdf.pdf`. No `CNAME` file. | Rollback candidate confirmed (`8aacde2`). Legacy `/cv/` links to `/assets/resume.pdf` even though `8aacde2` omits that file. |
-| **Pages publisher setting** | **Unknown** (cannot verify from local Git) | `.github/workflows/deploy-pages.yml` is `workflow_dispatch` (manual-only). Live repository `Settings -> Pages -> Source` is not stored in Git. | Verify in R0/R3; ensure exactly one publisher is active at R3 cutover. |
-| **Automated test status** | **Unverified in this session** | 9 Playwright specs exist in `tests/`. `test-results/.last-run.json` records `{"status":"passed","failedTests":[]}` from an earlier run, not this session. | Run `npm run verify` in R0 before checkpointing. |
+| **Pages publisher setting** | Legacy `gh-pages` branch | `gh api repos/Manav1712/manav1712.github.io/pages` on 2026-12-21: `build_type: legacy`, source branch `gh-pages`, path `/`, `https_enforced: true`, `cname: null`, status `built`. `.github/workflows/deploy-pages.yml` stays `workflow_dispatch`. | Leave the publisher unchanged until R3. |
+| **Automated test status** | `preview verified` for this branch | Post-R1 `npm run verify` on 2026-12-21: lint, typecheck, and static build passed; Playwright `244 passed`, `4 skipped`, `0 failed` across `chromium`, `firefox`, `webkit`, and `mobile-webkit`. Pre-change baseline on `bbb570d`: `221 passed`, `4 skipped`, `3 failed` (WebKit RSC prefetch noise). | R2 must keep `npm run verify` green. |
 
 ---
 
@@ -338,35 +339,25 @@ Complete every check before switching `https://manav1712.github.io` to ManavOS.
 
 ---
 
-## 6. Next Coding-Agent Prompt (Ready to Paste — R0 Checkpoint + R1 Implementation)
+## 6. Next Coding-Agent Prompt (Ready to Paste — R2 Launch Apps)
 
 Use the prompt below verbatim in your next coding-agent session:
 
-> You are implementing the next slice of ManavOS in `manav1712.github.io`. Read `AGENTS.md`, `docs/README.md`, `docs/07-milestones.md`, `docs/03-layout-and-visual-design.md`, and `docs/04-interactions-motion-and-search.md` first.
+> You are implementing **R2 · Finish the launch apps** in `manav1712.github.io`. Read `AGENTS.md`, `docs/README.md`, `docs/07-milestones.md`, and the R2 ticket in Section 4 first. R0 and R1 are done on this branch: Desk/Play Home, the stationary dock, origin-aware return, Search, and the Folders specificity fix are already in place.
 >
-> **Step 1 — Finish R0 before writing feature code:**
-> 1. Do **not** discard, reset, or rebuild the existing local working-tree work (`NotesBrowser`, `NotesScrollMemory`, `CopyNoteLinkButton`, `CopyActionButton`, `SearchModal`, `SearchTriggerButton`, `ShellContext`, `ShellController`, `src/content/search.ts`, `notes.css`, `search.css`, `transitions.css`, and `tests/m3-actions` / `m4-*`). Preserve it.
-> 2. Run `npm run verify` to establish a true current baseline and record the result.
-> 3. Create a clean, recoverable Git checkpoint of the existing local work (e.g., on a checkpoint branch or dedicated baseline commit before R1 edits — do not force-push or touch `gh-pages`).
+> **Build:**
+> - Notes local compose, edit, and save, including a Play entry that opens compose. Published notes stay static and readable with JavaScript disabled. Use Lorem ipsum only for unwritten editorial placeholders.
+> - Calculator at `/calculator/` and a Play calculation widget that share one reducer. Cover the worked examples in the R2 ticket.
+> - Polish Contact so it leads with verified identity, Email plus Copy, and labeled GitHub, LinkedIn, and Résumé rows.
+> - Retire the remaining public trace promotion: trace-only search aliases and tests, unused trace fixtures, and gateway-marketing copy that is no longer part of the public experience. Keep Files, DocumentBody, CopyActionButton, and ShellController.
 >
-> **Step 2 — Implement R1 (Two-page Home and navigation — First shareable design preview):**
-> - Replace the two oversized Home marketing panels (`home-widget--profile` and `home-widget--trace`) in `src/components/shell/HomeScreen.tsx` with a two-page Home Screen (**Desk** on Page 1, **Play** on Page 2) using an icon-aligned grid of small and medium widgets over the existing landscape/portrait wallpaper (`public/assets/wallpaper-{landscape,portrait}.webp`).
-> - **Desk:** Working hydration-safe local clock widget, personal notebook widget linking to `/notes/`, plus Files, Contact, and easy Résumé access.
-> - **Play (while R2 apps are unfinished):** Populate with existing working destinations only (e.g., Notes, Files/archive) so every visible icon and widget does something useful. Do not add dead placeholders or premature Calculator/Photo Booth stubs.
-> - Support touch/pointer swipe, interactive page indicators, and keyboard page switching at both phone (`390×844`, `320×568`) and tablet (`820×1180`, `1180×820`, `1440×900`) widths. Verify Page 1 and Page 2 separately at each width.
-> - Keep the glass dock **stationary outside the pager** and ensure every dock icon opens a working destination.
-> - Extend `src/components/shell/ShellController.tsx` so launching an app from Page 2 (`Play`) and returning Home restores Page 2 and returns to/focuses the originating tile; cold deep links must still offer a predictable route Home (Page 1, clean fade, no stuck veil).
-> - Introduce translucent glass on the dock, Search modal, and compact toolbars, with verified contrast over bright and dark wallpaper areas, `prefers-reduced-motion: reduce` support, and `@supports not (backdrop-filter: ...)` opaque fallback.
-> - Redesign `SearchModal` empty, typed, no-result, and phone-keyboard-open states while preserving existing ranking, `Cmd/Ctrl+K`, focus trap, and focus restoration. Remove `suggestion:trace-demo` from default Search suggestions and update `src/app/layout.tsx` metadata description so it no longer advertises agentic AI / trace timings.
-> - Move `"Text view"` out of the competing Home pill row and out of repetitive app toolbars (`AppToolbar.tsx`, `FilesBrowser.tsx`, `NotesBrowser.tsx`), keeping `/overview/` accessible via one discoverable ordinary link and working with JS disabled.
+> **Verification:**
+> - Add Playwright coverage for drafts, Calculator examples, Contact, and the updated Search queries.
+> - Run `npm run verify` until it is green on `chromium`, `firefox`, `webkit`, and `mobile-webkit`.
+> - Confirm `"Folders"` and `"Close folders"` still never appear together.
 >
-> **Verification & Visual Evidence Required:**
-> - Update/add Playwright tests covering Page 1 & Page 2 at phone and tablet widths, stationary dock, swipe/indicator/keyboard paging, Page 2 → app → Home origin restoration, cold-link return, reduced motion, Search states, and `/overview/` JS-off Directory.
-> - Run `npm run verify` until green across all Playwright projects.
-> - Capture and inspect screenshots of Desk (Page 1), Play (Page 2), and Search (empty, typed, no-result) at phone (`390×844`) and tablet (`1180×820`) widths, checking glass readability over bright and dark wallpaper.
->
-> **Stop Condition:**
-> - Stop after R1 is verified and update `docs/07-milestones.md` (Section 1 status table and Section 7 Handoff Log). Do **not** build Notes compose/edit, Calculator, or Contact polish (R2), and do **not** enable GitHub Pages auto-deploy (R3).
+> **Stop condition:**
+> - Stop after R2 is verified and update Section 1 and Section 7. Do **not** enable GitHub Pages auto-deploy, and do **not** replace the placeholder résumé PDF (R3).
 
 ---
 
@@ -388,3 +379,5 @@ After completing each release (`R0`–`R7`), the finishing agent **must** update
 | Date | Release | Status | Evidence | Remaining Gaps / Next Ticket |
 | --- | --- | --- | --- | --- |
 | 2026-12-20 | **R0 (docs portion)** | `implemented locally` (docs only) | Audited checkout at `e835461` (`15` modified tracked, `17` untracked local files), `origin/gh-pages` (`8aacde2`), `public/assets/resume.pdf` (901-byte M1 placeholder). Rewrote `docs/` to canonical `R0–R7` plan. No tests run in this docs-only session. | Complete R0 verification (`npm run verify`) + Git checkpoint + Pages publisher check, then execute **R1**. Concrete R3 blocker: no real `resume.pdf` exists in repo or Git history. |
+| 2026-12-21 | **R0 checkpoint** | `committed` on `cursor/cloud-agent-1797833801085-c003e`, not on `master` and not live | Checkpoint `670ba12`, then `bbb570d` merging `origin/master` (`3cb89b1`). Pre-change `npm run verify`: lint, typecheck, and build passed; Playwright `221 passed`, `4 skipped`, `3 failed` on WebKit (`m3-trace` deep link; `m4-notes` column layout) from Next RSC prefetch console noise (`access control checks`). Pages API: legacy publisher, source `gh-pages` `/`, HTTPS enforced, no CNAME. Rollback `origin/gh-pages` `8aacde27d07f`. `deploy-pages.yml` left manual. | R3 blocker remains the 901-byte placeholder `public/assets/resume.pdf`. |
+| 2026-12-21 | **R1 · Two-page Home** | `preview verified` on this branch, not on `master` and not live | Post-change `npm run verify`: lint, typecheck, build, Playwright `244 passed`, `4 skipped`, `0 failed` on `chromium`, `firefox`, `webkit`, `mobile-webkit`. Home scripts in `out/index.html` gzip to `213.8 KB`. Visual check of Desk, Play, and Search (empty, typed, no-result) at `390×844` and `1180×820`, plus an opaque glass fallback. Browser walkthrough confirmed Play return, Directory, Files without Text view, and exclusive Folders / Close folders at `820px`. | Next ticket is **R2**. Do not deploy. Résumé PDF is still the placeholder. |

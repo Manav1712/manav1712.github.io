@@ -16,6 +16,9 @@ function buildSearchItems(): readonly SearchItem[] {
   const items: SearchItem[] = [];
 
   for (const app of apps) {
+    if (app.external) {
+      continue;
+    }
     items.push({
       id: `app:${app.id}`,
       type: "app",
@@ -23,7 +26,7 @@ function buildSearchItems(): readonly SearchItem[] {
       aliases: [app.id, app.label.toLowerCase()],
       summary: app.description,
       route: app.route,
-      featuredOrder: 100 + app.dockOrder,
+      featuredOrder: 100 + (app.dockOrder ?? 50),
     });
   }
 
@@ -78,27 +81,14 @@ function buildSearchItems(): readonly SearchItem[] {
     });
   }
 
-  // Explicit Trace demo suggestion label for empty-query defaults.
-  const trace = documents.find((doc) => doc.id === "agent-observability");
-  if (trace) {
-    items.push({
-      id: "suggestion:trace-demo",
-      type: "project",
-      title: "Trace demo",
-      aliases: ["trace demo", "demo", "latency", "waterfall"],
-      summary: trace.summary,
-      route: trace.canonicalPath,
-      featuredOrder: 0,
-    });
-  }
-
   return items;
 }
 
 export const searchItems: readonly SearchItem[] = buildSearchItems();
 
 export const defaultSearchSuggestions: readonly SearchItem[] = [
-  searchItems.find((item) => item.id === "suggestion:trace-demo")!,
+  searchItems.find((item) => item.id === "app:notes")!,
+  searchItems.find((item) => item.id === "app:files")!,
   searchItems.find((item) => item.id === "shortcut:resume")!,
   searchItems.find((item) => item.id === "contact:card")!,
 ];
@@ -155,8 +145,8 @@ export function rankSearchItems(query: string): readonly SearchItem[] {
       continue;
     }
 
-    // Prefer the first hit for a given canonical route so Trace demo and the
-    // underlying project do not appear as two adjacent duplicates.
+    // Prefer the first hit for a given canonical route so duplicate entries
+    // for the same destination do not appear twice.
     if (seenRoutes.has(item.route)) {
       const existingIndex = hits.findIndex((hit) => hit.item.route === item.route);
       if (existingIndex >= 0 && rank < hits[existingIndex].rank) {

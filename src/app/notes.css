@@ -194,9 +194,9 @@
   line-height: 1.15;
 }
 
-.notes-folders-toggle,
-.notes-folders-done,
-.notes-back-to-folders {
+.notes-toolbar-nav .notes-folders-toggle,
+.notes-toolbar-nav .notes-folders-done,
+.notes-toolbar-nav .notes-back-to-folders {
   display: none;
 }
 
@@ -223,7 +223,7 @@
     min-height: calc(100dvh - 48px);
   }
 
-  .notes-shell[data-level="index"]:has(.notes-list:target) .notes-back-to-folders {
+  .notes-shell[data-level="index"]:has(.notes-list:target) .notes-toolbar-nav .notes-back-to-folders {
     display: inline-flex;
   }
 
@@ -281,7 +281,7 @@
     display: none;
   }
 
-  .notes-folders-toggle {
+  .notes-toolbar-nav .notes-folders-toggle {
     display: inline-flex;
   }
 
@@ -293,11 +293,11 @@
     display: none;
   }
 
-  .notes-shell:has(#notes-folders:target) .notes-folders-toggle {
+  .notes-shell:has(#notes-folders:target) .notes-toolbar-nav .notes-folders-toggle {
     display: none;
   }
 
-  .notes-shell:has(#notes-folders:target) .notes-folders-done {
+  .notes-shell:has(#notes-folders:target) .notes-toolbar-nav .notes-folders-done {
     display: inline-flex;
   }
 

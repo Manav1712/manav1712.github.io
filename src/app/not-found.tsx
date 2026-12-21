@@ -24,7 +24,7 @@ export default function NotFound() {
           </li>
           <li>
             <Link className="nav-link" href="/overview/">
-              Text view
+              Directory
             </Link>
           </li>
         </ul>

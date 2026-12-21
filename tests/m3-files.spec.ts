@@ -125,7 +125,7 @@ test("document layout shows the columns that fit the viewport", async ({ page })
   expect(toolbarBox!.height).toBeLessThanOrEqual(52);
 
   await expect(page.getByRole("link", { name: "Home", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Text view" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Text view" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Back to Files" })).toBeVisible();
   await expect(
     page.getByRole("heading", { level: 1, name: "Inside an agent trace" }),
@@ -193,6 +193,30 @@ test("mid-width folders control opens and closes the folder rail", async ({ page
   await expect(page).toHaveURL(/#featured-work$/);
   await expect(page.getByRole("navigation", { name: "Folders" })).toBeHidden();
   await expect(page.locator("#featured-work")).toBeVisible();
+});
+
+test("Folders and Close folders are never simultaneously visible", async ({
+  page,
+}) => {
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 820, height: 1180 },
+    { width: 1000, height: 820 },
+    { width: 1180, height: 820 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.goto("/projects/agent-observability/");
+    const foldersVisible = await page
+      .getByRole("link", { name: "Folders", exact: true })
+      .isVisible();
+    const closeVisible = await page
+      .getByRole("link", { name: "Close folders" })
+      .isVisible();
+    expect(
+      foldersVisible && closeVisible,
+      `${size.width}px should not show Folders and Close folders together`,
+    ).toBe(false);
+  }
 });
 
 test("folder and project links accept keyboard focus", async ({ page }) => {

@@ -16,7 +16,8 @@ export type AppRecord = {
   readonly icon: string;
   readonly iconSrc: string;
   readonly route: string;
-  readonly dockOrder: number;
+  readonly dockOrder?: number;
+  readonly external?: boolean;
   readonly description: string;
 };
 

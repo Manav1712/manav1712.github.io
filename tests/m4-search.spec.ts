@@ -12,6 +12,16 @@ function resultLinks(dialog: Locator) {
   return dialog.locator(".search-result-link");
 }
 
+async function openSearchWithShortcut(page: Page, shortcut: string) {
+  await expect(page.getByRole("button", { name: "Search" })).toBeVisible();
+  await expect(async () => {
+    if ((await searchDialog(page).count()) === 0) {
+      await page.keyboard.press(shortcut);
+    }
+    await expect(searchDialog(page)).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 5_000 });
+}
+
 async function expectSearchOpen(page: Page) {
   const dialog = searchDialog(page);
   await expect(dialog).toBeVisible();
@@ -41,41 +51,43 @@ test("home pill, Files toolbar Search, and Meta+K open the search dialog", async
   await expect(searchDialog(page)).toHaveCount(0);
 
   await page.goto("/notes/");
-  await page.keyboard.press("Meta+K");
+  await openSearchWithShortcut(page, "Meta+K");
   open = await expectSearchOpen(page);
   await open.dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(searchDialog(page)).toHaveCount(0);
 
   await page.goto("/contact/");
-  await page.keyboard.press("Control+K");
+  await openSearchWithShortcut(page, "Control+K");
   await expectSearchOpen(page);
 });
 
-test("empty query shows Trace demo, Résumé, and Contact suggestions", async ({
+test("empty query shows Notes, Files, Résumé, and Contact suggestions", async ({
   page,
 }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Search" }).click();
-  const { dialog } = await expectSearchOpen(page);
+  const { dialog, input } = await expectSearchOpen(page);
 
   await expect(dialog.getByText("Suggestions", { exact: true })).toBeVisible();
   const results = resultLinks(dialog);
-  await expect(results).toHaveCount(3);
-  await expect(results.nth(0).locator(".search-result-title")).toHaveText(
-    "Trace demo",
-  );
-  await expect(results.nth(0)).toHaveAttribute(
-    "href",
-    "/projects/agent-observability/",
-  );
-  await expect(results.nth(1).locator(".search-result-title")).toHaveText(
-    "Résumé",
-  );
-  await expect(results.nth(1)).toHaveAttribute("href", "/cv/");
-  await expect(results.nth(2).locator(".search-result-title")).toHaveText(
-    "Contact",
-  );
-  await expect(results.nth(2)).toHaveAttribute("href", "/contact/");
+  await expect(results).toHaveCount(4);
+  await expect(results.nth(0).locator(".search-result-kind")).toHaveText("App");
+  await expect(results.nth(0).locator(".search-result-title")).toHaveText("Notes");
+  await expect(results.nth(0)).toHaveAttribute("href", "/notes/");
+  await expect(results.nth(1).locator(".search-result-title")).toHaveText("Files");
+  await expect(results.nth(1)).toHaveAttribute("href", "/projects/");
+  await expect(results.nth(2).locator(".search-result-kind")).toHaveText("Shortcut");
+  await expect(results.nth(2).locator(".search-result-title")).toHaveText("Résumé");
+  await expect(results.nth(2)).toHaveAttribute("href", "/cv/");
+  await expect(results.nth(3).locator(".search-result-kind")).toHaveText("Contact");
+  await expect(results.nth(3).locator(".search-result-title")).toHaveText("Contact");
+  await expect(results.nth(3)).toHaveAttribute("href", "/contact/");
+
+  await typeQuery(input, "notes");
+  await expect(dialog.getByRole("button", { name: "Clear" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Clear" }).click();
+  await expect(input).toHaveValue("");
+  await expect(dialog.getByText("Suggestions", { exact: true })).toBeVisible();
 });
 
 test("acceptance queries rank expected first (and second) results", async ({
@@ -139,6 +151,9 @@ test("acceptance queries rank expected first (and second) results", async ({
   await expect(dialog.getByText("No matches")).toBeVisible();
   await expect(resultLinks(dialog)).toHaveCount(0);
   await expect(
+    dialog.locator(".search-empty-link", { hasText: "Notes" }),
+  ).toHaveAttribute("href", "/notes/");
+  await expect(
     dialog.locator(".search-empty-link", { hasText: "Files" }),
   ).toHaveAttribute("href", "/projects/");
   await expect(
@@ -180,13 +195,13 @@ test("ArrowDown + Enter navigates to the highlighted result", async ({
   const { input } = await expectSearchOpen(page);
   await expect(input).toBeFocused();
 
-  // Suggestions: Trace demo (0), Résumé (1), Contact (2)
+  // Suggestions: Notes (0), Files (1), Résumé (2), Contact (3)
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
 
-  await expect(page).toHaveURL(/\/cv\/$/);
+  await expect(page).toHaveURL(/\/projects\/$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Résumé" }),
+    page.getByRole("heading", { level: 1, name: "Files" }),
   ).toBeVisible();
 });
 
@@ -227,6 +242,7 @@ test("short viewport keeps search input and first result visible", async ({
 
   await expect(input).toBeVisible();
   await expect(resultLinks(dialog).nth(0)).toBeVisible();
+  await expect(dialog).toHaveAttribute("data-compact", "true");
 });
 
 test("home Search pill meets >= 44x44 target size", async ({ page }) => {

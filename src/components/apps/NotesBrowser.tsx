@@ -166,9 +166,6 @@ export function NotesBrowser({
               </Link>
             )}
             <SearchTriggerButton variant="toolbar" />
-            <Link className="nav-link" href="/overview/">
-              Text view
-            </Link>
             <a className="nav-link notes-folders-toggle" href="#notes-folders">
               Folders
             </a>

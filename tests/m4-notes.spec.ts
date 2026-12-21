@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { collectPageErrors } from "./console";
 
 async function viewportWidth(page: Page): Promise<number> {
   return page.viewportSize()?.width ?? 0;
@@ -26,11 +27,7 @@ async function ensureNotesListVisible(page: Page) {
 }
 
 test("notes index shows folders, pinned Start here, and real dates", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (err) => errors.push(err.message));
-  page.on("console", (msg) => {
-    if (msg.type() === "error") errors.push(msg.text());
-  });
+  const errors = collectPageErrors(page);
 
   await page.goto("/notes/");
 
@@ -60,11 +57,7 @@ test("notes index shows folders, pinned Start here, and real dates", async ({ pa
 });
 
 test("notes column layout matches phone, mid, and wide viewports", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (err) => errors.push(err.message));
-  page.on("console", (msg) => {
-    if (msg.type() === "error") errors.push(msg.text());
-  });
+  const errors = collectPageErrors(page);
 
   for (const size of [
     { width: 390, height: 844 },
@@ -133,15 +126,35 @@ test("notes column layout matches phone, mid, and wide viewports", async ({ page
   expect(errors).toEqual([]);
 });
 
+test("Folders and Close folders are never simultaneously visible", async ({
+  page,
+}) => {
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 820, height: 1180 },
+    { width: 1000, height: 820 },
+    { width: 1180, height: 820 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.goto("/notes/why-averages-hid-the-slow-turn/");
+    const foldersVisible = await page
+      .getByRole("link", { name: "Folders", exact: true })
+      .isVisible();
+    const closeVisible = await page
+      .getByRole("link", { name: "Close folders" })
+      .isVisible();
+    expect(
+      foldersVisible && closeVisible,
+      `${size.width}px should not show Folders and Close folders together`,
+    ).toBe(false);
+  }
+});
+
 test("note deep-link keeps Back to Notes, copy link, and reload survival", async ({
   page,
   browser,
 }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (err) => errors.push(err.message));
-  page.on("console", (msg) => {
-    if (msg.type() === "error") errors.push(msg.text());
-  });
+  const errors = collectPageErrors(page);
 
   await stubClipboardSuccess(page);
   await page.goto("/notes/why-averages-hid-the-slow-turn/");
@@ -165,8 +178,7 @@ test("note deep-link keeps Back to Notes, copy link, and reload survival", async
 
   const shareContext = await browser.newContext();
   const sharePage = await shareContext.newPage();
-  const shareErrors: string[] = [];
-  sharePage.on("pageerror", (err) => shareErrors.push(err.message));
+  const shareErrors = collectPageErrors(sharePage);
 
   const response = await sharePage.goto(copied!);
   expect(response?.status()).toBe(200);
@@ -190,11 +202,7 @@ test("note deep-link keeps Back to Notes, copy link, and reload survival", async
 });
 
 test("note links open from keyboard focus", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (err) => errors.push(err.message));
-  page.on("console", (msg) => {
-    if (msg.type() === "error") errors.push(msg.text());
-  });
+  const errors = collectPageErrors(page);
 
   await page.goto("/notes/");
   await ensureNotesListVisible(page);
