@@ -14,6 +14,14 @@ export const metadata: Metadata = {
   },
   description:
     "Manav Jairam's personal workspace for notes, files, contact details, and a résumé.",
+  openGraph: {
+    title: "Manav Jairam",
+    description:
+      "Manav Jairam's personal workspace for notes, files, contact details, and a résumé.",
+    url: "/",
+    siteName: "Manav Jairam",
+    type: "website",
+  },
 };
 
 export const viewport: Viewport = {

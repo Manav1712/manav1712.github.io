@@ -17,7 +17,6 @@ const APP_ALIASES: Record<string, readonly string[]> = {
   notes: ["notes", "note", "new note", "draft", "drafts"],
   calculator: ["calculator", "calc", "math", "percentage"],
   contacts: ["contacts", "contact"],
-  photos: ["photos"],
 };
 
 function buildSearchItems(): readonly SearchItem[] {
@@ -65,16 +64,6 @@ function buildSearchItems(): readonly SearchItem[] {
     summary: `Email, GitHub, LinkedIn, and résumé for ${profile.name}.`,
     route: "/contact/",
     featuredOrder: 6,
-  });
-
-  items.push({
-    id: "photo:album",
-    type: "photo",
-    title: "Photos",
-    aliases: ["photos", "album", "outside work"],
-    summary: "Outside work — curated personal photography and stories.",
-    route: "/photos/",
-    featuredOrder: 90,
   });
 
   for (const doc of documents) {

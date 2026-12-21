@@ -6,22 +6,96 @@ import { NotesBrowser } from "@/components/apps/NotesBrowser";
 import { AppToolbar } from "@/components/shell/AppToolbar";
 import { profile } from "@/content/profile";
 import { getDocumentById, getDocumentsByKind } from "@/content/routes";
-import type { RouteRecord } from "@/content/types";
+import type { LegacyPageRecord, RouteRecord } from "@/content/types";
 
-function PhotosView() {
+function LegacyPageView({ page }: { page: LegacyPageRecord }) {
   return (
-    <section aria-labelledby="photos-heading">
-      <h1 id="photos-heading">Photos</h1>
+    <article aria-labelledby="legacy-heading">
       <p className="muted">
-        Outside work — curated personal photography and captions are scheduled for a later update.
+        {page.eyebrow}
+        {page.dateLabel ? ` · ${page.dateLabel}` : ""}
       </p>
-      <div className="surface-card section-block">
-        <h2>Album preview</h2>
-        <p className="muted">
-          Personal photography and Photo Booth are planned for a post-launch update.
+      <h1 id="legacy-heading">{page.title}</h1>
+      <p>{page.intro}</p>
+
+      {page.canonicalTarget && (
+        <p className="section-block">
+          <Link className="nav-link" href={page.canonicalTarget}>
+            {page.canonicalTargetLabel ?? "Open canonical entry"}
+          </Link>
         </p>
-      </div>
-    </section>
+      )}
+
+      {page.sections.map((section, index) => {
+        const headingId = section.id
+          ? `${section.id}-heading`
+          : `${page.id}-section-${index}`;
+        return (
+          <section
+            key={section.heading}
+            id={section.id}
+            className="section-block surface-card"
+            aria-labelledby={headingId}
+          >
+            <h2 id={headingId}>{section.heading}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            {section.internalLinks && section.internalLinks.length > 0 && (
+              <ul className="plain-list">
+                {section.internalLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link className="nav-link" href={link.href}>
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+
+      {page.externalLinks && page.externalLinks.length > 0 && (
+        <section
+          className="section-block"
+          aria-labelledby="legacy-external-links-heading"
+        >
+          <h2 id="legacy-external-links-heading">Public links</h2>
+          <ul className="plain-list">
+            {page.externalLinks.map((link) => (
+              <li key={link.href}>
+                <a
+                  className="nav-link"
+                  href={link.href}
+                  rel="noopener noreferrer"
+                >
+                  {link.label}
+                </a>
+                {link.description && (
+                  <span className="muted"> — {link.description}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {page.relatedLinks && page.relatedLinks.length > 0 && (
+        <nav className="section-block" aria-label="Related destinations">
+          <h2>Related</h2>
+          <ul className="plain-list">
+            {page.relatedLinks.map((link) => (
+              <li key={link.href}>
+                <Link className="nav-link" href={link.href}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </article>
   );
 }
 
@@ -124,12 +198,6 @@ function OverviewView() {
             </Link>
             <span className="muted"> — Interactive calculator with keyboard and percentage support.</span>
           </li>
-          <li>
-            <Link className="nav-link" href="/photos/">
-              Photos album
-            </Link>
-            <span className="muted"> — Outside work photography.</span>
-          </li>
         </ul>
 
         <h2>Contact & Résumé</h2>
@@ -191,7 +259,7 @@ export function PortfolioPage({ record }: { record: RouteRecord }) {
       <AppToolbar record={record} />
       <main className="page-shell">
         {record.kind === "calculator" && <CalculatorApp />}
-        {record.kind === "photos" && <PhotosView />}
+        {record.kind === "legacy" && <LegacyPageView page={record.legacy} />}
         {record.kind === "contact" && <ContactCard />}
         {record.kind === "cv" && <CvView />}
         {record.kind === "overview" && <OverviewView />}

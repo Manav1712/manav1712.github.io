@@ -3,6 +3,7 @@ import path from "node:path";
 import { apps, shortcuts } from "./apps";
 import { documents } from "./documents";
 import { isFileFolderId, isNoteFolderId } from "./folders";
+import { legacyPages } from "./legacy";
 import { profile } from "./profile";
 import { allRoutes, getDocumentById, hasRoute } from "./routes";
 import { normalizeSearchText, rankSearchItems, searchItems } from "./search";
@@ -12,7 +13,16 @@ const REQUIRED_WALLPAPERS = [
   "/assets/wallpaper-portrait.webp",
 ] as const;
 
+const HIDDEN_UNFINISHED_ROUTES = new Set<string>(["/photos/"]);
+const LOREM_IPSUM_PATTERN = /\blorem\s+ipsum\b/i;
+
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function assertNoLoremIpsum(value: string, context: string): void {
+  if (LOREM_IPSUM_PATTERN.test(value)) {
+    throw new Error(`Placeholder Lorem ipsum copy is forbidden in ${context}`);
+  }
+}
 
 function assertPublicFileExists(publicPath: string, label: string): void {
   const fullPath = path.join(process.cwd(), "public", publicPath.replace(/^\/+/, ""));
@@ -23,6 +33,7 @@ function assertPublicFileExists(publicPath: string, label: string): void {
 
 export function validateContentManifest(): void {
   const seenPaths = new Set<string>();
+  const seenTitles = new Set<string>();
 
   for (const route of allRoutes) {
     if (!route.canonicalPath.startsWith("/") || !route.canonicalPath.endsWith("/")) {
@@ -30,6 +41,9 @@ export function validateContentManifest(): void {
     }
     if (route.canonicalPath === "/") {
       throw new Error('Catch-all routes must not include "/"');
+    }
+    if (HIDDEN_UNFINISHED_ROUTES.has(route.canonicalPath)) {
+      throw new Error(`Unfinished route must stay hidden before its release: ${route.canonicalPath}`);
     }
     if (route.canonicalPath === profile.resumePdfPath) {
       throw new Error("Catch-all routes must not collide with static resume PDF");
@@ -42,6 +56,13 @@ export function validateContentManifest(): void {
     if (!route.title.trim() || !route.description.trim()) {
       throw new Error(`Route missing title or description: ${route.canonicalPath}`);
     }
+    const normalizedTitle = route.title.trim().toLowerCase();
+    if (seenTitles.has(normalizedTitle)) {
+      throw new Error(`Duplicate route title "${route.title}" on ${route.canonicalPath}`);
+    }
+    seenTitles.add(normalizedTitle);
+    assertNoLoremIpsum(route.title, `route title ${route.canonicalPath}`);
+    assertNoLoremIpsum(route.description, `route description ${route.canonicalPath}`);
     if (route.parentPath !== "/" && !hasRoute(route.parentPath)) {
       throw new Error(
         `Route ${route.canonicalPath} references missing parentPath: ${route.parentPath}`,
@@ -143,7 +164,18 @@ export function validateContentManifest(): void {
         }
       }
     }
+
+    assertNoLoremIpsum(doc.title, `document "${doc.id}" title`);
+    assertNoLoremIpsum(doc.summary, `document "${doc.id}" summary`);
+    for (const section of doc.sections) {
+      assertNoLoremIpsum(section.heading, `document "${doc.id}" section heading`);
+      for (const paragraph of section.paragraphs) {
+        assertNoLoremIpsum(paragraph, `document "${doc.id}" section "${section.heading}"`);
+      }
+    }
   }
+
+  validateLegacyPages();
 
   const princeton = documents.find((doc) => doc.id === "princeton");
   if (!princeton || princeton.folder !== "research") {
@@ -167,6 +199,83 @@ export function validateContentManifest(): void {
   }
 }
 
+function validateLegacyPages(): void {
+  const seenIds = new Set<string>();
+
+  for (const page of legacyPages) {
+    if (seenIds.has(page.id)) {
+      throw new Error(`Duplicate legacy page id: ${page.id}`);
+    }
+    seenIds.add(page.id);
+
+    assertNoLoremIpsum(page.intro, `legacy page "${page.id}" intro`);
+
+    if (page.canonicalTarget) {
+      if (page.canonicalTarget === page.canonicalPath) {
+        throw new Error(
+          `Legacy page "${page.id}" canonicalTarget must differ from canonicalPath`,
+        );
+      }
+      if (!hasRoute(page.canonicalTarget)) {
+        throw new Error(
+          `Legacy page "${page.id}" canonicalTarget points to missing route: ${page.canonicalTarget}`,
+        );
+      }
+    }
+
+    const seenSectionIds = new Set<string>();
+    for (const section of page.sections) {
+      assertNoLoremIpsum(section.heading, `legacy page "${page.id}" heading`);
+      if (section.id) {
+        if (seenSectionIds.has(section.id)) {
+          throw new Error(
+            `Legacy page "${page.id}" has duplicate section id "${section.id}"`,
+          );
+        }
+        seenSectionIds.add(section.id);
+      }
+      for (const paragraph of section.paragraphs) {
+        assertNoLoremIpsum(
+          paragraph,
+          `legacy page "${page.id}" section "${section.heading}"`,
+        );
+      }
+      if (section.internalLinks) {
+        for (const link of section.internalLinks) {
+          if (link.href !== "/" && !hasRoute(link.href)) {
+            throw new Error(
+              `Legacy page "${page.id}" section link points to missing route: ${link.href}`,
+            );
+          }
+        }
+      }
+    }
+
+    if (page.externalLinks) {
+      for (const link of page.externalLinks) {
+        if (!link.label.trim()) {
+          throw new Error(`Legacy page "${page.id}" has an external link with an empty label`);
+        }
+        if (!link.href.startsWith("https://")) {
+          throw new Error(
+            `Legacy page "${page.id}" external link "${link.label}" must use an https:// URL`,
+          );
+        }
+      }
+    }
+
+    if (page.relatedLinks) {
+      for (const link of page.relatedLinks) {
+        if (link.href !== "/" && !hasRoute(link.href)) {
+          throw new Error(
+            `Legacy page "${page.id}" related link points to missing route: ${link.href}`,
+          );
+        }
+      }
+    }
+  }
+}
+
 function validateSearchIndex(): void {
   const seenIds = new Set<string>();
   for (const item of searchItems) {
@@ -177,6 +286,10 @@ function validateSearchIndex(): void {
 
     if (!item.title.trim() || !item.summary.trim() || !item.route.trim()) {
       throw new Error(`Search item "${item.id}" is missing title, summary, or route`);
+    }
+
+    if (HIDDEN_UNFINISHED_ROUTES.has(item.route)) {
+      throw new Error(`Search item "${item.id}" must not expose unfinished route: ${item.route}`);
     }
 
     if (item.route.startsWith("/") && !item.route.startsWith("http") && !hasRoute(item.route)) {
@@ -220,6 +333,7 @@ function validateSearchIndex(): void {
     { query: "princeton", expectedRoute: "/projects/princeton/" },
     { query: "music", expectedRoute: "/notes/custom-spotify-wrapped/" },
     { query: "email", expectedRoute: "/contact/" },
+    { query: "photos", empty: true },
     { query: "zzzz", empty: true },
   ];
 

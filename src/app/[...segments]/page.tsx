@@ -21,12 +21,23 @@ export async function generateMetadata({
 }: CatchAllParams): Promise<Metadata> {
   const { segments } = await params;
   const record = lookupRoute(`/${segments.join("/")}/`);
+  const canonical =
+    record.kind === "legacy" && record.legacy.canonicalTarget
+      ? record.legacy.canonicalTarget
+      : record.canonicalPath;
 
   return {
     title: record.title,
     description: record.description,
     alternates: {
-      canonical: record.canonicalPath,
+      canonical,
+    },
+    openGraph: {
+      title: `${record.title} · Manav Jairam`,
+      description: record.description,
+      url: canonical,
+      siteName: "Manav Jairam",
+      type: "website",
     },
   };
 }
