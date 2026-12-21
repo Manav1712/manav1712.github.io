@@ -22,7 +22,6 @@ export const documents: readonly DocumentRecord[] = [
         heading: "Background",
         paragraphs: [
           "I studied computer science at UC San Diego and contributed to convex optimization software during a summer internship at Princeton Research Computing.",
-          "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
         ],
       },
       {

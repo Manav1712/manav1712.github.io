@@ -58,9 +58,38 @@ export type ExternalLink = {
   readonly description?: string;
 };
 
+export type InternalLink = {
+  readonly label: string;
+  readonly href: string;
+};
+
+export type LegacySection = {
+  readonly id?: string;
+  readonly heading: string;
+  readonly paragraphs: readonly string[];
+  readonly internalLinks?: readonly InternalLink[];
+};
+
+export type LegacyPageRecord = {
+  readonly id: string;
+  readonly canonicalPath: string;
+  readonly canonicalTarget?: string;
+  readonly canonicalTargetLabel?: string;
+  readonly title: string;
+  readonly description: string;
+  readonly parentPath: string;
+  readonly parentLabel: string;
+  readonly eyebrow: string;
+  readonly dateLabel?: string;
+  readonly intro: string;
+  readonly sections: readonly LegacySection[];
+  readonly externalLinks?: readonly ExternalLink[];
+  readonly relatedLinks?: readonly InternalLink[];
+};
+
 export type SearchItem = {
   readonly id: string;
-  readonly type: "app" | "project" | "note" | "photo" | "shortcut" | "contact";
+  readonly type: "app" | "project" | "note" | "shortcut" | "contact";
   readonly title: string;
   readonly aliases: readonly string[];
   readonly summary: string;
@@ -115,14 +144,6 @@ export type RouteRecord =
       readonly parentLabel: "Home";
     }
   | {
-      readonly kind: "photos";
-      readonly canonicalPath: "/photos/";
-      readonly title: string;
-      readonly description: string;
-      readonly parentPath: "/";
-      readonly parentLabel: "Home";
-    }
-  | {
       readonly kind: "document";
       readonly canonicalPath: string;
       readonly title: string;
@@ -130,6 +151,15 @@ export type RouteRecord =
       readonly parentPath: string;
       readonly parentLabel: string;
       readonly document: DocumentRecord;
+    }
+  | {
+      readonly kind: "legacy";
+      readonly canonicalPath: string;
+      readonly title: string;
+      readonly description: string;
+      readonly parentPath: string;
+      readonly parentLabel: string;
+      readonly legacy: LegacyPageRecord;
     }
   | {
       readonly kind: "contact";

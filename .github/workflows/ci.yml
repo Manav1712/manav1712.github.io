@@ -44,13 +44,30 @@ jobs:
         run: |
           test -f out/index.html
           test -f out/404.html
+          test -f out/robots.txt
+          test -f out/sitemap.xml
           test -f out/projects/index.html
           test -f out/projects/princeton/index.html
+          test -f out/projects/1_project/index.html
+          test -f out/projects/2_project/index.html
+          test -f out/projects/3_project/index.html
+          test -f out/projects/5_project/index.html
+          test -f out/projects/6_project/index.html
+          test -f out/projects/7_project/index.html
+          test -f out/projects/8_project/index.html
+          test -f out/experience/index.html
+          test -f out/outside-work/index.html
+          test -f out/news/index.html
+          test -f out/news/announcement_1/index.html
+          test -f out/news/announcement_2/index.html
+          test -f out/news/announcement_3/index.html
+          test -f out/news/announcement_4/index.html
+          test -f out/news/announcement_5/index.html
           test -f out/notes/index.html
           test -f out/notes/start-here/index.html
           test -f out/notes/custom-spotify-wrapped/index.html
           test -f out/calculator/index.html
-          test -f out/photos/index.html
+          test ! -e out/photos/index.html
           test -f out/contact/index.html
           test -f out/cv/index.html
           test -f out/overview/index.html

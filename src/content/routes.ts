@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { documents } from "./documents";
+import { legacyPages } from "./legacy";
 import { profile } from "./profile";
 import type { DocumentRecord, RouteRecord } from "./types";
 
@@ -34,14 +35,6 @@ const staticRoutes: readonly RouteRecord[] = [
     canonicalPath: "/calculator/",
     title: "Calculator",
     description: "Interactive calculator with keyboard and percentage support.",
-    parentPath: "/",
-    parentLabel: "Home",
-  },
-  {
-    kind: "photos",
-    canonicalPath: "/photos/",
-    title: "Photos",
-    description: "Outside work — curated personal photography and stories.",
     parentPath: "/",
     parentLabel: "Home",
   },
@@ -81,9 +74,20 @@ const documentRoutes: readonly RouteRecord[] = documents.map((document) => ({
   document,
 }));
 
+const legacyRoutes: readonly RouteRecord[] = legacyPages.map((legacy) => ({
+  kind: "legacy",
+  canonicalPath: legacy.canonicalPath,
+  title: legacy.title,
+  description: legacy.description,
+  parentPath: legacy.parentPath,
+  parentLabel: legacy.parentLabel,
+  legacy,
+}));
+
 export const allRoutes: readonly RouteRecord[] = [
   ...staticRoutes,
   ...documentRoutes,
+  ...legacyRoutes,
 ];
 
 const routeMap = new Map<string, RouteRecord>(

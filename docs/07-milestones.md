@@ -11,19 +11,20 @@ This file is the **single authoritative roadmap** for ManavOS (`https://manav171
 
 ## 1. Current Repository State (Verified Checkout Audit)
 
-Re-audited on 2026-12-21 after R2 implementation (`8e239382e9ca`) on `cursor/r2-launch-apps-fadf` branched from `origin/master` (`50d8786`, which merged R0 and R1 via PR #15). The live site is still the legacy Pages build.
+Re-audited on 2026-12-21 after R3 staging implementation (`fb3900602518`) on `cursor/r3-cutover-staging-c1fb` branched from `origin/master` (`17fa8fd`, which merged R2 via PR #16). The live site is still the legacy Pages build.
 
 | Area | Status | Evidence in This Checkout | Notes & Action |
 | --- | --- | --- | --- |
 | **Core scaffold & static export** | Committed (`bf9eb35`, `d292a1f`) | Repo-root Next.js `16.4.6` (`output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`), React `19.3.0`, TypeScript `5`, plain CSS, `motion` `^14.14.0`, Playwright `^1.65.1`, Node `22` (`.nvmrc`). Exports to `./out`. | Carry forward. |
-| **Static routing, Files & Two-page Home (R1)** | Merged on `master` (`50d8786`), wired with R2 Play apps (`8e239382e9ca`) | `src/app/page.tsx`, `src/app/[...segments]/page.tsx`, `src/app/not-found.tsx`, `src/components/PortfolioPage.tsx`, `src/components/shell/{HomeScreen,HomePager,HomePages,CalculatorWidget,AppToolbar,DesktopStatusBar,SearchModal,ShellController}.tsx`, `src/components/apps/FilesBrowser.tsx`, `public/assets/wallpaper-{landscape,portrait}.webp`, `public/assets/icons/*.png` (including `calculator.png`). | Home initial JS referenced by `out/index.html` is `213.3 KB` gzipped (`<= 250 KB`). |
-| **Notes local drafts, Calculator, Contact & Search (R2)** | `preview verified` (`8e239382e9ca`), not on `master` and not live | `src/content/{noteStorage,calculator,search,validate}.ts`, `src/components/apps/{NotesWorkspace,NotesEditor,CalculatorApp,ContactCard}.tsx`, `src/components/shell/CalculatorWidget.tsx`, `src/app/calculator.css`, `tests/r2-calculator.spec.ts`. Published notes stay static and JS-off readable; local drafts persist under `manavos:notes:drafts:v1` with non-crashing storage fallback. | Next is R3. Do not enable Pages auto-deploy yet. |
-| **Agent trace & gateway marketing copy** | **Retired** (`8e239382e9ca`) | Deleted `src/content/trace.ts`, `src/components/trace/`, `tests/m3-trace.spec.ts`, and all four trace/gateway documents (`agent-observability`, `agent-gateway`, `why-averages-hid-the-slow-turn`, `how-we-chose-an-agent-gateway`) plus their routes, search aliases, and CI assertions. | Files (`princeton`), Notes (`start-here`, `custom-spotify-wrapped`), `DocumentBody`, `CopyActionButton`, and `ShellController` remain intact. |
-| **Résumé PDF (`/assets/resume.pdf`)** | **Placeholder** (`d292a1f`) | `public/assets/resume.pdf` is `901` bytes and contains the literal text `"Placeholder PDF for Milestone 1 static export verification."` Git history (`--all`) and `origin/gh-pages` (`8aacde2`) contain **no real résumé PDF**. | **R3 launch blocker.** Must supply and human-verify the real PDF before cutover. |
-| **Photos (`/photos/`)** | **Placeholder, off the dock** | `/photos/` stays registered. The Home dock is Files, Notes, Contacts, and GitHub. | Hide from Search and Directory at R3; replaced by R4 Camera & Photo Booth. |
-| **Legacy site & rollback target** | Preserved on `origin/gh-pages` | `origin/gh-pages` HEAD is `8aacde2` (built from last legacy Jekyll source `d19facd`; Jekyll source removed on `master` in `6c63820`). Contains `/`, `/cv/`, `/experience/`, `/projects/` (`#work`), `/projects/{1,2,3,5,6,7,8}_project/`, `/outside-work/` (`#reading`, `#listening`, `#photos`), `/news/`, `/blog/...`, `/feed.xml`, `/sitemap.xml`, `/robots.txt`, `/404.html`, `/assets/html/relativity.html`, `/assets/pdf/example_pdf.pdf`. No `CNAME` file. | Rollback candidate confirmed (`8aacde2`). Legacy `/cv/` links to `/assets/resume.pdf` even though `8aacde2` omits that file. |
-| **Pages publisher setting** | Legacy `gh-pages` branch | `gh api repos/Manav1712/manav1712.github.io/pages` on 2026-12-21: `build_type: legacy`, source branch `gh-pages`, path `/`, `https_enforced: true`, `cname: null`, status `built`. `.github/workflows/deploy-pages.yml` stays `workflow_dispatch`. | Leave the publisher unchanged until R3. |
-| **Automated test status** | `preview verified` for `cursor/r2-launch-apps-fadf` | Pre-R2 baseline on `50d8786`: `npm run verify` passed (`244 passed`, `4 skipped`, `0 failed`; Home JS `214.6 KB` gzipped). Post-R2 on `8e239382e9ca`: `npm run verify` passed (`220 passed`, `4 skipped`, `0 failed` across `chromium`, `firefox`, `webkit`, and `mobile-webkit`, reflecting trace test retirement plus new Calculator/Notes-draft/Contact/Search specs; Home JS `213.3 KB` gzipped). | R3 must keep `npm run verify` green and complete Section 5 launch checklist. |
+| **Static routing, Files & Two-page Home (R1)** | Merged on `master` (`50d8786`, `17fa8fd`) | `src/app/page.tsx`, `src/app/[...segments]/page.tsx`, `src/app/not-found.tsx`, `src/components/PortfolioPage.tsx`, `src/components/shell/{HomeScreen,HomePager,HomePages,CalculatorWidget,AppToolbar,DesktopStatusBar,SearchModal,ShellController}.tsx`, `src/components/apps/FilesBrowser.tsx`, `public/assets/wallpaper-{landscape,portrait}.webp`, `public/assets/icons/*.png` (including `calculator.png`). | Home initial JS referenced by `out/index.html` is `213.1 KB` gzipped (`<= 250 KB`). |
+| **Notes local drafts, Calculator, Contact & Search (R2)** | Merged on `master` (`17fa8fd`) | `src/content/{noteStorage,calculator,search,validate}.ts`, `src/components/apps/{NotesWorkspace,NotesEditor,CalculatorApp,ContactCard}.tsx`, `src/components/shell/CalculatorWidget.tsx`, `src/app/calculator.css`, `tests/r2-calculator.spec.ts`. Published notes stay static and JS-off readable; local drafts persist under `manavos:notes:drafts:v1` with non-crashing storage fallback. | Carry forward. |
+| **Agent trace & gateway marketing copy** | **Retired** (`17fa8fd`) | Deleted `src/content/trace.ts`, `src/components/trace/`, `tests/m3-trace.spec.ts`, and all four trace/gateway documents (`agent-observability`, `agent-gateway`, `why-averages-hid-the-slow-turn`, `how-we-chose-an-agent-gateway`) plus their routes, search aliases, and CI assertions. | Files (`princeton`), Notes (`start-here`, `custom-spotify-wrapped`), `DocumentBody`, `CopyActionButton`, and `ShellController` remain intact. |
+| **R3 Cutover staging (legacy routes, `/photos/` hidden, SEO/hygiene)** | `preview verified` (`fb3900602518`), not on `master` and not live | Removed unfinished `/photos/` from apps, routes, Search, `/overview/`, `sitemap.xml`, and CI (`! test -e out/photos/index.html`). Removed the Lorem ipsum paragraph from `start-here` and added manifest guards. Added `src/content/legacy.ts` emitting 15 physical personal legacy pages (`/experience/`, `/outside-work/` with `#reading`/`#listening`/`#photos`, `/projects/{1,2,3,5,6,7,8}_project/`, `/news/`, `/news/announcement_1..5/`), `public/robots.txt`, `src/app/sitemap.ts`, Open Graph metadata, and `tests/r3-legacy-links.spec.ts`. Retired untouched Jekyll `al-folio` defaults (`/blog/...`, `/feed.xml`, `/assets/html/relativity.html`, `/assets/pdf/example_pdf.pdf`) cleanly to `404.html`. | Ready for final R3 cutover once genuine `public/assets/resume.pdf` is installed. |
+| **Résumé PDF (`/assets/resume.pdf`)** | **Placeholder** (`d292a1f`) | `public/assets/resume.pdf` is `901` bytes and contains the literal text `"Placeholder PDF for Milestone 1 static export verification."` Git history (`--all`) and `origin/gh-pages` (`8aacde2`) contain **no real résumé PDF**. | **Sole remaining R3 launch blocker.** Must supply and human-verify the real PDF before enabling auto-deploy and switching Pages source. |
+| **Photos (`/photos/`)** | **Hidden from public discovery** (`fb3900602518`) | Removed from apps, routes, Search (`"photos"` returns no matches), `/overview/`, `sitemap.xml`, and `./out` (`404`). Icon asset `public/assets/icons/photos.png` remains available for R4. | Replaced by R4 Camera & Photo Booth. |
+| **Legacy site & rollback target** | Preserved on `origin/gh-pages` | `origin/gh-pages` HEAD is `8aacde2` (built from last legacy Jekyll source `d19facd`; Jekyll source removed on `master` in `6c63820`). No `CNAME` file. | Rollback candidate confirmed (`8aacde2`). Legacy `/cv/` links to `/assets/resume.pdf` even though `8aacde2` omits that file. |
+| **Pages publisher setting** | Legacy `gh-pages` branch | `gh api repos/Manav1712/manav1712.github.io/pages` on 2026-12-21: `build_type: legacy`, source branch `gh-pages`, path `/`, `https_enforced: true`, `cname: null`, status `built`. `.github/workflows/deploy-pages.yml` stays `workflow_dispatch`. | Switch to GitHub Actions and add `push: branches: [master]` only after installing real `public/assets/resume.pdf`. |
+| **Automated test status** | `preview verified` for `cursor/r3-cutover-staging-c1fb` | Pre-change baseline on `17fa8fd`: `npm run verify` passed (`220 passed`, `4 skipped`, `0 failed`; Home JS `213.3 KB` gzipped). Post-change on `fb3900602518`: `npm run verify` passed (`240 passed`, `4 skipped`, `0 failed` across `chromium`, `firefox`, `webkit`, and `mobile-webkit`, adding 20 R3 legacy/hygiene/SEO assertions; `28` exported HTML files; `0` HTML hygiene violations; Home JS `213.1 KB` gzipped). | Re-run `npm run verify` + PDF human verification when installing real `resume.pdf` for cutover. |
 
 ---
 
@@ -306,55 +307,52 @@ Complete every check before switching `https://manav1712.github.io` to ManavOS.
 - [ ] Verify `/cv/` links to `/assets/resume.pdf` and that live production serves `Content-Type: application/pdf`.
 
 ### Legacy Public Routes & Assets (Verified Against `origin/gh-pages` `8aacde2`)
-- [ ] Audit every path in `origin/gh-pages:sitemap.xml` and `origin/gh-pages:feed.xml`:
-  - `/` (new ManavOS Home)
-  - `/cv/` and `/assets/resume.pdf`
-  - `/experience/`
-  - `/projects/` with `id="work"` anchor
-  - `/projects/1_project/` (Neural Network Viz), `2_project/` (Mushroom Analysis), `3_project/` (Learning for Optimization for Uncertainty), `5_project/` (Exploring League of Legends), `6_project/` (Video Summarization), `7_project/` (Amazon Game Review Predictions), `8_project/` (Custom Spotify Wrapped)
-  - `/outside-work/` with `#reading`, `#listening`, and `#photos` anchors
-  - `/news/` and `/news/announcement_1/`–`announcement_5/`
-  - `/blog/` routes and `/feed.xml` (plus every URL advertised in `feed.xml`)
-  - `/robots.txt` and `/404.html`
-  - Any externally linked legacy files (e.g., `/assets/html/relativity.html`)
-- [ ] Classify each legacy URL as **retained/mapped** (physical `index.html` in `./out`) or **intentionally retired** (falls cleanly to `404.html` with recovery links), and test all retained URLs with hard refresh.
+- [x] Audit every path in `origin/gh-pages:sitemap.xml` and `origin/gh-pages:feed.xml` (2026-12-21, `fb3900602518`):
+  - `/` (new ManavOS Home) — **retained**
+  - `/cv/` and `/assets/resume.pdf` — **retained** (real PDF still open above)
+  - `/experience/` — **retained** (physical `out/experience/index.html`)
+  - `/projects/` with `id="work"` anchor — **retained**
+  - `/projects/1_project/` (Neural Network Viz), `2_project/` (Mushroom Analysis), `3_project/` (Learning for Optimization for Uncertainty → canonical `/projects/princeton/`), `5_project/` (Exploring League of Legends), `6_project/` (Video Summarization), `7_project/` (Amazon Game Review Predictions), `8_project/` (Custom Spotify Wrapped → canonical `/notes/custom-spotify-wrapped/`) — **retained** (physical `index.html` each)
+  - `/outside-work/` with `#reading`, `#listening`, and `#photos` anchors — **retained** (physical `out/outside-work/index.html`)
+  - `/news/` and `/news/announcement_1/`–`announcement_5/` — **retained** (physical `index.html` each)
+  - `/blog/` routes and `/feed.xml` (untouched Jekyll `al-folio` sample posts) — **intentionally retired** (returns `404` / `/404.html`)
+  - `/robots.txt`, `/sitemap.xml`, and `/404.html` — **retained** (ManavOS crawl metadata + recovery page)
+  - Untouched template assets (`/assets/html/relativity.html`, `/assets/pdf/example_pdf.pdf`) — **intentionally retired** (returns `404`)
+- [x] Classify each legacy URL as **retained/mapped** (physical `index.html` in `./out`) or **intentionally retired** (falls cleanly to `404.html` with recovery links), and test all retained URLs with hard refresh (`tests/r3-legacy-links.spec.ts`, `240 passed`, `4 skipped`, `0 failed`).
 
 ### Unfinished Apps & Editorial Hygiene
-- [ ] Hide unfinished apps (`/photos/` placeholder stub, unbuilt R4–R7 apps) from Home, dock, Search, and `/overview/` Directory.
-- [ ] Confirm zero obsolete agent-trace marketing widgets, trace-demo search defaults, or Lorem ipsum fixtures remain in public production pages.
-- [ ] Confirm zero invented biography, opinions, reading history, photos, or unverified attribution.
+- [x] Hide unfinished apps (`/photos/` placeholder stub, unbuilt R4–R7 apps) from Home, dock, Search, `/overview/` Directory, and `sitemap.xml` (`fb3900602518`, verified via `tests/r3-legacy-links.spec.ts` and `validateContentManifest()`).
+- [x] Confirm zero obsolete agent-trace marketing widgets, trace-demo search defaults, or Lorem ipsum fixtures remain in public production pages (`0` violations across all `28` exported HTML files in `./out`).
+- [x] Confirm zero invented biography, opinions, reading history, photos, or unverified attribution.
 
 ### Static Export Smoke Tests
-- [ ] Run clean `npm ci && npm run verify` against `./out`.
-- [ ] Serve `./out` (`npm run serve:out`) and verify HTTP `200`, canonical `<link rel="canonical">`, unique `<title>`, and JS-off readability on `/`, `/notes/`, `/calculator/`, `/projects/`, `/contact/`, `/cv/`, `/overview/`, and retained legacy routes.
-- [ ] Verify `/404.html` recovery links work.
-- [ ] Verify Notes draft persistence across reload and graceful behavior when `localStorage` is blocked.
+- [x] Run clean `npm ci && npm run verify` against `./out` (`fb3900602518`: `240 passed`, `4 skipped`, `0 failed` across `chromium`, `firefox`, `webkit`, `mobile-webkit`).
+- [x] Serve `./out` (`npm run serve:out`) and verify HTTP `200`, canonical `<link rel="canonical">`, unique `<title>`, and JS-off readability on `/`, `/notes/`, `/calculator/`, `/projects/`, `/contact/`, `/cv/`, `/overview/`, and all 15 retained legacy routes.
+- [x] Verify `/404.html` recovery links work (`tests/m1-navigation.spec.ts`, `tests/smoke.spec.ts`).
+- [x] Verify Notes draft persistence across reload and graceful behavior when `localStorage` is blocked (`tests/m4-notes.spec.ts`).
 
 ### Single Pages Publisher & Rollback
-- [ ] Confirm `origin/gh-pages` commit `8aacde2` (built from `d19facd`) is intact as the rollback target and confirm whether a `CNAME` is needed (none present on `8aacde2`).
+- [x] Confirm `origin/gh-pages` commit `8aacde2` (built from `d19facd`) is intact as the rollback target and confirm whether a `CNAME` is needed (none present on `8aacde2`; Pages API `cname: null`).
 - [ ] Confirm **exactly one** GitHub Pages publisher is configured: switch `Settings -> Pages -> Source` to **GitHub Actions** and add `push: branches: [master]` to `.github/workflows/deploy-pages.yml`.
 - [ ] After deploy, smoke-test `https://manav1712.github.io` on desktop and cellular (private window, hard refresh, clipboard copy over HTTPS, PDF download).
 - [ ] Documented rollback verified: if production breaks, switch `Settings -> Pages -> Source` back to branch `gh-pages` (`8aacde2`), re-run live URL checks, fix on a branch, and re-verify before re-deploying.
 
 ---
 
-## 6. Next Coding-Agent Prompt (Ready to Paste — R3 Public Cutover)
+## 6. Next Coding-Agent Prompt (Ready to Paste — Final R3 Live Cutover)
 
-Use the prompt below verbatim in your next coding-agent session:
+Use the prompt below once Manav has provided the genuine `public/assets/resume.pdf`:
 
-> You are implementing **R3 · Public cutover** in `manav1712.github.io`. Read `AGENTS.md`, `docs/README.md`, `docs/07-milestones.md`, the R3 ticket in Section 4, and the R3 Launch Checklist in Section 5 first. R0, R1, and R2 are done: two-page Desk/Play Home, Notes with local drafts and storage fallback, Calculator + Play widget, polished Contact card, updated Search, and trace retirement are already in place and verified.
+> You are completing the final **R3 · Public cutover** switch in `manav1712.github.io`. Read `AGENTS.md`, `docs/README.md`, and `docs/07-milestones.md` Section 5 first. R3 staging is already verified on `master`: `/photos/` is hidden, Lorem ipsum is removed, all 15 personal legacy routes from `origin/gh-pages` (`8aacde2`) plus `/robots.txt` and `/sitemap.xml` are exported and tested in `tests/r3-legacy-links.spec.ts`, and `.github/workflows/deploy-pages.yml` is still manual-only.
 >
-> **Confirm blocker before cutover:**
-> - Do **not** cut over with the 901-byte placeholder `public/assets/resume.pdf`. Obtain and install Manav's real résumé PDF, visually inspect exported pages, and verify extracted text contains real experience (never `"Placeholder PDF"` or `"Milestone 1"`).
->
-> **Build & Verify:**
-> - Hide unfinished apps (`/photos/` stub and unbuilt R4–R7 apps) from Home, dock, Search, and `/overview/` Directory.
-> - Audit every URL in `origin/gh-pages` (`8aacde2`) `sitemap.xml` and `feed.xml` (including `/projects/3_project/`, `/experience/`, `/outside-work/`, `/news/`, `/blog/`, `/feed.xml`, `/robots.txt`, `/404.html`, and linked static assets); emit physical `index.html` files for retained routes and add Playwright coverage (`tests/r3-legacy-links.spec.ts`).
-> - Confirm clean `npm ci && npm run verify` across `chromium`, `firefox`, `webkit`, and `mobile-webkit`, and verify `./out` via `npm run serve:out`.
-> - Switch GitHub Pages publisher to **GitHub Actions** and enable `push: branches: [master]` in `.github/workflows/deploy-pages.yml` only after every Section 5 checklist item is verified (confirming rollback target `origin/gh-pages` `8aacde2`).
+> **Finish cutover:**
+> - Replace the 901-byte placeholder `public/assets/resume.pdf` with Manav's genuine résumé PDF. Visually inspect all exported pages in `out/assets/resume.pdf` and verify extracted text contains Manav's real experience (never `"Placeholder PDF"` or `"Milestone 1"`).
+> - Run clean `npm ci && npm run verify` across `chromium`, `firefox`, `webkit`, and `mobile-webkit`.
+> - Add `push: branches: [master]` to `.github/workflows/deploy-pages.yml` and confirm Manav switches GitHub `Settings -> Pages -> Source` from `gh-pages` (`8aacde2`) to **GitHub Actions** so exactly one publisher is active.
+> - Smoke-test live `https://manav1712.github.io` on desktop and mobile cellular (hard refresh on canonical + legacy routes, `/assets/resume.pdf` `Content-Type: application/pdf` and visual check, clipboard copy over HTTPS, `/404.html`).
 >
 > **Stop condition:**
-> - Production `https://manav1712.github.io` passes live desktop + mobile hard-refresh, résumé PDF, and 404 smoke tests. Update Section 1, Section 6 (advance to R4), and Section 7 with `shipped publicly` evidence and live commit SHA.
+> - Check off the remaining Section 5 items, update Section 1 and Section 7 to `shipped publicly` with live commit SHA, and advance Section 6 to **R4 · Camera and Photo Booth**.
 
 ---
 
@@ -378,4 +376,5 @@ After completing each release (`R0`–`R7`), the finishing agent **must** update
 | 2026-12-20 | **R0 (docs portion)** | `implemented locally` (docs only) | Audited checkout at `e835461` (`15` modified tracked, `17` untracked local files), `origin/gh-pages` (`8aacde2`), `public/assets/resume.pdf` (901-byte M1 placeholder). Rewrote `docs/` to canonical `R0–R7` plan. No tests run in this docs-only session. | Complete R0 verification (`npm run verify`) + Git checkpoint + Pages publisher check, then execute **R1**. Concrete R3 blocker: no real `resume.pdf` exists in repo or Git history. |
 | 2026-12-21 | **R0 checkpoint** | `committed` on `cursor/cloud-agent-1797833801085-c003e`, not on `master` and not live | Checkpoint `670ba12`, then `bbb570d` merging `origin/master` (`3cb89b1`). Pre-change `npm run verify`: lint, typecheck, and build passed; Playwright `221 passed`, `4 skipped`, `3 failed` on WebKit (`m3-trace` deep link; `m4-notes` column layout) from Next RSC prefetch console noise (`access control checks`). Pages API: legacy publisher, source `gh-pages` `/`, HTTPS enforced, no CNAME. Rollback `origin/gh-pages` `8aacde27d07f`. `deploy-pages.yml` left manual. | R3 blocker remains the 901-byte placeholder `public/assets/resume.pdf`. |
 | 2026-12-21 | **R1 · Two-page Home** | `preview verified` on this branch, not on `master` and not live | Commit `a8a57283a866`. Post-change `npm run verify`: lint, typecheck, build, Playwright `244 passed`, `4 skipped`, `0 failed` on `chromium`, `firefox`, `webkit`, `mobile-webkit`. Home scripts in `out/index.html` gzip to `213.8 KB`. Visual check of Desk, Play, and Search (empty, typed, no-result) at `390×844` and `1180×820`, plus an opaque glass fallback. Browser walkthrough confirmed Play return, Directory, Files without Text view, and exclusive Folders / Close folders at `820px`. | Next ticket is **R2**. Do not deploy. Résumé PDF is still the placeholder. |
-| 2026-12-21 | **R2 · Finish the launch apps** | `preview verified` on `cursor/r2-launch-apps-fadf`, not on `master` and not live | Commit `8e239382e9ca` (off `origin/master` `50d8786`). Pre-change baseline on `50d8786`: `npm run verify` passed (`244 passed`, `4 skipped`, `0 failed`; Home JS `214.6 KB` gzipped). Post-change `npm run verify`: lint, typecheck, build (14 static pages), Playwright `220 passed`, `4 skipped`, `0 failed` across `chromium`, `firefox`, `webkit`, `mobile-webkit`. Home scripts in `out/index.html` gzip to `213.3 KB` (`<= 250 KB`). Headless visual walkthrough verified Play (Calculation widget + New note), `/calculator/`, `/notes/?compose=1`, `/contact/`, and Search at `390×844` and `1180×820` with zero console/page errors. | Next ticket is **R3 · Public cutover**. Open R3 blockers: replace the 901-byte placeholder `public/assets/resume.pdf` with Manav's real résumé PDF, audit/preserve legacy `origin/gh-pages` (`8aacde2`) URLs, hide unfinished `/photos/`, and enable GitHub Pages auto-deploy in `.github/workflows/deploy-pages.yml` only at cutover. |
+| 2026-12-21 | **R2 · Finish the launch apps** | `committed on master` (`17fa8fd`, PR #16), not live | Commit `8e239382e9ca` merged in `17fa8fd`. Pre-change baseline on `50d8786`: `npm run verify` passed (`244 passed`, `4 skipped`, `0 failed`; Home JS `214.6 KB` gzipped). Post-change `npm run verify`: lint, typecheck, build (14 static pages), Playwright `220 passed`, `4 skipped`, `0 failed` across `chromium`, `firefox`, `webkit`, `mobile-webkit`. Home scripts in `out/index.html` gzip to `213.3 KB` (`<= 250 KB`). | Proceeded to R3 staging. |
+| 2026-12-21 | **R3 · Public cutover (staging)** | `preview verified` on `cursor/r3-cutover-staging-c1fb`, not on `master` and not live | Commit `fb3900602518` (off `origin/master` `17fa8fd`). Pre-change baseline on `17fa8fd`: `npm run verify` passed (`220 passed`, `4 skipped`, `0 failed`; Home JS `213.3 KB` gzipped). Post-change `npm run verify`: lint, typecheck, build (`28` exported HTML files + `robots.txt` + `sitemap.xml`, `! test -e out/photos/index.html`), Playwright `240 passed`, `4 skipped`, `0 failed` across `chromium`, `firefox`, `webkit`, `mobile-webkit` (including `tests/r3-legacy-links.spec.ts`). Home scripts in `out/index.html` gzip to `213.1 KB` (`<= 250 KB`). Static HTML hygiene scan: `0` Lorem ipsum or trace violations. `.github/workflows/deploy-pages.yml` kept on `workflow_dispatch`. | Remaining R3 live-cutover items: replace 901-byte placeholder `public/assets/resume.pdf` with human-verified genuine résumé PDF, enable `push: branches: [master]` in `.github/workflows/deploy-pages.yml`, switch GitHub `Settings -> Pages -> Source` to **GitHub Actions** (rollback target `origin/gh-pages` `8aacde2`), and run live desktop + cellular smoke tests. |

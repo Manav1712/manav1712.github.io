@@ -20,7 +20,6 @@ const KIND_LABEL: Record<SearchItem["type"], string> = {
   app: "App",
   project: "Project",
   note: "Note",
-  photo: "Photo",
   shortcut: "Shortcut",
   contact: "Contact",
 };
