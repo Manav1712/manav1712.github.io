@@ -92,10 +92,10 @@ Verified directly against `origin/gh-pages` (`8aacde2`) `sitemap.xml` and file t
 | `/projects/7_project/` (*Amazon Game Review Predictions*) | Retain physical HTML route mapped to archive record. |
 | `/projects/8_project/` (*Custom Spotify Wrapped*) | Retain physical HTML route mapped to Custom Spotify Wrapped entry. |
 | `/outside-work/` (`#reading`, `#listening`, `#photos`) | Retain readable page preserving `#reading`, `#listening`, and `#photos` fragment IDs. |
-| `/news/` + `announcement_1..5/` | Retain archive index/entries or explicitly document retirement decision in R3 checklist. |
-| `/blog/...` and `/feed.xml` | Preserve valid `/feed.xml` and advertised links or explicitly audit and decide in R3 before cutover. |
-| `/robots.txt`, `/404.html`, `/assets/html/relativity.html` | Verify whether externally linked; preserve `404.html` recovery links and any required static assets. |
-| **New canonical launch routes (R1–R3)** | `/`, `/notes/`, `/notes/<slug>/`, `/calculator/`, `/projects/`, `/contact/`, `/cv/`, `/overview/`. *(Hide `/photos/` stub until R4.)* |
+| `/news/` + `announcement_1..5/` | **Retained (`fb3900602518`)** — physical archive index and 5 dated announcement pages in `./out`. |
+| `/blog/...` and `/feed.xml` | **Intentionally retired (`fb3900602518`)** — untouched Jekyll `al-folio` sample posts and feed fall cleanly to `/404.html` with recovery links. |
+| `/robots.txt`, `/sitemap.xml`, `/404.html`, `/assets/html/relativity.html` | **Resolved (`fb3900602518`)** — `public/robots.txt`, static `src/app/sitemap.ts`, and `/404.html` recovery page exported; untouched `al-folio` sample files (`relativity.html`, `example_pdf.pdf`) intentionally retired to `404`. |
+| **New canonical launch routes (R1–R3)** | `/`, `/notes/`, `/notes/<slug>/`, `/calculator/`, `/projects/`, `/contact/`, `/cv/`, `/overview/`. *(Unfinished `/photos/` hidden from Home, dock, Search, `/overview/`, `sitemap.xml`, and `./out` until R4.)* |
 
 ## CI Verification, R3 Cutover & Rollback
 
