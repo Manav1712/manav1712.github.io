@@ -10,10 +10,9 @@ ManavOS (`https://manav1712.github.io`) is a personal, explorable iPad/iPhone-in
 ## Current Repository State (Snapshot — See `07-milestones.md` for Full Audit)
 
 - **Stack:** Repo-root Next.js `16.4.6` (App Router, `output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`), React `19.3.0`, TypeScript `5`, plain CSS with custom properties, `motion` `^14.14.0`, Playwright `^1.65.1`, ESLint `9`, Node `22` (`.nvmrc`). Static export writes to `./out`.
-- **Committed on `master` (`e835461`):** Static routing, `/overview/` Directory, `404.html`, Files browser, first single-page Home layout (to be replaced in R1), wallpaper/icon assets, and the now-retired agent trace timeline.
-- **Local working tree only (uncommitted — preserve & checkpoint in R0):** Notes browser (`NotesBrowser.tsx`, `NotesScrollMemory.tsx`, `CopyNoteLinkButton.tsx`, `notes.css`), Local Search (`SearchModal.tsx`, `SearchTriggerButton.tsx`, `src/content/search.ts`, `search.css`), launch motion (`ShellController.tsx`, `ShellContext.tsx`, `transitions.css`), reusable `CopyActionButton.tsx`, and `tests/m3-actions.spec.ts` + `tests/m4-*.spec.ts`.
-- **Placeholders & blockers:** `public/assets/resume.pdf` is a 901-byte placeholder (no real résumé PDF exists in Git history or `origin/gh-pages`). `/photos/` is an unfinished stub (hide from public discovery by R3).
-- **Live legacy site & rollback:** Preserved on `origin/gh-pages` at `8aacde2` (built from last legacy Jekyll source `d19facd`). `.github/workflows/deploy-pages.yml` remains manual-only (`workflow_dispatch`) until R3 cutover.
+- **Committed on `master` (`364dab7`, PR #17):** R1 two-page Desk/Play Home, R2 Notes drafts, Calculator, Contact, and Search, and R3 staging: `/photos/` hidden, 15 personal legacy archive routes, `robots.txt`, `sitemap.xml`, and `tests/r3-legacy-links.spec.ts`. GitHub Actions [CI / verify](https://github.com/Manav1712/manav1712.github.io/actions/runs/50921937205) passed on that commit. The agent trace is retired.
+- **Still open before the site goes live:** `public/assets/resume.pdf` is a 901-byte placeholder (no real résumé PDF exists in Git history or `origin/gh-pages`). `.github/workflows/deploy-pages.yml` stays manual-only until that PDF is installed.
+- **Live site & rollback:** https://manav1712.github.io still serves `origin/gh-pages` at `8aacde2` (built from last legacy Jekyll source `d19facd`). Pages source is the legacy `gh-pages` branch. Switch it to GitHub Actions only at the final R3 cutover.
 - **Note on root README:** This checkout keeps its documentation index here in `docs/README.md` (there is no root `README.md`).
 - **Private design references:** `/references/` is gitignored so local OS captures are never committed.
 
