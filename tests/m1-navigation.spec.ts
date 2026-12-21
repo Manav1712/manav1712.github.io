@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { collectPageErrors } from "./console";
 
-test("navigates Home -> Files -> work record -> related note -> Back -> Home", async ({
+test("navigates Home -> Files -> research record -> Back -> Home", async ({
   page,
 }) => {
   const errors = collectPageErrors(page);
@@ -12,7 +12,10 @@ test("navigates Home -> Files -> work record -> related note -> Back -> Home", a
     "https://manav1712.github.io/",
   );
 
-  await page.getByRole("navigation", { name: "Core apps" }).getByRole("link", { name: "Files" }).click();
+  await page
+    .getByRole("navigation", { name: "Core apps" })
+    .getByRole("link", { name: "Files" })
+    .click();
   await expect(page).toHaveURL(/\/projects\/$/);
   await expect(page).toHaveTitle("Files · Manav Jairam");
   await expect(page.getByRole("heading", { level: 1, name: "Files" })).toBeVisible();
@@ -22,51 +25,37 @@ test("navigates Home -> Files -> work record -> related note -> Back -> Home", a
     "https://manav1712.github.io/projects/",
   );
 
-  const projectLink = page.getByRole("link", { name: "Inside an agent trace" });
-  if (!(await projectLink.isVisible())) {
-    await page.getByRole("link", { name: "Featured Work" }).click();
-    await expect(projectLink).toBeVisible();
+  const researchLink = page.getByRole("link", {
+    name: "Learning for Optimization under Uncertainty",
+  });
+  if (!(await researchLink.isVisible())) {
+    await page.getByRole("link", { name: "Research" }).click();
+    await expect(researchLink).toBeVisible();
   }
-  await projectLink.click();
-  await expect(page).toHaveURL(/\/projects\/agent-observability\/$/);
-  await expect(page).toHaveTitle("Inside an agent trace · Manav Jairam");
+  await researchLink.click();
+  await expect(page).toHaveURL(/\/projects\/princeton\/$/);
+  await expect(page).toHaveTitle(
+    "Learning for Optimization under Uncertainty · Manav Jairam",
+  );
   await expect(
-    page.getByRole("heading", { level: 1, name: "Inside an agent trace" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Learning for Optimization under Uncertainty",
+    }),
   ).toBeVisible();
-  await expect(page.getByText("Illustrative trace · synthetic data")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Model call/ })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
-    "https://manav1712.github.io/projects/agent-observability/",
-  );
-
-  await page.getByRole("link", { name: "Why averages hid the slow turn" }).click();
-  await expect(page).toHaveURL(/\/notes\/why-averages-hid-the-slow-turn\/$/);
-  await expect(page).toHaveTitle("Why averages hid the slow turn · Manav Jairam");
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Why averages hid the slow turn" }),
-  ).toBeVisible();
-  await expect(
-    page.getByText(/top-level averages or percentiles alone/i),
-  ).toBeVisible();
-  await expect(page.getByRole("link", { name: "Back to Notes" })).toHaveAttribute(
-    "href",
-    "/notes/",
-  );
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-    "href",
-    "https://manav1712.github.io/notes/why-averages-hid-the-slow-turn/",
+    "https://manav1712.github.io/projects/princeton/",
   );
 
   await page.goBack();
-  await expect(page).toHaveURL(/\/projects\/agent-observability\/$/);
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Inside an agent trace" }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/projects\//);
 
   await page.getByRole("link", { name: "Home", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Manav Jairam" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Manav Jairam" }),
+  ).toBeVisible();
 
   expect(errors).toEqual([]);
 });
@@ -74,16 +63,22 @@ test("navigates Home -> Files -> work record -> related note -> Back -> Home", a
 test("cold deep-link survives hard reload and provides logical parent and Home links", async ({
   page,
 }) => {
-  const response = await page.goto("/projects/agent-observability/");
+  const response = await page.goto("/projects/princeton/");
   expect(response?.status()).toBe(200);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Inside an agent trace" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Learning for Optimization under Uncertainty",
+    }),
   ).toBeVisible();
 
   const reloadResponse = await page.reload();
   expect([200, 304]).toContain(reloadResponse?.status());
   await expect(
-    page.getByRole("heading", { level: 1, name: "Inside an agent trace" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Learning for Optimization under Uncertainty",
+    }),
   ).toBeVisible();
 
   await page.getByRole("link", { name: "Back to Files" }).click();
@@ -102,11 +97,12 @@ test("core routes remain readable and navigable with JavaScript disabled", async
 
   const checks: Array<{ path: string; heading: string }> = [
     { path: "/", heading: "Manav Jairam" },
-    { path: "/projects/agent-observability/", heading: "Inside an agent trace" },
     {
-      path: "/notes/why-averages-hid-the-slow-turn/",
-      heading: "Why averages hid the slow turn",
+      path: "/projects/princeton/",
+      heading: "Learning for Optimization under Uncertainty",
     },
+    { path: "/notes/start-here/", heading: "Start here" },
+    { path: "/calculator/", heading: "Calculator" },
     { path: "/contact/", heading: "Contact" },
     { path: "/cv/", heading: "Résumé" },
     { path: "/overview/", heading: "Text view" },
@@ -115,17 +111,27 @@ test("core routes remain readable and navigable with JavaScript disabled", async
   for (const { path, heading } of checks) {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: heading }),
+    ).toBeVisible();
   }
 
   await page.goto("/");
   await page.getByRole("link", { name: "Directory" }).click();
   await expect(page).toHaveURL(/\/overview\/$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Text view" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Text view" }),
+  ).toBeVisible();
 
-  await page.getByRole("link", { name: "Inside an agent trace" }).click();
-  await expect(page).toHaveURL(/\/projects\/agent-observability\/$/);
-  await expect(page.getByText(/Total wall-clock request time: 1200 ms/)).toBeVisible();
+  await page
+    .getByRole("link", { name: "Learning for Optimization under Uncertainty" })
+    .click();
+  await expect(page).toHaveURL(/\/projects\/princeton\/$/);
+  await expect(
+    page
+      .getByRole("article")
+      .getByText(/During a summer internship at Princeton Research Computing/),
+  ).toBeVisible();
 
   await context.close();
 });

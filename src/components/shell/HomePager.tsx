@@ -82,7 +82,10 @@ export function HomePager({
     }
 
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    viewportRef.current?.setAttribute("data-pager-ready", "true");
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [page, pathname, shell]);
 
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {

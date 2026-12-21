@@ -6,7 +6,6 @@ import { isFileFolderId, isNoteFolderId } from "./folders";
 import { profile } from "./profile";
 import { allRoutes, getDocumentById, hasRoute } from "./routes";
 import { normalizeSearchText, rankSearchItems, searchItems } from "./search";
-import { agentTrace } from "./trace";
 
 const REQUIRED_WALLPAPERS = [
   "/assets/wallpaper-landscape.webp",
@@ -144,22 +143,11 @@ export function validateContentManifest(): void {
         }
       }
     }
-
-    if (doc.traceFixtureId && doc.traceFixtureId !== agentTrace.id) {
-      throw new Error(
-        `Document "${doc.id}" references unknown trace fixture "${doc.traceFixtureId}"`,
-      );
-    }
   }
 
   const princeton = documents.find((doc) => doc.id === "princeton");
   if (!princeton || princeton.folder !== "research") {
     throw new Error('Document "princeton" must exist in the research folder');
-  }
-
-  const agentGateway = documents.find((doc) => doc.id === "agent-gateway");
-  if (!agentGateway || agentGateway.folder !== "featured-work") {
-    throw new Error('Document "agent-gateway" must exist in featured-work');
   }
 
   const startHere = documents.find((doc) => doc.id === "start-here");
@@ -168,7 +156,6 @@ export function validateContentManifest(): void {
   }
 
   validateSearchIndex();
-  validateAgentTrace();
 
   const resumeFile = path.join(
     process.cwd(),
@@ -198,12 +185,12 @@ function validateSearchIndex(): void {
   }
 
   const requiredAliases = [
+    "calculator",
+    "notes",
+    "new note",
+    "files",
     "resume",
     "cv",
-    "latency",
-    "waterfall",
-    "infra",
-    "terraform",
     "princeton",
     "music",
     "email",
@@ -224,15 +211,12 @@ function validateSearchIndex(): void {
     expectedRoute?: string;
     expectedTitleIncludes?: string;
     empty?: boolean;
-    secondRoute?: string;
   }> = [
+    { query: "calculator", expectedRoute: "/calculator/", expectedTitleIncludes: "calculator" },
+    { query: "notes", expectedRoute: "/notes/", expectedTitleIncludes: "notes" },
+    { query: "new note", expectedRoute: "/notes/" },
+    { query: "files", expectedRoute: "/projects/", expectedTitleIncludes: "files" },
     { query: "cv", expectedRoute: "/cv/", expectedTitleIncludes: "résumé" },
-    {
-      query: "latency",
-      expectedRoute: "/projects/agent-observability/",
-      secondRoute: "/notes/why-averages-hid-the-slow-turn/",
-    },
-    { query: "terraform", expectedRoute: "/projects/agent-gateway/" },
     { query: "princeton", expectedRoute: "/projects/princeton/" },
     { query: "music", expectedRoute: "/notes/custom-spotify-wrapped/" },
     { query: "email", expectedRoute: "/contact/" },
@@ -270,91 +254,10 @@ function validateSearchIndex(): void {
         `Search query "${expectation.query}" top title "${ranked[0].title}" does not include "${expectation.expectedTitleIncludes}"`,
       );
     }
-
-    if (expectation.secondRoute) {
-      if (ranked.length < 2 || ranked[1].route !== expectation.secondRoute) {
-        throw new Error(
-          `Search query "${expectation.query}" expected second route ${expectation.secondRoute}`,
-        );
-      }
-    }
   }
 
   const accented = rankSearchItems("  résumé  ");
   if (accented[0]?.route !== "/cv/") {
     throw new Error('Diacritic normalization failed for query "  résumé  "');
-  }
-}
-
-function assertTraceWindow(
-  spanId: string,
-  sample: string,
-  startMs: number,
-  endMs: number,
-  axisMs: number,
-): void {
-  if (startMs < 0 || endMs <= startMs || endMs > axisMs) {
-    throw new Error(
-      `Trace span "${spanId}" in sample "${sample}" has invalid bounds (${startMs}..${endMs} vs ${axisMs})`,
-    );
-  }
-}
-
-function validateAgentTrace(): void {
-  const baseAxis = agentTrace.samples.base.totalMs;
-  const slowAxis = agentTrace.samples.slow.totalMs;
-  const slowdownMs = 800;
-
-  if (baseAxis !== 1200 || slowAxis !== 2000 || slowAxis - baseAxis !== slowdownMs) {
-    throw new Error("Trace axes must be 1,200 ms and 2,000 ms, 800 ms apart");
-  }
-
-  const expectedIds = ["retrieve", "model", "format"] as const;
-  const spanIds = agentTrace.spans.map((span) => span.id);
-  if (
-    spanIds.length !== expectedIds.length ||
-    expectedIds.some((id, index) => spanIds[index] !== id)
-  ) {
-    throw new Error(`Trace spans must be ${expectedIds.join(", ")}`);
-  }
-
-  const observability = documents.find((doc) => doc.id === "agent-observability");
-  if (observability?.traceFixtureId !== agentTrace.id) {
-    throw new Error(
-      'Document "agent-observability" must reference the agent trace fixture',
-    );
-  }
-
-  for (const span of agentTrace.spans) {
-    assertTraceWindow(span.id, "base", span.base.startMs, span.base.endMs, baseAxis);
-    assertTraceWindow(span.id, "slow", span.slow.startMs, span.slow.endMs, slowAxis);
-
-    const baseDuration = span.base.endMs - span.base.startMs;
-    const slowDuration = span.slow.endMs - span.slow.startMs;
-
-    const specimenColors = {
-      retrieve: "#78cbbf",
-      model: "#a19af4",
-      format: "#f3b36b",
-    } as const;
-    if (span.color !== specimenColors[span.id]) {
-      throw new Error(
-        `Trace span "${span.id}" must use specimen color ${specimenColors[span.id]}`,
-      );
-    }
-
-    if (span.id === "retrieve" || span.id === "format") {
-      if (baseDuration !== slowDuration) {
-        throw new Error(
-          `Trace span "${span.id}" must keep the same duration in both samples`,
-        );
-      }
-    }
-
-    if (span.id === "model" && slowDuration - baseDuration !== slowdownMs) {
-      throw new Error(
-        `Model span must grow by the full ${slowdownMs} ms slowdown (grew by ${slowDuration - baseDuration} ms)`,
-      );
-    }
   }
 }

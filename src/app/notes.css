@@ -51,6 +51,124 @@
   padding: 6px 12px;
 }
 
+.notes-toolbar-button {
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-accent-files);
+  font: inherit;
+  cursor: pointer;
+}
+
+.notes-toolbar-button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.notes-compose-button {
+  color: var(--color-accent-notes);
+  font-weight: 600;
+}
+
+.notes-draft-button {
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.notes-draft-button:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.notes-storage-banner {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 214, 103, 0.35);
+  background: rgba(255, 214, 103, 0.12);
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.notes-editor {
+  max-width: 72ch;
+}
+
+.notes-editor-heading {
+  margin: 0 0 16px;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.notes-editor-form {
+  display: grid;
+  gap: 16px;
+}
+
+.notes-editor-field {
+  display: grid;
+  gap: 6px;
+}
+
+.notes-editor-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.notes-editor-input,
+.notes-editor-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  line-height: 1.5;
+}
+
+.notes-editor-input {
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.notes-editor-textarea {
+  min-height: 220px;
+  resize: vertical;
+}
+
+.notes-save-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 214, 103, 0.45);
+  background: rgba(255, 214, 103, 0.16);
+  color: var(--color-accent-notes);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notes-save-button:hover {
+  background: rgba(255, 214, 103, 0.24);
+}
+
+.notes-editor-status {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
 .notes-title-block {
   padding: 16px 20px 12px;
   background: var(--color-surface);

@@ -19,19 +19,27 @@ export function NotesScrollMemory() {
     const lists = found;
 
     const key = `notes-scroll:${pathname}`;
-    const saved = sessionStorage.getItem(key);
-    if (saved !== null) {
-      const top = Number(saved);
-      if (!Number.isNaN(top)) {
-        lists.scrollTop = top;
+    try {
+      const saved = sessionStorage.getItem(key);
+      if (saved !== null) {
+        const top = Number(saved);
+        if (!Number.isNaN(top)) {
+          lists.scrollTop = top;
+        }
       }
+    } catch {
+      // Storage unavailable (private mode / blocked storage); skip scroll restore.
     }
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     function onScroll() {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        sessionStorage.setItem(key, String(lists.scrollTop));
+        try {
+          sessionStorage.setItem(key, String(lists.scrollTop));
+        } catch {
+          // Storage unavailable; skip scroll persistence.
+        }
       }, DEBOUNCE_MS);
     }
 

@@ -86,7 +86,6 @@ export type DocumentRecord = {
   readonly displayDate?: string;
   readonly featuredOrder?: number;
   readonly decisionLead?: DecisionLead;
-  readonly traceFixtureId?: "agent-request";
   readonly externalLinks?: readonly ExternalLink[];
 };
 
@@ -102,6 +101,14 @@ export type RouteRecord =
   | {
       readonly kind: "notes-index";
       readonly canonicalPath: "/notes/";
+      readonly title: string;
+      readonly description: string;
+      readonly parentPath: "/";
+      readonly parentLabel: "Home";
+    }
+  | {
+      readonly kind: "calculator";
+      readonly canonicalPath: "/calculator/";
       readonly title: string;
       readonly description: string;
       readonly parentPath: "/";
