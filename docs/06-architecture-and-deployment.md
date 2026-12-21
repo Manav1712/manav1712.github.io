@@ -11,7 +11,7 @@
 ### Repository History & Legacy Preservation
 - Legacy Jekyll source files were removed on `master` in `6c63820` (last legacy Jekyll source commit: `d19facd`).
 - The live legacy built site remains preserved on `origin/gh-pages` at `8aacde2` for URL auditing and production rollback.
-- Next.js, Playwright, `.github/workflows/ci.yml`, and manual-only `.github/workflows/deploy-pages.yml` live at the **repository root** (`src/`, `public/`, `out/`, `tests/`).
+- Next.js, Playwright, `.github/workflows/ci.yml`, and `.github/workflows/deploy-pages.yml` live at the **repository root** (`src/`, `public/`, `out/`, `tests/`).
 
 ## Actual Directory Structure (Verified Checkout Audit)
 
@@ -31,7 +31,7 @@
 | `public/assets/` | Committed on `master` (`364dab7`) | `wallpaper-landscape.webp` (`207 KB`), `wallpaper-portrait.webp` (`105 KB`), app icons including `calculator.png`, and the **901-byte placeholder** `resume.pdf` (**remaining R3 launch blocker**). |
 | `public/robots.txt` | Committed on `master` (`364dab7`) | Allows indexing and points crawlers at `https://manav1712.github.io/sitemap.xml`. |
 | `tests/` | Committed on `master` (`364dab7`) | `smoke`, `m1`–`m4`, `r2-calculator`, and `r3-legacy-links`. Trace-only `m3-trace.spec.ts` is deleted. |
-| `.github/workflows/` | Committed on `master` (`364dab7`) | `ci.yml` runs lint, typecheck, build, exported-file checks (including legacy routes and `! test -e out/photos/index.html`), and Playwright against `./out`. `deploy-pages.yml` stays `workflow_dispatch` until the real résumé PDF is installed. |
+| `.github/workflows/` | Live (`9062f5e`) | `ci.yml` runs lint, typecheck, build, exported-file checks (including legacy routes and `! test -e out/photos/index.html`), and Playwright against `./out`. `deploy-pages.yml` deploys `./out` on every push to `master`. |
 
 ## Content Modeling, Client Storage & Route-Level Code Splitting
 
@@ -110,7 +110,7 @@ Verified directly against `origin/gh-pages` (`8aacde2`) `sitemap.xml` and file t
 6. `npm run test:e2e` (Playwright serves `./out` via `python3 -m http.server 4173 --directory out --bind 127.0.0.1`)
 
 ### GitHub Pages Deployment & R3 Cutover
-- `.github/workflows/deploy-pages.yml` stays `workflow_dispatch` (manual-only) until **R3**.
+- `.github/workflows/deploy-pages.yml` publishes `./out` on pushes to `master`. Roll back by pointing Pages at the `gh-pages` branch (`8aacde2`).
 - **R3 Cutover sequence:**
   1. Complete every item in the R3 Launch Checklist ([`07-milestones.md`](./07-milestones.md#5-r3-launch-checklist-public-cutover-gate)), including human verification of the real `public/assets/resume.pdf`.
   2. Confirm `origin/gh-pages` commit `8aacde2` (built from `d19facd`) is intact and note whether any `CNAME` exists (none on `8aacde2`).

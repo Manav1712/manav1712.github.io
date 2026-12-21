@@ -10,9 +10,9 @@ ManavOS (`https://manav1712.github.io`) is a personal, explorable iPad/iPhone-in
 ## Current Repository State (Snapshot — See `07-milestones.md` for Full Audit)
 
 - **Stack:** Repo-root Next.js `16.4.6` (App Router, `output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`), React `19.3.0`, TypeScript `5`, plain CSS with custom properties, `motion` `^14.14.0`, Playwright `^1.65.1`, ESLint `9`, Node `22` (`.nvmrc`). Static export writes to `./out`.
-- **Committed on `master` (`364dab7`, PR #17):** R1 two-page Desk/Play Home, R2 Notes drafts, Calculator, Contact, and Search, and R3 staging: `/photos/` hidden, 15 personal legacy archive routes, `robots.txt`, `sitemap.xml`, and `tests/r3-legacy-links.spec.ts`. GitHub Actions [CI / verify](https://github.com/Manav1712/manav1712.github.io/actions/runs/50921937205) passed on that commit. The agent trace is retired.
-- **Still open before the site goes live:** `public/assets/resume.pdf` is a 901-byte placeholder (no real résumé PDF exists in Git history or `origin/gh-pages`). `.github/workflows/deploy-pages.yml` stays manual-only until that PDF is installed.
-- **Live site & rollback:** https://manav1712.github.io still serves `origin/gh-pages` at `8aacde2` (built from last legacy Jekyll source `d19facd`). Pages source is the legacy `gh-pages` branch. Switch it to GitHub Actions only at the final R3 cutover.
+- **Live on `master` (`9062f5e`):** R1 two-page Desk/Play Home, R2 Notes drafts, Calculator, Contact, and Search, and R3 cutover. `/photos/` is hidden. 15 personal legacy archive routes, `robots.txt`, and `sitemap.xml` are in the export. GitHub Actions [Deploy to GitHub Pages](https://github.com/Manav1712/manav1712.github.io/actions/runs/50927496972) published that commit. The agent trace is retired.
+- **Résumé PDF:** `public/assets/resume.pdf` is still the 901-byte placeholder. Manav deferred replacing it. Live `/assets/resume.pdf` returns `200` and `Content-Type: application/pdf`.
+- **Live site & rollback:** https://manav1712.github.io serves the GitHub Actions deployment. Pages `build_type` is `workflow`. To roll back, set Settings → Pages → Source to the `gh-pages` branch (`8aacde2`). That rollback was not rehearsed against production.
 - **Note on root README:** This checkout keeps its documentation index here in `docs/README.md` (there is no root `README.md`).
 - **Private design references:** `/references/` is gitignored so local OS captures are never committed.
 
