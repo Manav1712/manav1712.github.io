@@ -1,11 +1,11 @@
 name: Deploy to GitHub Pages
 
-# Manual-only until M7 cutover. When ready to replace the legacy `gh-pages`
-# site, switch Settings -> Pages -> Source to "GitHub Actions" and add:
-#   push:
-#     branches: [master]
+# Publishes ./out on every push to master. Roll back by setting
+# Settings -> Pages -> Source back to the gh-pages branch at 8aacde2.
 on:
   workflow_dispatch:
+  push:
+    branches: [master]
 
 permissions:
   contents: read
