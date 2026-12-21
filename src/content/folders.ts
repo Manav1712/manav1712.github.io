@@ -1,4 +1,4 @@
-import type { FileFolderId } from "./types";
+import type { FileFolderId, NoteFolderId, NoteFolderRecord } from "./types";
 
 export type FileFolderRecord = {
   readonly id: FileFolderId;
@@ -24,8 +24,26 @@ export const fileFolders: readonly FileFolderRecord[] = [
   },
 ];
 
-const folderIds = new Set<string>(fileFolders.map((folder) => folder.id));
+export const noteFolders: readonly NoteFolderRecord[] = [
+  {
+    id: "engineering",
+    label: "Engineering",
+    emptyState: "Nothing in Engineering yet.",
+  },
+  {
+    id: "outside-work",
+    label: "Outside Work",
+    emptyState: "Nothing in Outside Work yet.",
+  },
+];
+
+const fileFolderIds = new Set<string>(fileFolders.map((folder) => folder.id));
+const noteFolderIds = new Set<string>(noteFolders.map((folder) => folder.id));
 
 export function isFileFolderId(value: string | undefined): value is FileFolderId {
-  return value !== undefined && folderIds.has(value);
+  return value !== undefined && fileFolderIds.has(value);
+}
+
+export function isNoteFolderId(value: string | undefined): value is NoteFolderId {
+  return value !== undefined && noteFolderIds.has(value);
 }

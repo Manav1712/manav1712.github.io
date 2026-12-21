@@ -426,6 +426,15 @@ a {
   flex-shrink: 0;
 }
 
+.home-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
 .home-pill {
   display: inline-flex;
   align-items: center;
@@ -444,6 +453,11 @@ a {
   backdrop-filter: blur(18px);
   box-shadow: 0 6px 20px rgba(6, 8, 16, 0.3);
   transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+button.home-pill {
+  cursor: pointer;
+  font: inherit;
 }
 
 .home-pill:hover {
@@ -1025,6 +1039,61 @@ a {
   }
 }
 
+.trace-actions {
+  margin-top: 8px;
+}
+
+.copy-action {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.copy-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.copy-action-button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.copy-action-status {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.copy-action-fallback {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.copy-fallback-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+}
+
 .files-shell {
   container: files / inline-size;
   display: flex;
@@ -1058,6 +1127,16 @@ a {
   align-items: center;
   gap: 4px 12px;
   min-width: max-content;
+}
+
+.files-toolbar-nav .nav-link,
+.files-toolbar-nav .search-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
 }
 
 .files-title-block {

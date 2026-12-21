@@ -1,0 +1,317 @@
+.notes-shell {
+  container: notes / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-canvas);
+}
+
+.notes-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex: none;
+  background: var(--glass-toolbar-bg);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(var(--blur-toolbar));
+  backdrop-filter: blur(var(--blur-toolbar));
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .notes-header {
+    background: var(--color-surface);
+  }
+}
+
+.notes-toolbar {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  min-height: 44px;
+  max-height: 52px;
+  padding: 0 12px;
+  overflow-x: auto;
+}
+
+.notes-toolbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: max-content;
+}
+
+.notes-toolbar-nav .nav-link,
+.notes-toolbar-nav .search-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+}
+
+.notes-title-block {
+  padding: 16px 20px 12px;
+  background: var(--color-surface);
+}
+
+.notes-title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.notes-title-block .muted {
+  margin: 4px 0 0;
+}
+
+.notes-columns {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.notes-folders,
+.notes-lists,
+.notes-reader {
+  min-width: 0;
+  background: var(--color-surface);
+}
+
+.notes-folders,
+.notes-list {
+  padding: 12px;
+  scroll-margin-top: 48px;
+}
+
+.notes-folder-link,
+.notes-item-link,
+.notes-back-to-folders {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.notes-folder-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notes-folder-count {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.notes-folder-link[aria-current="true"],
+.notes-folder-link[data-current="true"],
+.notes-item-link[aria-current="page"] {
+  background: rgba(255, 214, 103, 0.16);
+  color: var(--color-accent-notes);
+}
+
+.notes-item-link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+}
+
+.notes-item-title {
+  font-weight: 600;
+}
+
+.notes-item-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.notes-item-date {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.notes-list-section-heading {
+  margin: 8px 12px 4px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.notes-list h2 {
+  margin: 0 12px 8px;
+  font-size: 17px;
+}
+
+.notes-empty,
+.notes-placeholder {
+  margin: 12px;
+  color: var(--color-text-secondary);
+}
+
+.notes-reader {
+  padding: 18px 20px;
+  font-size: 17px;
+}
+
+.notes-reader-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+.notes-reader-folder {
+  margin: 0;
+}
+
+.notes-reader .document-body {
+  max-width: 72ch;
+}
+
+.notes-reader .document-body h1 {
+  margin-top: 0;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.notes-folders-toggle,
+.notes-folders-done,
+.notes-back-to-folders {
+  display: none;
+}
+
+@container notes (width < 700px) {
+  .notes-shell[data-level="index"] .notes-lists,
+  .notes-shell[data-level="index"] .notes-reader {
+    display: none;
+  }
+
+  .notes-shell[data-level="index"]:has(.notes-list:target) .notes-folders {
+    display: none;
+  }
+
+  .notes-shell[data-level="index"]:has(.notes-list:target) .notes-lists {
+    display: block;
+  }
+
+  .notes-shell[data-level="index"]:has(.notes-list:target) .notes-list {
+    display: none;
+  }
+
+  .notes-shell[data-level="index"]:has(.notes-list:target) .notes-list:target {
+    display: block;
+    min-height: calc(100dvh - 48px);
+  }
+
+  .notes-shell[data-level="index"]:has(.notes-list:target) .notes-back-to-folders {
+    display: inline-flex;
+  }
+
+  .notes-shell[data-level="index"]:has(.notes-list:target) .notes-title-block {
+    display: none;
+  }
+
+  .notes-shell[data-level="index"] .notes-folders,
+  .notes-shell[data-level="document"] .notes-reader {
+    min-height: calc(100dvh - 48px);
+  }
+
+  .notes-shell[data-level="document"] .notes-folders,
+  .notes-shell[data-level="document"] .notes-lists {
+    display: none;
+  }
+}
+
+@container notes (width >= 700px) {
+  .notes-list {
+    display: none;
+  }
+
+  .notes-list[data-current="true"] {
+    display: block;
+  }
+
+  .notes-lists:has(.notes-list:target) .notes-list {
+    display: none;
+  }
+
+  .notes-lists:has(.notes-list:target) .notes-list:target {
+    display: block;
+  }
+
+  .notes-folders,
+  .notes-lists,
+  .notes-reader {
+    overflow-y: auto;
+    max-height: calc(100dvh - 48px);
+  }
+
+  .notes-folders,
+  .notes-lists {
+    border-right: 1px solid var(--color-surface-raised);
+  }
+}
+
+@container notes (width >= 700px) and (width < 1000px) {
+  .notes-columns {
+    grid-template-columns: 270px minmax(0, 1fr);
+  }
+
+  .notes-folders {
+    display: none;
+  }
+
+  .notes-folders-toggle {
+    display: inline-flex;
+  }
+
+  .notes-shell:has(#notes-folders:target) .notes-folders {
+    display: block;
+  }
+
+  .notes-shell:has(#notes-folders:target) .notes-lists {
+    display: none;
+  }
+
+  .notes-shell:has(#notes-folders:target) .notes-folders-toggle {
+    display: none;
+  }
+
+  .notes-shell:has(#notes-folders:target) .notes-folders-done {
+    display: inline-flex;
+  }
+
+  .notes-reader {
+    padding: 28px 36px;
+  }
+}
+
+@container notes (width >= 1000px) {
+  .notes-columns {
+    grid-template-columns: 224px 270px minmax(0, 1fr);
+  }
+
+  .notes-reader {
+    padding: 40px 56px;
+  }
+}

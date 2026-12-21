@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { ShellController } from "@/components/shell/ShellController";
 import "./globals.css";
+import "./notes.css";
+import "./search.css";
+import "./transitions.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://manav1712.github.io"),
@@ -23,7 +27,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <ShellController>{children}</ShellController>
+      </body>
     </html>
   );
 }

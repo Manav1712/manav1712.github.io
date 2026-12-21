@@ -1,74 +1,390 @@
-# Part 07 · Milestones and Task Checklists
+# Part 07 · Canonical Roadmap, Release Tickets & Agent Handoff
 
-**Solo build estimate:** **42–60 focused hours** total (~9–12 weeks at 5 h/week, or ~5–6 weeks at 10 h/week). Largest uncertainties are content authoring, physical Safari testing, and auditing legacy archived pages/assets. Keep each milestone scoped so every session ends with a demonstrable artifact.
+This file is the **single authoritative roadmap** for ManavOS (`https://manav1712.github.io`). It supersedes the earlier M0–M7 milestone schedule.
 
-> **Setup already completed on `master` (`bf9eb35`):** Next.js 16 static-export app scaffolded at repository root, dependencies locked (`package-lock.json`, `.nvmrc` = `22`), base tokens/layout/404 in `src/app/`, Playwright smoke tests running against `./out`, PR CI workflow (`.github/workflows/ci.yml`), and manual Pages deploy workflow (`.github/workflows/deploy-pages.yml`). Legacy live site is preserved on `gh-pages` (`8aacde2`; last legacy source `d19facd`).
-
-> **M1 complete on `master` (`d292a1f`, #7):** Home, Files, one work record, a related note, Contact, the résumé page, and Text view export as static HTML. Deep links, browser Back, and JavaScript-off reading are covered by `tests/m1-navigation.spec.ts`. `public/assets/resume.pdf` is a valid placeholder; the real résumé PDF is still collected in M0.3 and checked in M5.4.
-
-## Milestone Summary
-
-| Milestone | Est. Hours | Deliverable to keep | Pass gate before moving on |
-| --- | ---: | --- | --- |
-| **M0 · Reference and content** | 3–4 | Two reference frames, measurements, route inventory, copy outline | Current site and résumé mapped; four app jobs and first-tap journey agreed |
-| **M1 · Export and navigation** (done, `d292a1f`) | 5–7 | Working Home → Files → document on a static server | Deep links and browser Back work with JS enabled; document content is readable with JS off |
-| **M2 · Home on two screens** | 6–8 | Two polished Home screens with functional links | Physical phone and laptop show name, trace, and résumé; overlay comparison meets geometry targets |
-| **M3 · Files and the trace** | 8–11 | Shareable trace, two work stories, research link, résumé, basic contact | User finds the `800 ms` difference and shares the current selection |
-| **M4 · Notes and Search** | 6–9 | Pinned note, decision notes, search, and entry/return motion | All seven example queries pass; keyboard and cold-link journeys work |
-| **M5 · Photos and personal content** | 5–7 | Curated album, Wrapped note, finished contact card | All assets are yours or cleared, captions are real, and contact links are verified |
-| **M6 · Accessibility and fidelity** | 6–9 | Device checks, visual baselines, performance measurements, fixed defects | No blocking issue on touch, keyboard, or reduced-motion paths |
-| **M7 · Migration and release** | 3–5 | Production artifact, legacy map, rollback recipe, verified public URLs | Legacy résumé/PDF and featured links survive refresh at `manav1712.github.io` |
+- **Product direction:** ManavOS is a personal, explorable iPad/iPhone-inspired website where visitors discover things they can do — turn a Home page, write a note, calculate something, browse a shelf, experiment with a neural network, play a game, and take a photo strip home.
+- **Flagship change:** The agent trace demo is **retired** as the flagship. Future agents must not promote agentic AI, infrastructure marketing, trace timings, or gateway case studies across the public experience. Reusable routing, Search, copy actions, launch motion, and Files infrastructure carry forward.
+- **Launch strategy:** **R1** is the first shareable design preview. **R3** is the public production cutover at `https://manav1712.github.io` (**16–28 focused hours** across R0–R3, subject to obtaining the real résumé PDF and verifying legacy assets). **R4–R7** ship as independent public updates and must never block R3.
+- **Editorial integrity:** Use Lorem ipsum in design fixtures for unwritten editorial content. Keep navigation labels, control names, error messages, and accessibility text meaningful. Never invent Manav's reading history, opinions, biography, photographs, or project attribution.
 
 ---
 
-## Detailed Checklists
+## 1. Current Repository State (Verified Checkout Audit)
 
-### M0 · Make the reference pack
-- [ ] **M0.1** Inventory the deployed site from `gh-pages` (`8aacde2`) / sitemap. Record old HTML paths, anchors, redirects, PDFs, media, and feed entry links. Classify each as carry forward, alias, or archive.
-- [ ] **M0.2** Capture the two primary device references (iPhone portrait, iPad landscape), selected app states, and short transition recordings into gitignored `/references/`. Measure the nine elements from Part 03. Freeze a single appearance (`iPadOS 26 / iOS 26, dark, default colored icons`) above the reference frames.
-- [ ] **M0.3** Write the 30-second walkthrough. Put real words into the two widget designs. Collect the résumé PDF, public repo links, project notes, and candidate photos.
-- [ ] **M0.4** Create one Home frame per device width and one master-detail Notes frame. Show one person the designs for five seconds and ask: *"What does Manav do?"* and *"Where would you tap to see his work?"* Revise hierarchy if either answer is unclear.
+Audited on `master` at commit `e835461` (`origin/master` synced; `0` staged files, `15` modified tracked files, `17` untracked files). No tests were executed during this documentation-only audit.
 
-### M1 · Deliver one navigable slice
-- [x] **M1.1** *(Setup done in `bf9eb35`)* Known-good legacy deployment recorded (`gh-pages` `8aacde2` / source `d19facd`); Next.js static-export app scaffolded at repo root with locked dependencies and `./out` served over HTTP in Playwright tests.
-- [x] **M1.2** *(Done in `d292a1f`, #7)* Route and app manifests live in `src/content/` (`types`, `profile`, `apps`, `documents`, `routes`, `validate`). Semantic HTML covers Home, Files (`/projects/`, including `#work`), the work record `/projects/agent-observability/`, the related note `/notes/why-averages-hid-the-slow-turn/`, Notes (`/notes/`), Contact (`/contact/`), the résumé page (`/cv/`), and Text view (`/overview/`). `public/assets/resume.pdf` is a valid one-page placeholder with selectable text. No real résumé PDF exists in git history; replace the placeholder before M3/M5 (M0.3 collects it, M5.4 verifies it).
-- [x] **M1.3** *(Done in `d292a1f`, #7)* `src/app/[...segments]/page.tsx` sets `dynamicParams = false`, generates the M1 routes, and emits a title, description, and canonical URL per route. `generateStaticParams` runs `validateContentManifest()`. Every nested page has a visible Home link and a logical parent link (`Back to Files` or `Back to Notes`). `not-found.tsx` recovery links go to Home, Files, Contact, and Text view.
-- [x] **M1.4** *(Done in `d292a1f`, #7)* `tests/m1-navigation.spec.ts` opens the nested work URL, reloads it, follows the related note, and uses browser Back. It also checks titles, canonical URLs, keyboard activation, JavaScript-off reading, PDF `Content-Type` plus `%PDF-` bytes, and the 404 recovery links. `.github/workflows/ci.yml` asserts the exported M1 HTML files and `out/assets/resume.pdf`. `npm run verify` passed on `chromium`, `firefox`, `webkit`, and `mobile-webkit`.
+| Area | Status | Evidence in This Checkout | Notes & Action |
+| --- | --- | --- | --- |
+| **Core scaffold & static export** | Committed (`bf9eb35`, `d292a1f`) | Repo-root Next.js `16.4.6` (`output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`), React `19.3.0`, TypeScript `5`, plain CSS, `motion` `^14.14.0`, Playwright `^1.65.1`, Node `22` (`.nvmrc`). Exports to `./out`. | Carry forward. |
+| **Static routing, Files, first Home layout & trace** | Committed (`d292a1f`, `b029361`, `4e07eb4`, `d9235a5`, `e835461`) | `src/app/page.tsx`, `src/app/[...segments]/page.tsx`, `src/app/not-found.tsx`, `src/components/PortfolioPage.tsx`, `src/components/shell/HomeScreen.tsx`, `AppToolbar.tsx`, `DesktopStatusBar.tsx`, `src/components/apps/FilesBrowser.tsx`, `src/components/trace/TraceTimeline.tsx`, `public/assets/wallpaper-{landscape,portrait}.webp`, `public/assets/icons/*.png`. | Routing & Files carry forward; Home reopens in R1 (two pages, smaller widgets, stationary glass dock); trace retires in R1–R2. |
+| **Notes, Search, copy actions & launch motion** | **Local working tree only** (uncommitted) | Modified (15): `.github/workflows/ci.yml`, `src/app/globals.css`, `src/app/layout.tsx`, `src/components/DocumentBody.tsx`, `PortfolioPage.tsx`, `FilesBrowser.tsx`, `AppToolbar.tsx`, `HomeScreen.tsx`, `TraceTimeline.tsx`, `src/content/{documents,folders,types,validate}.ts`, `tests/m3-{files,trace}.spec.ts`. Untracked (17): `src/app/{notes,search,transitions}.css`, `src/components/{CopyActionButton.tsx,apps/{CopyNoteLinkButton,NotesBrowser,NotesScrollMemory}.tsx,shell/{SearchModal,SearchTriggerButton,ShellContext,ShellController}.tsx,trace/query.ts}`, `src/content/search.ts`, `tests/{m3-actions,m4-motion,m4-notes,m4-search}.spec.ts`. | **Preserve and checkpoint in R0** — do not rebuild from scratch. Fix toolbar CSS specificity bug in `notes.css` / `globals.css` (see R1/R2). |
+| **Résumé PDF (`/assets/resume.pdf`)** | **Placeholder** (`d292a1f`) | `public/assets/resume.pdf` is `901` bytes and contains the literal text `"Placeholder PDF for Milestone 1 static export verification."` Git history (`--all`) and `origin/gh-pages` (`8aacde2`) contain **no real résumé PDF**. | **R3 launch blocker.** Must supply and human-verify the real PDF before cutover. |
+| **Photos (`/photos/`)** | **Placeholder** | `PhotosView` in `src/components/PortfolioPage.tsx` renders a Milestone 5 stub. | Hide from public discovery at R3; replaced by R4 Camera & Photo Booth. |
+| **Agent trace & gateway marketing copy** | **Retired** (still present in code/content) | `src/components/shell/HomeScreen.tsx` (`home-widget--trace`), `src/content/trace.ts`, `src/components/trace/`, `src/content/documents.ts`, `src/content/search.ts` (`suggestion:trace-demo`, trace aliases), `src/content/validate.ts`, `src/app/layout.tsx` metadata description, `tests/m3-trace.spec.ts`. | Remove from public Home/Search/metadata in R1–R2; retire trace-only validation and tests cleanly. |
+| **Legacy site & rollback target** | Preserved on `origin/gh-pages` | `origin/gh-pages` HEAD is `8aacde2` (built from last legacy Jekyll source `d19facd`; Jekyll source removed on `master` in `6c63820`). Contains `/`, `/cv/`, `/experience/`, `/projects/` (`#work`), `/projects/{1,2,3,5,6,7,8}_project/`, `/outside-work/` (`#reading`, `#listening`, `#photos`), `/news/`, `/blog/...`, `/feed.xml`, `/sitemap.xml`, `/robots.txt`, `/404.html`, `/assets/html/relativity.html`, `/assets/pdf/example_pdf.pdf`. No `CNAME` file. | Rollback candidate confirmed (`8aacde2`). Legacy `/cv/` links to `/assets/resume.pdf` even though `8aacde2` omits that file. |
+| **Pages publisher setting** | **Unknown** (cannot verify from local Git) | `.github/workflows/deploy-pages.yml` is `workflow_dispatch` (manual-only). Live repository `Settings -> Pages -> Source` is not stored in Git. | Verify in R0/R3; ensure exactly one publisher is active at R3 cutover. |
+| **Automated test status** | **Unverified in this session** | 9 Playwright specs exist in `tests/`. `test-results/.last-run.json` records `{"status":"passed","failedTests":[]}` from an earlier run, not this session. | Run `npm run verify` in R0 before checkpointing. |
 
-### M2 · Finish the first screen
-- [ ] **M2.1** Produce two original wallpaper crops (portrait + landscape) and four original app faces (plus Résumé and GitHub shortcut icons). Export optimized assets with known dimensions and preview at phone, tablet, and ultrawide sizes.
-- [ ] **M2.2** Implement design tokens, responsive Home grid, two linked widgets, two shortcuts, and four-icon dock. Provide accessible labels (`aria-label`), pointer tooltips, and visible focus rings on dock icons. Give every tile a working destination.
-- [ ] **M2.3** Configure safe-area spacing, `>= 44 × 44px` minimum targets, keyboard tab order, responsive typography, and short-height (`< 520px`) overflow. Pin the dock to Home on tablets; inside apps use the common toolbar and Home control.
-- [ ] **M2.4** Overlay-compare both target frames (`390 × 844`, `1180 × 820`) against the OS references. Tune margins, icon scale, and dock position before adding extra effects. Record what was measured and any intentional deviations.
+---
 
-### M3 · Ship the flagship as a standalone link
-- [ ] **M3.1** Build Files sidebar, item list, and document preview using one shared content renderer across widths. Present role, constraint, decision, and outcome above the long narrative.
-- [ ] **M3.2** Implement synthetic traces and timeline (`src/components/trace/`): bar selection, `Compare slower request` mode on shared `2,000 ms` axis, text equivalents, and keyboard controls. Add the real-work explanation beneath the demo.
-- [ ] **M3.3** Write the Agent Observability and Agent Gateway case studies (one diagram per story where helpful) and the Princeton `lropt` research entry with verified public attribution.
-- [ ] **M3.4** Validate deep-linking (`?sample=...&span=...`), copy-link, and hard-refresh behavior. Wire minimal Contact and Résumé actions. Have a peer interpret both traces and fix anything that causes hesitation.
+## 2. Canonical Release Sequence (R0–R7)
 
-> **Recruiting checkpoint (after M3):** The flagship trace + case studies are ready for private review or a standalone preview link. Replacing the public homepage at `manav1712.github.io` still requires completing migration and release checks (M7).
+This is the **only authoritative release table** in the repository. Retain `R0`–`R7` as stable identifiers.
 
-### M4 · Finish navigation and the reader
-- [ ] **M4.1** Implement pinned Notes ("Start here"), folders, row previews, and reader (2 columns at `700–999px`, 3 columns only when container width `>= 1000px`). Publish Start Here and the two architecture decision notes.
-- [ ] **M4.2** Build the local search index, ranking algorithm, and empty state. Wire Home Search pill, toolbar magnifier, and `Cmd/Ctrl+K` to one modal. Pass all 7 acceptance queries (`"cv"`, `"latency"`, `"terraform"`, `"princeton"`, `"music"`, `"email"`, `"zzzz"`). Land a short real Wrapped note entry here ahead of final polish in M5.
-- [ ] **M4.3** Implement the single-owner icon-to-app launch/return transition and cold-link fade. Handle double taps, interrupted animations, overlay dismissal, and focus restoration.
-- [ ] **M4.4** Verify tablet reading, phone back navigation, keyboard-only search, and iOS software keyboard clearance. Copy a deep link from Notes and open it in a fresh browser profile.
+| Release | Estimate | Role | Required Outcome |
+| --- | ---: | --- | --- |
+| **R0 · Rebaseline the project** | 1–2 h | Baseline & checkpoint | Record actual implementation status, identify local-only work, create a recoverable checkpoint of local work, retire obsolete requirements, and verify the current Pages publisher and rollback candidate. *(Docs portion completed in this session; verification & Git checkpoint remain for the next session.)* |
+| **R1 · Two-page Home and navigation** | 5–8 h | **First shareable design preview** | Desk and Play pages on both phone and tablet; stationary glass dock; working swipe, page indicators, and keyboard access; origin-aware return; redesigned Search and Directory entry points. |
+| **R2 · Finish the launch apps** | 7–12 h | Launch functionality | Notes with local compose/edit/save, working Calculator and widget, polished Contact, and useful Search results. A visitor can write a note, calculate, return, refresh, and find the note again. |
+| **R3 · Public cutover** | 3–6 h | **Production switch** | Publish ManavOS at the existing root (`https://manav1712.github.io`) after verifying the real résumé, legacy public routes and assets, static-export behavior, and rollback. Hide unfinished apps from public discovery. |
+| **R4 · Camera and Photo Booth** | 8–14 h | Independent public update | Single capture, timed three-shot strip, retake, explicit local save, download, and a usable camera-denied path. Verify on an actual iPhone over HTTPS. |
+| **R5 · Books** | 4–7 h | Independent public update | A personal shelf for books, essays, and papers, with author search, shareable detail pages, source links, and a Home widget that opens the exact item displayed. |
+| **R6 · Neural Lab** | 8–14 h | Independent public update | Modernize the idea in [`Manav1712/Neural-Network-Viz`](https://github.com/Manav1712/Neural-Network-Viz). Visitors add points, train/pause/step/reset, and compare a linear model with a small hidden layer. The boundary, network, and loss reflect real training state. Verify attribution. |
+| **R7 · Arcade** | 10–18 h | Independent public update | An original, finishable, approximately one-minute 16-bit platformer. Start with one room and tune the jump before expanding. Support keyboard and touch, quick retry, pause on focus loss, and Play Again. No account or leaderboard. |
 
-### M5 · Make the portfolio personal
-- [ ] **M5.1** Select 6–9 personal photos and write captions in Manav's voice. Export small thumbnails and larger viewer versions with explicit width/height, strip sensitive EXIF/location metadata, and keep raw originals outside `public/` and the deploy artifact.
-- [ ] **M5.2** Build Photos grid, contain-fit detail viewer, Previous/Next buttons (disabled at ends), Close, and focus restoration to the originating thumbnail. Lazy-load only the active large image (and optionally the next one).
-- [ ] **M5.3** Finish the Custom Spotify Wrapped note with a publishable artifact or concrete detail. Add `/outside-work/` with `#reading`, `#listening`, and `#photos` anchors and clear headings.
-- [ ] **M5.4** Finalize Contact card details, links, clipboard copy confirmation, and selectable fallback. Confirm `public/assets/resume.pdf` has updated work and selectable text. Verify email, GitHub, and LinkedIn signed out on a phone.
+**Launch estimate (R0–R3):** **16–28 focused hours**, subject to the state of the résumé PDF and legacy assets. **R4–R7** are independent post-launch updates and must not delay R3.
 
-### M6 · Prove it feels right on real hardware
-- [ ] **M6.1** Execute the full device/browser matrix in [`08-release-scorecard.md`](./08-release-scorecard.md). Log browser/OS versions and failures. Test on a physical iPhone (and physical iPad if available; note simulator-only coverage if not).
-- [ ] **M6.2** Lock deterministic Playwright screenshot baselines for Home, Search, Files, Notes, and Photos (freeze clock, wait for image decoding and settled animations). Test motion in separate checks so static snapshots do not mask animation bugs.
-- [ ] **M6.3** Profile cold load, warm launch, and rapid app switching. Trim heavy blur layers, oversized images, and eager JS. Audit keyboard focus, VoiceOver, 200% text zoom, and color contrast.
-- [ ] **M6.4** Run uncoached usability tests with three people on the recruiter and engineer tasks. Record first click and elapsed time, fix the two biggest delays, rerun, and keep before/after notes.
+---
 
-### M7 · Publish and verify
-- [ ] **M7.1** Finalize the legacy route and asset map against `gh-pages` (`8aacde2`). Verify incoming résumé, social, and old project links plus `/feed.xml` and every URL it advertises against `./out`.
-- [ ] **M7.2** Build the final artifact from a clean checkout with `npm ci && npm run verify`. Crawl `./out` from `/` and all legacy routes; verify Open Graph social cards, favicons, metadata, portrait crops, and `404.html` recovery.
-- [ ] **M7.3** Rehearse rollback to `gh-pages` (`8aacde2`). At cutover, switch GitHub Pages source to GitHub Actions, enable `push` on `master` in `deploy-pages.yml`, and smoke-test `https://manav1712.github.io` on cellular and desktop.
-- [ ] **M7.4** Record a 15–20 second silent walkthrough video for sharing (`Home → trace → select slow span → Notes → Home`). Keep a direct flagship URL alongside the homepage for outreach.
+## 3. Migration Table: Old M0–M7 → Canonical R0–R7
+
+| Old Milestone | Disposition | Maps To | What Changes |
+| --- | --- | --- | --- |
+| **M0 · Reference and content** | **Partially retired / split** | R0, R3 | Legacy `gh-pages` URL audit moves to R0/R3; recruiting 30-second trace walkthrough and marketing-widget copy are retired. Real résumé collection remains an R3 gate. |
+| **M1 · Export and navigation** | **Carried forward** | Baseline (complete) | Static export, catch-all routing, canonical URLs, `404.html`, and `/overview/` JS-off Directory remain intact. |
+| **M2 · Home on two screens** | **Reopened** | R1 | Existing single-page Home with two oversized marketing panels is replaced by a two-page (`Desk` / `Play`) icon-aligned widget grid, stationary glass dock outside the pager, and updated Search/Directory entry points. Illustrated landscape wallpaper carries forward as initial candidate. |
+| **M3 · Files and the trace** | **Split: carry forward & retire** | R1–R2 (cleanup), Baseline (Files/copy) | Reusable `FilesBrowser`, `DocumentBody`, `CopyActionButton`, and Contact/Résumé actions carry forward. The flagship agent trace widget, trace-first marketing framing, gateway case-study prominence, and trace-only tests retire. |
+| **M4 · Notes and Search** | **Carried forward & extended** | R0 (checkpoint), R1 (motion/Search chrome), R2 (Notes compose/edit & Search queries) | Existing local-only `NotesBrowser`, `NotesScrollMemory`, `SearchModal`, `search.ts`, and `ShellController` are preserved and checkpointed in R0. R1 fixes origin-aware two-page return and Search visual states; R2 adds local draft compose/edit/save, fixes the `"Folders"` / `"Close folders"` toolbar bug, and replaces obsolete trace queries. |
+| **M5 · Photos and personal content** | **Split & moved** | R2 (Contact polish), R3 (hide unfinished Photos), R4 (Photo Booth) | Contact card polish moves to R2; unfinished Photos stub is hidden from public discovery at R3; personal photography evolves into R4 Camera & Photo Booth rather than blocking public launch. |
+| **M6 · Accessibility and fidelity** | **Folded into each release** | R1–R3, R4–R7 | Accessibility, keyboard parity, reduced motion, glass fallbacks, and real-device checks become per-release gates instead of a late monolithic pass. |
+| **M7 · Migration and release** | **Moved earlier** | **R3** | Public cutover happens right after R2 (working Desk/Play Home, Notes, Calculator, Files, Contact, Résumé, Search, Directory) instead of waiting for Photos or later interactive apps. |
+
+---
+
+## 4. Release Tickets (R0–R7)
+
+### R0 · Rebaseline the Project (1–2 h)
+- **User outcome:** The repository has an honest baseline, a recoverable Git checkpoint of all local Notes/Search/motion work, verified local test results, and a confirmed rollback/publisher record before R1 edits begin.
+- **Dependencies:** None. *(Docs rewrite completed in this session.)*
+- **Likely repo touchpoints:**
+  - `docs/07-milestones.md` (status & evidence update after checkpoint)
+  - Existing local uncommitted files (15 modified tracked, 17 untracked — see Section 1)
+  - `.github/workflows/ci.yml`, `.github/workflows/deploy-pages.yml` (read-only audit in R0; do not enable auto-deploy yet)
+- **Ordered tasks:**
+  1. Inspect `git status` and review the 15 modified + 17 untracked local files to confirm no accidental edits or broken imports.
+  2. Run `npm run verify` (`lint`, `typecheck`, `build`, `test:e2e`) against `./out` and record the exact pass/fail result and browser coverage.
+  3. Create a recoverable checkpoint (e.g., a dedicated local checkpoint branch or commit per Manav's preference) preserving all local M3/M4 work before starting R1 modifications.
+  4. Verify in GitHub repository settings (`Settings -> Pages -> Source`) which publisher is currently active for `manav1712.github.io` and record it in Section 1 / R3 checklist alongside rollback target `origin/gh-pages` (`8aacde2`).
+  5. Confirm whether Manav has a real résumé PDF ready locally for R3; if not, keep `public/assets/resume.pdf` flagged as an open R3 launch blocker.
+- **Acceptance checks:**
+  - `npm run verify` result is recorded with date and commit/checkpoint ref.
+  - Local Notes, Search, copy-action, and motion work is safely checkpointed and recoverable.
+  - Current Pages publisher and rollback ref (`8aacde2`) are verified and recorded.
+- **Stop condition:** Checkpoint created, verification result recorded, docs updated per Section 6 handoff convention. Do not mix R1 UI rewrites into the R0 checkpoint commit.
+
+---
+
+### R1 · Two-Page Home and Navigation (5–8 h) — *First Shareable Design Preview*
+- **User outcome:** A visitor on phone or tablet sees a calm, convincing two-page Home Screen (**Desk** and **Play**) over the illustrated wallpaper with a stationary glass dock, can swipe/tap indicators/use keyboard to switch pages, launches apps from any tile, returns to the exact originating page and tile, and opens a redesigned glass Search overlay without competing pills.
+- **Dependencies:** R0 checkpoint complete.
+- **Likely repo touchpoints:**
+  - `src/components/shell/HomeScreen.tsx`
+  - `src/components/shell/HomePager.tsx` *(proposed)*
+  - `src/components/shell/HomeClockWidget.tsx` *(proposed)*
+  - `src/components/shell/HomeNotebookWidget.tsx` *(proposed)*
+  - `src/components/shell/ShellController.tsx`, `src/components/shell/ShellContext.tsx`
+  - `src/components/shell/SearchModal.tsx`, `src/components/shell/SearchTriggerButton.tsx`
+  - `src/components/shell/AppToolbar.tsx`
+  - `src/app/globals.css`, `src/app/search.css`, `src/app/transitions.css`, `src/app/layout.tsx`
+  - `src/content/apps.ts`, `src/content/search.ts`, `src/content/validate.ts`
+  - `tests/m2-home.spec.ts`, `tests/m4-motion.spec.ts`, `tests/m4-search.spec.ts`
+- **Ordered tasks:**
+  1. **Remove flagship trace from Home & metadata:** Remove the oversized `home-widget--profile` and `home-widget--trace` marketing panels from `HomeScreen.tsx` and update the default site `<meta name="description">` in `src/app/layout.tsx` so it reflects ManavOS rather than AI-infrastructure marketing.
+  2. **Build the two-page Home pager (`Desk` and `Play`):**
+     - Place `Desk` (Page 1) and `Play` (Page 2) inside an icon-aligned grid of small and medium widgets over the existing `wallpaper-landscape.webp` / `wallpaper-portrait.webp` candidate.
+     - **Desk:** Working local clock widget (client-hydrated, hydration-safe), personal notebook widget (links to `/notes/`), plus Files, Contact, and easy Résumé access (icon/tile or compact widget).
+     - **Play (R1 preview scope):** Populate with **existing working destinations** until R2 ships Calculator and Notes compose (e.g., a Notes quick-entry tile, a Files/archive tile, or a clearly working preview tile — **no dead icons or non-functional widgets**). Reserve grid slots cleanly for R2's Calculator app, Calculation widget, and Notes-compose shortcut.
+     - Support horizontal touch/pointer swipe, clickable/tappable page indicator dots (`Desk` / `Play`), and keyboard navigation (arrow keys or accessible page controls) with `aria-current` / live announcement.
+  3. **Stationary glass dock outside the pager:** Keep `.home-dock` outside the horizontal pager container so it stays anchored while turning pages. Keep dock icons functional (do not expose dead placeholders; remove unfinished Photos from the dock or route cleanly once decided — by R3 unfinished apps must be hidden from public discovery).
+  4. **Origin-aware launch & return:** Extend `ShellController.tsx` so launching an app records both `launchId` and originating Home page (`desk` | `play`, persisted in `sessionStorage` or shell memory). Returning Home restores that originating page **before** measuring the tile rect for the return animation and restores focus to the originating tile. On a cold app link (no prior Home origin), Home opens cleanly on Page 1 (`Desk`) with a brief fade and no stuck veil.
+  5. **Glass materials & fallbacks:** Apply translucent glass first to the **dock**, **Search overlay**, and **compact app toolbars**. Verify text/icon contrast over bright and dark wallpaper regions, `prefers-reduced-motion: reduce`, and `@supports not (backdrop-filter: blur(1px))` opaque fallback.
+  6. **Redesign Search & Directory entry points:**
+     - Remove `"Text view"` from `.home-pill-row` (so it stops competing with Search) and remove repetitive `"Text view"` buttons from every app toolbar (`AppToolbar.tsx`, `FilesBrowser.tsx`, `NotesBrowser.tsx`). Keep `/overview/` reachable via one discoverable ordinary link (e.g., subtle Directory link on Home or Contact/404).
+     - Redesign `SearchModal` chrome for empty, typed, no-result, and phone-keyboard-open (`visualViewport`) states while preserving `ShellController` keyboard shortcuts (`Cmd/Ctrl+K`, `Escape`), focus trap, focus restoration, and ranking logic. Remove `suggestion:trace-demo` from default empty-query suggestions (replace with launch-useful suggestions such as Notes, Files, Résumé, Contact).
+  7. **Fix toolbar `"Folders"` / `"Close folders"` specificity bug early if touching toolbars** (or verify handoff cleanly into R2).
+  8. **Update/add Playwright tests & capture preview screenshots** for Page 1 (`Desk`) and Page 2 (`Play`) separately at phone (`390 × 844`, `320 × 568`) and tablet (`820 × 1180`, `1180 × 820`, `1440 × 900`).
+- **Acceptance checks:**
+  - Page 1 (`Desk`) and Page 2 (`Play`) are independently navigable via swipe, page indicator tap, and keyboard at both phone (`390 × 844`) and tablet (`1180 × 820`) widths, with zero horizontal page overflow.
+  - Dock stays stationary while paging between `Desk` and `Play`.
+  - Launching an app from Page 2 (`Play`) and clicking Home restores Page 2 and focuses the originating tile; cold-opening `/notes/` and clicking Home lands cleanly on Page 1 (`Desk`).
+  - Glass dock, Search, and toolbars pass contrast over bright/dark wallpaper regions and remain legible with `backdrop-filter` disabled and with `prefers-reduced-motion: reduce`.
+  - `"Text view"` / Directory is no longer a competing Home pill or repeated in every app toolbar, yet `/overview/` remains discoverable and works with JS disabled.
+  - `npm run verify` passes on all configured Playwright projects.
+- **Stop condition:** R1 tests pass and visual screenshots of Desk, Play, and Search (empty/typed/no-result) at phone and tablet widths are captured. Stop before building Calculator or Notes draft editing (R2).
+
+---
+
+### R2 · Finish the Launch Apps (7–12 h)
+- **User outcome:** A visitor can write, edit, and save a local note, perform calculations in Calculator or from the Play widget, view a clean Contact card, search usefully across real launch destinations, return Home, refresh the browser, and find their written note intact.
+- **Dependencies:** R1 complete.
+- **Likely repo touchpoints:**
+  - **Notes:** `src/components/apps/NotesBrowser.tsx`, `src/components/apps/NotesWorkspace.tsx` *(proposed)*, `src/components/apps/NotesEditor.tsx` *(proposed)*, `src/content/noteStorage.ts` *(proposed)*, `src/app/notes.css`, `tests/m4-notes.spec.ts`
+  - **Calculator:** `src/components/apps/CalculatorApp.tsx` *(proposed)*, `src/components/shell/CalculatorWidget.tsx` *(proposed)*, `src/content/calculator.ts` *(proposed shared reducer)*, `src/app/calculator.css` *(proposed)*, `tests/r2-calculator.spec.ts` *(proposed)*
+  - **Contact:** `src/components/apps/ContactCard.tsx` *(proposed)* or `src/components/PortfolioPage.tsx`, `src/components/CopyActionButton.tsx`, `tests/m3-actions.spec.ts`
+  - **Search & Content cleanup:** `src/content/search.ts`, `src/content/documents.ts`, `src/content/routes.ts`, `src/content/apps.ts`, `src/content/validate.ts`, `src/components/apps/FilesBrowser.tsx`, `src/app/globals.css`, `tests/m4-search.spec.ts`, `tests/m3-files.spec.ts`
+  - **Trace retirement:** `src/content/trace.ts`, `src/components/trace/`, `tests/m3-trace.spec.ts` (retire/remove trace-only assertions and public marketing promotion)
+- **Ordered tasks:**
+  1. **Fix Notes & Files pane controls (eliminate simultaneous `"Folders"` + `"Close folders"`):**
+     - Root cause verified in `src/app/notes.css` (`.notes-toolbar-nav .nav-link` specificity `(0,2,0)` overrides `.notes-folders-toggle`/`.notes-folders-done` `(0,1,0)`) and mirrored in `src/app/globals.css` (`.files-toolbar-nav .nav-link`).
+     - Assign actions to the relevant pane (e.g., folder toggle lives with the list/sidebar pane, compose/copy lives in the relevant list/reader pane) and collapse cleanly on phone (`< 700px`) and mid-width (`700–999px`) so `"Folders"` and `"Close folders"` can never appear together.
+  2. **Notes local compose, edit, and save:**
+     - Published notes retain static shareable URLs (`/notes/<slug>/`) and remain readable with JavaScript disabled. Use Lorem ipsum only for unwritten editorial placeholders; never invent biography or opinions.
+     - Add client-side visitor drafts persisted in `localStorage` under a versioned key (e.g., `manavos:notes:drafts:v1`), hydrated safely after mount.
+     - Support **New note** (including a `/notes/?compose=1` or equivalent query entry point used by the Play shortcut), live title/body editing, explicit/autosave with clear saved status, reopening a saved draft after full reload, and graceful read-only/in-memory fallback banner when `localStorage` throws (private mode / quota exceeded).
+     - *Optional patch scope (defer if launch timing is tight):* pinning visitor drafts and delete-with-undo.
+  3. **Calculator app (`/calculator/`) and Play Calculation widget:**
+     - Implement one pure state reducer (`src/content/calculator.ts`) shared by keyboard input, Calculator app buttons, and the Play page calculation widget (including any quick presets).
+     - **Required reducer semantics & worked examples (must be covered by automated tests):**
+       - **Percentage (`%`):**
+         - In additive/subtractive binary context (`A + B %` or `A - B %`), `B %` evaluates to `A * (B / 100)`. *Worked example:* `200`, `+`, `10`, `%`, `=` → `200 + 20 = 220`; `80`, `-`, `25`, `%`, `=` → `80 - 20 = 60`.
+         - In multiplicative/divisive or standalone context (`A * B %`, `A / B %`, or `B %`), `B %` evaluates to `B / 100`. *Worked example:* `50`, `%` → `0.5`; `200`, `*`, `15`, `%`, `=` → `30`.
+       - **Decimal formatting:** Avoid floating-point noise (`0.1 + 0.2 = 0.3`, not `0.30000000000000004`); ignore duplicate decimal points (`1`, `.`, `.`, `5` → `1.5`); leading `.` enters `0.`; cap display precision cleanly (e.g., up to 10–12 significant digits, compact scientific notation only when overflowing display width) with `tabular-nums`.
+       - **Repeated equals (`=`):** Pressing `=` again repeats the last operator and right-hand operand against the current result. *Worked example:* `5`, `+`, `3`, `=`, `=`, `=` → `8`, `11`, `14`; `100`, `/`, `2`, `=`, `=` → `50`, `25`.
+       - **Divide-by-zero recovery:** `8`, `/`, `0`, `=` displays a clear `"Cannot divide by zero"` (or `"Error"`) state without `Infinity`/`NaN`. Pressing any digit (`5`) starts a fresh entry (`5`); pressing `AC`/`Escape` resets cleanly to `0`.
+       - **Keyboard behavior:** `0–9`, `.`, `+`, `-`, `*`, `/`, `%`, `Enter`/`=` (evaluate), `Backspace` (delete last character or reset to `0`), `Escape`/`c` (clear/all-clear), and `+/-` toggle button. Ignore global shortcuts while typing elsewhere; do not hijack `Cmd/Ctrl+K` (Search).
+     - Wire Play page tiles: Calculator app icon, working Calculation widget using the shared reducer, and `"New note"` shortcut that opens Notes directly in compose mode.
+  4. **Polish Contact (`/contact/`):**
+     - Lead with Manav's identity (`Manav Jairam`, role/location — verified real fields only), followed by compact **Email** (`mailto:`) and **Copy** (`CopyActionButton` with success announcement + selectable fallback) actions, and clean labeled **GitHub**, **LinkedIn**, and **Résumé** rows.
+  5. **Retire trace flagship & update Search:**
+     - Remove trace-focused search aliases (`latency`, `waterfall`, `terraform`, `infra`) and obsolete trace acceptance assertions from `src/content/search.ts`, `src/content/validate.ts`, and `tests/m4-search.spec.ts`.
+     - Replace with launch-relevant Search acceptance queries covering: `"calculator"` (Calculator), `"notes"` / `"new note"` (Notes), `"files"` (Files), `"cv"` / `"résumé"` (Résumé), `"email"` / `"contact"` (Contact), `"princeton"` (research entry, if retained in Files), and `"zzzz"` (no-results state offering clear navigation links).
+     - Clean up retired trace-only tests (`tests/m3-trace.spec.ts`), unused trace components/fixtures (`src/content/trace.ts`, `src/components/trace/`), and gateway-marketing copy where no longer part of the public experience, while keeping `FilesBrowser`, `DocumentBody`, `CopyActionButton`, and `ShellController` intact.
+- **Acceptance checks:**
+  - Visitor can open Notes (including via Play's compose shortcut), write a note, edit it, return Home, hard-refresh `/notes/`, and see the saved note; with `localStorage` mocked to throw, Notes still opens and shows a clear fallback without crashing.
+  - `"Folders"` and `"Close folders"` never appear simultaneously at `390px`, `820px`, `1000px`, or `1180px` in Notes or Files.
+  - Calculator passes automated tests for all 5 worked-example groups (percentage, `0.1 + 0.2`, repeated equals, divide-by-zero recovery, keyboard parity) and the Play widget matches the app's math.
+  - Contact leads with identity, compact Email + Copy actions, and labeled GitHub, LinkedIn, and Résumé rows.
+  - Updated Search queries pass, including diacritic normalization (`"  résumé  "`) and empty/no-result states.
+  - `npm run verify` passes cleanly.
+- **Stop condition:** Launch apps (Desk/Play Home, Notes with drafts, Calculator + widget, Files, Contact, Résumé page, Search, Directory) pass all tests. Stop before enabling production GitHub Pages deployment (R3).
+
+---
+
+### R3 · Public Cutover (3–6 h) — *Production Switch*
+- **User outcome:** `https://manav1712.github.io` serves ManavOS with a genuine human-verified résumé PDF, intact legacy public links and assets, hidden unfinished apps, clean static export, and a tested rollback path to `origin/gh-pages` (`8aacde2`).
+- **Dependencies:** R2 complete + Manav provides the genuine résumé PDF.
+- **Likely repo touchpoints:**
+  - `public/assets/resume.pdf` (replace placeholder with genuine PDF)
+  - `src/content/routes.ts`, `src/content/apps.ts`, `src/content/legacy.ts` *(proposed)*
+  - `public/feed.xml` *(proposed preserved legacy feed if retained)*, `public/robots.txt` *(proposed)*
+  - `.github/workflows/ci.yml` (update exported-file assertions for R3 routes & remove retired trace route assertions if removed)
+  - `.github/workflows/deploy-pages.yml` (enable `push: branches: [master]` at cutover only)
+  - `tests/r3-legacy-links.spec.ts` *(proposed)*
+- **Ordered tasks:**
+  1. **Verify and install the real résumé PDF:** Replace the 901-byte placeholder `public/assets/resume.pdf` with Manav's real current résumé PDF. Human-inspect rendered pages and extracted text (see Launch Checklist in Section 5).
+  2. **Hide unfinished apps from public discovery:** Ensure `/photos/` (placeholder stub) and any unbuilt R4–R7 apps do not appear in the Home grid, dock, Search index, or `/overview/` Directory until their respective releases ship.
+  3. **Audit & implement legacy route and asset preservation against `origin/gh-pages` (`8aacde2`):**
+     - Verify every URL in `origin/gh-pages:sitemap.xml` and `feed.xml`: `/cv/`, `/experience/`, `/projects/` (`id="work"`), `/projects/1_project/` through `/projects/8_project/` (including `3_project` — *Learning for Optimization for Uncertainty*, which the old docs missed), `/outside-work/` (`#reading`, `#listening`, `#photos`), `/news/` + `announcement_1..5/`, `/blog/...`, `/feed.xml`, `/robots.txt`, `/404.html`, and any externally linked static assets (`/assets/html/relativity.html`, etc.).
+     - Emit physical `index.html` files in `./out` for every retained HTML route (with appropriate canonical URLs or preserved archive content) so GitHub Pages serves HTTP `200` on hard refresh.
+  4. **Verify static export, SEO/share previews, and single Pages publisher:**
+     - Clean build (`npm ci && npm run verify`) and crawl `./out` locally via `npm run serve:out`.
+     - Verify no obsolete agent-trace or placeholder copy leaks into `<title>`, `<meta name="description">`, Open Graph metadata, or `out/index.html`.
+     - Confirm GitHub `Settings -> Pages -> Source` is switched to **GitHub Actions** and `.github/workflows/deploy-pages.yml` is the **sole** publisher (no concurrent `gh-pages` branch workflow).
+  5. **Execute cutover & live smoke test:** Trigger deployment, verify `https://manav1712.github.io` on desktop and mobile cellular, and document rollback instructions (`Settings -> Pages -> Source` back to `gh-pages` branch at `8aacde2`).
+- **Acceptance checks:**
+  - Every item in Section 5 (R3 Launch Checklist) is checked off with dated evidence.
+  - Hard refresh on `/`, `/notes/`, `/calculator/`, `/projects/`, `/contact/`, `/cv/`, `/overview/`, retained legacy URLs, and `/404.html` succeeds on `https://manav1712.github.io`.
+  - `/assets/resume.pdf` serves `200`, `Content-Type: application/pdf`, and visually displays Manav's real résumé.
+- **Stop condition:** Production site live and verified; Section 1 and Section 6 handoff log updated to record `shipped publicly` with live commit SHA.
+
+---
+
+### R4 · Camera and Photo Booth (8–14 h) — *Independent Public Update*
+- **User outcome:** A visitor opens Camera / Photo Booth from Play (or dock), grants camera permission after an explicit tap, takes a single photo or timed three-shot photo strip, retakes if desired, explicitly saves locally or downloads a strip matching the preview, or uses a clear camera-denied fallback.
+- **Dependencies:** R3 live (needs HTTPS for real iPhone `getUserMedia` verification).
+- **Likely repo touchpoints:**
+  - `src/app/photo-booth/page.tsx` or catch-all route `/photo-booth/` *(proposed, route-split heavy code)*
+  - `src/components/apps/PhotoBoothApp.tsx` *(proposed)*
+  - `src/components/apps/photoBoothCanvas.ts` *(proposed)*
+  - `src/components/shell/PhotoBoothWidget.tsx` *(proposed Play widget — add only alongside working app)*
+  - `src/content/apps.ts`, `src/content/routes.ts`, `src/content/search.ts`
+  - `tests/r4-photo-booth.spec.ts` *(proposed)*
+- **Ordered tasks:**
+  1. Load camera/canvas code exclusively on the Photo Booth route (keep Home initial JS small).
+  2. Build permission gate: never call `navigator.mediaDevices.getUserMedia` on mount — request video only after an explicit tap (`"Start camera"`).
+  3. Handle lifecycle safely: stop all `MediaStreamTrack`s and countdown timers on unmount/navigation/visibility change; if the user exits before a pending `getUserMedia` promise resolves, immediately call `track.stop()` on arrival.
+  4. Implement single capture, timed three-shot strip with visible countdown, retake, explicit local save (clear storage limits/failure handling), and client-side PNG/JPEG download whose rendered framing/aspect matches the live preview.
+  5. Build a usable camera-denied / unsupported-device path (clear explanation, retry instructions, or optional local image upload/strip composition if helpful — never a dead blank screen).
+  6. Add the Play icon/widget and Search entry alongside the working destination.
+  7. Verify on a **physical iPhone over HTTPS** (Safari camera permission, portrait/landscape orientation, track teardown on tab switch/Home return, download/save behavior).
+- **Acceptance checks:**
+  - No camera prompt fires before explicit tap; exiting mid-capture or mid-permission-prompt leaves zero active camera indicators/tracks.
+  - Downloaded strip matches the preview framing; camera-denied state is tested and usable.
+  - Physical iPhone HTTPS test recorded with iOS/Safari version and date.
+- **Stop condition:** Automated tests + physical iPhone HTTPS verification pass and are logged in handoff notes.
+
+---
+
+### R5 · Books (4–7 h) — *Independent Public Update*
+- **User outcome:** A visitor browses Manav's personal shelf of books, essays, and papers, searches by author or title, opens shareable detail pages with source links, and can tap a Home widget that opens the exact item currently displayed.
+- **Dependencies:** R3 live; Manav supplies real items (use Lorem ipsum in dev fixtures only if prototyping layout before real list is provided — never ship invented reading history or opinions).
+- **Likely repo touchpoints:**
+  - `src/content/books.ts` *(proposed manifest: books, essays, papers with title, author, kind, source URL, optional Manav-authored note)*
+  - `src/components/apps/BooksShelf.tsx` *(proposed)*
+  - `src/components/shell/BooksWidget.tsx` *(proposed)*
+  - `src/content/routes.ts`, `src/content/search.ts`, `src/content/validate.ts`
+  - `tests/r5-books.spec.ts` *(proposed)*
+- **Ordered tasks:**
+  1. Model shelf entries (`book` | `essay` | `paper`) in `src/content/books.ts` with build-time validation (unique slugs, valid HTTPS source links, non-empty author/title).
+  2. Export static shareable detail pages (`/books/<slug>/`) with readable JS-off HTML and source links.
+  3. Build shelf UI with filtering and author/title search (and index items into global Search).
+  4. Build Home widget displaying a specific item whose link navigates directly to that exact item's canonical detail page (`/books/<slug>/`).
+- **Acceptance checks:**
+  - Searching by author returns matching items in both the Books app and global Search.
+  - Tapping the Books Home widget opens the exact item displayed on the widget; detail URL survives hard refresh and JS-off reading.
+  - Zero fabricated reading history or opinions shipped publicly.
+- **Stop condition:** Verified with `npm run verify` and Manav sign-off on real shelf entries.
+
+---
+
+### R6 · Neural Lab (8–14 h) — *Independent Public Update*
+- **User outcome:** A visitor explores an interactive modernized version of [`Manav1712/Neural-Network-Viz`](https://github.com/Manav1712/Neural-Network-Viz): adds labeled 2D points, trains/pauses/steps/resets, and compares a linear model against a small hidden-layer network while watching the decision boundary, network weights, and loss curve update from real training state.
+- **Dependencies:** R3 live; verify exact attribution and license/source details from `github.com/Manav1712/Neural-Network-Viz` before claiming lineage.
+- **Likely repo touchpoints:**
+  - `src/content/neuralPresets.ts` *(proposed seeded deterministic datasets)*
+  - `src/components/apps/neural/engine.ts` *(proposed pure TS forward/backprop engine)*
+  - `src/components/apps/neural/NeuralLabApp.tsx` *(proposed, route-split)*
+  - `src/components/shell/NeuralLabWidget.tsx` *(proposed Play widget — add alongside working app)*
+  - `src/content/routes.ts`, `src/content/search.ts`
+  - `tests/r6-neural-lab.spec.ts` *(proposed)*
+- **Ordered tasks:**
+  1. Verify attribution against `github.com/Manav1712/Neural-Network-Viz` (and link legacy `/projects/1_project/` cleanly).
+  2. Implement a deterministic, seeded pure-TypeScript training engine supporting a linear classifier (`0` hidden layers) vs a small hidden-layer MLP on seeded presets (e.g., linearly separable vs XOR/circle) plus user-added points.
+  3. Build interactive controls (`Add point` by class, `Train` / `Pause`, `Step`, `Reset`, model toggle, preset selector) and live visualizations (decision boundary canvas, network weight diagram, loss readout/chart) all derived from the same real training state.
+  4. Guarantee loop teardown: stop `requestAnimationFrame` / training intervals on unmount, route exit, and hidden tab (`visibilitychange`). Load heavy canvas/training code on the Neural Lab route only.
+  5. Add Play entry and Search registration alongside the working app.
+- **Acceptance checks:**
+  - Linear model cannot solve a non-linear seeded preset (e.g., XOR/ring) while the hidden-layer model reduces loss and reshapes the decision boundary deterministically over steps.
+  - Adding points, stepping, pausing, and resetting update boundary, weights, and loss consistently; exiting the route stops all training timers/frames.
+  - Attribution verified and accurate; `npm run verify` passes.
+- **Stop condition:** Automated engine + UI tests pass and Home bundle size remains unaffected.
+
+---
+
+### R7 · Arcade (10–18 h) — *Independent Public Update*
+- **User outcome:** A visitor plays an original, finishable ~1-minute 16-bit-inspired platformer with responsive jump feel, keyboard and touch controls, quick retry, automatic pause on focus loss, and Play Again — with no account or leaderboard.
+- **Dependencies:** R3 live.
+- **Likely repo touchpoints:**
+  - `src/components/apps/arcade/` *(proposed route-split game loop, physics, level data, canvas renderer, touch controls)*
+  - `src/components/apps/ArcadeApp.tsx` *(proposed)*
+  - `src/components/shell/ArcadeWidget.tsx` *(proposed Play widget — add alongside working app)*
+  - `src/content/routes.ts`, `src/content/search.ts`
+  - `tests/r7-arcade.spec.ts` *(proposed)*
+- **Ordered tasks:**
+  1. **One-room vertical slice first:** Build a single playable room and tune jump arc, coyote time, jump buffering, gravity, and collision feel before designing additional rooms.
+  2. Expand to a cohesive, finishable ~60-second course with clear goal and end screen (`Play Again`, quick retry without full reload).
+  3. Support full keyboard controls (Arrow/WASD + Space/Jump + Retry + Pause) and dedicated on-screen touch controls on phone/tablet (`>= 44 × 44px` targets, no accidental scroll/zoom interference).
+  4. Pause automatically on window blur / `visibilitychange`, and stop the `requestAnimationFrame` loop and audio/timers completely on unmount or navigation Home. Load all game code on its own route.
+  5. Keep strictly local — no accounts, backend, or leaderboard. Use original artwork/tiles.
+- **Acceptance checks:**
+  - Course is playable start-to-finish on desktop keyboard and mobile touch; retry and Play Again reset cleanly.
+  - Focus loss pauses the game; navigating Home halts the game loop with zero lingering RAF callbacks.
+  - `npm run verify` passes and Home initial JS stays within budget.
+- **Stop condition:** Playable ~1-minute run verified on keyboard and touch; handoff notes updated.
+
+---
+
+## 5. R3 Launch Checklist (Public Cutover Gate)
+
+Complete every check before switching `https://manav1712.github.io` to ManavOS.
+
+### Genuine Résumé PDF (`/assets/resume.pdf`)
+> **Critical rule:** An HTTP `200` status or `%PDF-` magic bytes **cannot** prove a résumé is genuine (the current 901-byte M1 stub passes both!).
+- [ ] Replace `public/assets/resume.pdf` with Manav's real, up-to-date résumé PDF.
+- [ ] Open the exported `out/assets/resume.pdf` in a PDF viewer and visually verify all pages, layout, dates, and links.
+- [ ] Extract selectable text (e.g., copy/paste or `pdftotext` / viewer search) and confirm it contains Manav's real experience and **does not** contain `"Placeholder PDF"` or `"Milestone 1"`.
+- [ ] Verify `/cv/` links to `/assets/resume.pdf` and that live production serves `Content-Type: application/pdf`.
+
+### Legacy Public Routes & Assets (Verified Against `origin/gh-pages` `8aacde2`)
+- [ ] Audit every path in `origin/gh-pages:sitemap.xml` and `origin/gh-pages:feed.xml`:
+  - `/` (new ManavOS Home)
+  - `/cv/` and `/assets/resume.pdf`
+  - `/experience/`
+  - `/projects/` with `id="work"` anchor
+  - `/projects/1_project/` (Neural Network Viz), `2_project/` (Mushroom Analysis), `3_project/` (Learning for Optimization for Uncertainty), `5_project/` (Exploring League of Legends), `6_project/` (Video Summarization), `7_project/` (Amazon Game Review Predictions), `8_project/` (Custom Spotify Wrapped)
+  - `/outside-work/` with `#reading`, `#listening`, and `#photos` anchors
+  - `/news/` and `/news/announcement_1/`–`announcement_5/`
+  - `/blog/` routes and `/feed.xml` (plus every URL advertised in `feed.xml`)
+  - `/robots.txt` and `/404.html`
+  - Any externally linked legacy files (e.g., `/assets/html/relativity.html`)
+- [ ] Classify each legacy URL as **retained/mapped** (physical `index.html` in `./out`) or **intentionally retired** (falls cleanly to `404.html` with recovery links), and test all retained URLs with hard refresh.
+
+### Unfinished Apps & Editorial Hygiene
+- [ ] Hide unfinished apps (`/photos/` placeholder stub, unbuilt R4–R7 apps) from Home, dock, Search, and `/overview/` Directory.
+- [ ] Confirm zero obsolete agent-trace marketing widgets, trace-demo search defaults, or Lorem ipsum fixtures remain in public production pages.
+- [ ] Confirm zero invented biography, opinions, reading history, photos, or unverified attribution.
+
+### Static Export Smoke Tests
+- [ ] Run clean `npm ci && npm run verify` against `./out`.
+- [ ] Serve `./out` (`npm run serve:out`) and verify HTTP `200`, canonical `<link rel="canonical">`, unique `<title>`, and JS-off readability on `/`, `/notes/`, `/calculator/`, `/projects/`, `/contact/`, `/cv/`, `/overview/`, and retained legacy routes.
+- [ ] Verify `/404.html` recovery links work.
+- [ ] Verify Notes draft persistence across reload and graceful behavior when `localStorage` is blocked.
+
+### Single Pages Publisher & Rollback
+- [ ] Confirm `origin/gh-pages` commit `8aacde2` (built from `d19facd`) is intact as the rollback target and confirm whether a `CNAME` is needed (none present on `8aacde2`).
+- [ ] Confirm **exactly one** GitHub Pages publisher is configured: switch `Settings -> Pages -> Source` to **GitHub Actions** and add `push: branches: [master]` to `.github/workflows/deploy-pages.yml`.
+- [ ] After deploy, smoke-test `https://manav1712.github.io` on desktop and cellular (private window, hard refresh, clipboard copy over HTTPS, PDF download).
+- [ ] Documented rollback verified: if production breaks, switch `Settings -> Pages -> Source` back to branch `gh-pages` (`8aacde2`), re-run live URL checks, fix on a branch, and re-verify before re-deploying.
+
+---
+
+## 6. Next Coding-Agent Prompt (Ready to Paste — R0 Checkpoint + R1 Implementation)
+
+Use the prompt below verbatim in your next coding-agent session:
+
+> You are implementing the next slice of ManavOS in `manav1712.github.io`. Read `AGENTS.md`, `docs/README.md`, `docs/07-milestones.md`, `docs/03-layout-and-visual-design.md`, and `docs/04-interactions-motion-and-search.md` first.
+>
+> **Step 1 — Finish R0 before writing feature code:**
+> 1. Do **not** discard, reset, or rebuild the existing local working-tree work (`NotesBrowser`, `NotesScrollMemory`, `CopyNoteLinkButton`, `CopyActionButton`, `SearchModal`, `SearchTriggerButton`, `ShellContext`, `ShellController`, `src/content/search.ts`, `notes.css`, `search.css`, `transitions.css`, and `tests/m3-actions` / `m4-*`). Preserve it.
+> 2. Run `npm run verify` to establish a true current baseline and record the result.
+> 3. Create a clean, recoverable Git checkpoint of the existing local work (e.g., on a checkpoint branch or dedicated baseline commit before R1 edits — do not force-push or touch `gh-pages`).
+>
+> **Step 2 — Implement R1 (Two-page Home and navigation — First shareable design preview):**
+> - Replace the two oversized Home marketing panels (`home-widget--profile` and `home-widget--trace`) in `src/components/shell/HomeScreen.tsx` with a two-page Home Screen (**Desk** on Page 1, **Play** on Page 2) using an icon-aligned grid of small and medium widgets over the existing landscape/portrait wallpaper (`public/assets/wallpaper-{landscape,portrait}.webp`).
+> - **Desk:** Working hydration-safe local clock widget, personal notebook widget linking to `/notes/`, plus Files, Contact, and easy Résumé access.
+> - **Play (while R2 apps are unfinished):** Populate with existing working destinations only (e.g., Notes, Files/archive) so every visible icon and widget does something useful. Do not add dead placeholders or premature Calculator/Photo Booth stubs.
+> - Support touch/pointer swipe, interactive page indicators, and keyboard page switching at both phone (`390×844`, `320×568`) and tablet (`820×1180`, `1180×820`, `1440×900`) widths. Verify Page 1 and Page 2 separately at each width.
+> - Keep the glass dock **stationary outside the pager** and ensure every dock icon opens a working destination.
+> - Extend `src/components/shell/ShellController.tsx` so launching an app from Page 2 (`Play`) and returning Home restores Page 2 and returns to/focuses the originating tile; cold deep links must still offer a predictable route Home (Page 1, clean fade, no stuck veil).
+> - Introduce translucent glass on the dock, Search modal, and compact toolbars, with verified contrast over bright and dark wallpaper areas, `prefers-reduced-motion: reduce` support, and `@supports not (backdrop-filter: ...)` opaque fallback.
+> - Redesign `SearchModal` empty, typed, no-result, and phone-keyboard-open states while preserving existing ranking, `Cmd/Ctrl+K`, focus trap, and focus restoration. Remove `suggestion:trace-demo` from default Search suggestions and update `src/app/layout.tsx` metadata description so it no longer advertises agentic AI / trace timings.
+> - Move `"Text view"` out of the competing Home pill row and out of repetitive app toolbars (`AppToolbar.tsx`, `FilesBrowser.tsx`, `NotesBrowser.tsx`), keeping `/overview/` accessible via one discoverable ordinary link and working with JS disabled.
+>
+> **Verification & Visual Evidence Required:**
+> - Update/add Playwright tests covering Page 1 & Page 2 at phone and tablet widths, stationary dock, swipe/indicator/keyboard paging, Page 2 → app → Home origin restoration, cold-link return, reduced motion, Search states, and `/overview/` JS-off Directory.
+> - Run `npm run verify` until green across all Playwright projects.
+> - Capture and inspect screenshots of Desk (Page 1), Play (Page 2), and Search (empty, typed, no-result) at phone (`390×844`) and tablet (`1180×820`) widths, checking glass readability over bright and dark wallpaper.
+>
+> **Stop Condition:**
+> - Stop after R1 is verified and update `docs/07-milestones.md` (Section 1 status table and Section 7 Handoff Log). Do **not** build Notes compose/edit, Calculator, or Contact polish (R2), and do **not** enable GitHub Pages auto-deploy (R3).
+
+---
+
+## 7. Release Handoff Convention
+
+After completing each release (`R0`–`R7`), the finishing agent **must** update this file (`docs/07-milestones.md`) before ending the session:
+
+1. **Status label:** Use one of four explicit states — never conflate them:
+   - `implemented locally` (uncommitted or local branch only — **never** report as shipped)
+   - `committed on master` (merged/committed, not yet live on `manav1712.github.io`)
+   - `preview verified` (static export & visual/device checks verified)
+   - `shipped publicly` (verified live on `https://manav1712.github.io` after hard refresh)
+2. **Evidence:** Record commit SHA, exact commands run (e.g., `npm run verify`), Playwright projects passed, and any device/browser screenshots or physical-device checks performed. Only report a test as passing if you ran it in that session or cite an identifiable CI run.
+3. **Remaining gaps & blockers:** List known defects, placeholder assets, or external dependencies still open.
+4. **Next executable ticket:** Update Section 6 ("Next Coding-Agent Prompt") to point to the next unfinished release slice.
+
+### Handoff Log
+
+| Date | Release | Status | Evidence | Remaining Gaps / Next Ticket |
+| --- | --- | --- | --- | --- |
+| 2026-12-20 | **R0 (docs portion)** | `implemented locally` (docs only) | Audited checkout at `e835461` (`15` modified tracked, `17` untracked local files), `origin/gh-pages` (`8aacde2`), `public/assets/resume.pdf` (901-byte M1 placeholder). Rewrote `docs/` to canonical `R0–R7` plan. No tests run in this docs-only session. | Complete R0 verification (`npm run verify`) + Git checkpoint + Pages publisher check, then execute **R1**. Concrete R3 blocker: no real `resume.pdf` exists in repo or Git history. |

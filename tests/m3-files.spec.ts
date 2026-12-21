@@ -18,11 +18,12 @@ test("files index shows the three folders and files the observability project", 
 
   const width = await viewportWidth(page);
   const projectLink = page.getByRole("link", { name: "Inside an agent trace" });
+  const princetonLink = page.getByRole("link", { name: /Learning for Optimization|Princeton|lropt/i });
 
   if (width < 700) {
     await expect(page.locator("#featured-work")).toBeHidden();
     await page.goto("/projects/#research");
-    await expect(page.getByText("Nothing in Research yet.")).toBeVisible();
+    await expect(princetonLink).toHaveAttribute("href", "/projects/princeton/");
     await page.goto("/projects/#archive");
     await expect(page.getByText("Nothing in Archive yet.")).toBeVisible();
     await page.goto("/projects/#featured-work");
@@ -33,9 +34,61 @@ test("files index shows the three folders and files the observability project", 
   await expect(page.getByText("Select a project.")).toBeVisible();
   await expect(projectLink).toHaveAttribute("href", "/projects/agent-observability/");
   await page.getByRole("link", { name: "Research" }).click();
-  await expect(page.getByText("Nothing in Research yet.")).toBeVisible();
+  await expect(princetonLink).toHaveAttribute("href", "/projects/princeton/");
   await page.getByRole("link", { name: "Archive" }).click();
   await expect(page.getByText("Nothing in Archive yet.")).toBeVisible();
+});
+
+test("princeton research entry renders with verified attribution and public link", async ({
+  page,
+}) => {
+  await page.goto("/projects/princeton/");
+
+  await expect(page).toHaveURL(/\/projects\/princeton\/$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://manav1712.github.io/projects/princeton/",
+  );
+
+  const article = page.getByRole("article");
+  await expect(
+    article.getByRole("heading", {
+      level: 1,
+      name: "Learning for Optimization under Uncertainty",
+    }),
+  ).toBeVisible();
+  await expect(
+    article.getByText(
+      /During a summer internship at Princeton Research Computing under Professor Bartolomeo Stellato/i,
+    ),
+  ).toBeVisible();
+
+  const lroptLink = article.getByRole("link", { name: "stellatogrp/lropt on GitHub" });
+  await expect(lroptLink).toHaveAttribute("href", "https://github.com/stellatogrp/lropt");
+  await expect(lroptLink).toHaveAttribute("rel", /noopener/);
+});
+
+test("document view keeps résumé and contact actions in the files sidebar", async ({
+  page,
+}) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1000, "wide three-column layout only");
+
+  await page.goto("/projects/agent-observability/");
+
+  const folders = page.getByRole("navigation", { name: "Folders" });
+  await expect(folders).toBeVisible();
+  await expect(folders.getByRole("link", { name: "Résumé page" })).toHaveAttribute(
+    "href",
+    "/cv/",
+  );
+  await expect(folders.getByRole("link", { name: "Download Résumé (PDF)" })).toHaveAttribute(
+    "href",
+    "/assets/resume.pdf",
+  );
+  await expect(folders.getByRole("link", { name: "Contact", exact: true })).toHaveAttribute(
+    "href",
+    "/contact/",
+  );
 });
 
 test("decision lead sits above the long narrative", async ({ page }) => {

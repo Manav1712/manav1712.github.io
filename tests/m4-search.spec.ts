@@ -1,0 +1,240 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+function searchDialog(page: Page) {
+  return page.getByRole("dialog", { name: "Search" });
+}
+
+function searchInput(dialog: Locator) {
+  return dialog.getByRole("searchbox", { name: "Search ManavOS" });
+}
+
+function resultLinks(dialog: Locator) {
+  return dialog.locator(".search-result-link");
+}
+
+async function expectSearchOpen(page: Page) {
+  const dialog = searchDialog(page);
+  await expect(dialog).toBeVisible();
+  const input = searchInput(dialog);
+  await expect(input).toBeVisible();
+  await expect(input).toBeFocused();
+  return { dialog, input };
+}
+
+async function typeQuery(input: Locator, query: string) {
+  await input.fill(query);
+}
+
+test("home pill, Files toolbar Search, and Meta+K open the search dialog", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search" }).click();
+  let open = await expectSearchOpen(page);
+  await open.dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(searchDialog(page)).toHaveCount(0);
+
+  await page.goto("/projects/");
+  await page.getByRole("button", { name: "Search" }).click();
+  open = await expectSearchOpen(page);
+  await open.dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(searchDialog(page)).toHaveCount(0);
+
+  await page.goto("/notes/");
+  await page.keyboard.press("Meta+K");
+  open = await expectSearchOpen(page);
+  await open.dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(searchDialog(page)).toHaveCount(0);
+
+  await page.goto("/contact/");
+  await page.keyboard.press("Control+K");
+  await expectSearchOpen(page);
+});
+
+test("empty query shows Trace demo, Résumé, and Contact suggestions", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search" }).click();
+  const { dialog } = await expectSearchOpen(page);
+
+  await expect(dialog.getByText("Suggestions", { exact: true })).toBeVisible();
+  const results = resultLinks(dialog);
+  await expect(results).toHaveCount(3);
+  await expect(results.nth(0).locator(".search-result-title")).toHaveText(
+    "Trace demo",
+  );
+  await expect(results.nth(0)).toHaveAttribute(
+    "href",
+    "/projects/agent-observability/",
+  );
+  await expect(results.nth(1).locator(".search-result-title")).toHaveText(
+    "Résumé",
+  );
+  await expect(results.nth(1)).toHaveAttribute("href", "/cv/");
+  await expect(results.nth(2).locator(".search-result-title")).toHaveText(
+    "Contact",
+  );
+  await expect(results.nth(2)).toHaveAttribute("href", "/contact/");
+});
+
+test("acceptance queries rank expected first (and second) results", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search" }).click();
+  const { dialog, input } = await expectSearchOpen(page);
+
+  const cases: Array<{
+    query: string;
+    title: string;
+    href: string;
+    second?: { title: string; href: string };
+  }> = [
+    { query: "cv", title: "Résumé", href: "/cv/" },
+    {
+      query: "latency",
+      title: "Inside an agent trace",
+      href: "/projects/agent-observability/",
+      second: {
+        title: "Why averages hid the slow turn",
+        href: "/notes/why-averages-hid-the-slow-turn/",
+      },
+    },
+    {
+      query: "terraform",
+      title: "Agent Gateway",
+      href: "/projects/agent-gateway/",
+    },
+    {
+      query: "princeton",
+      title: "Learning for Optimization under Uncertainty",
+      href: "/projects/princeton/",
+    },
+    {
+      query: "music",
+      title: "Custom Spotify Wrapped",
+      href: "/notes/custom-spotify-wrapped/",
+    },
+    { query: "email", title: "Contact", href: "/contact/" },
+  ];
+
+  for (const item of cases) {
+    await typeQuery(input, item.query);
+    await expect(dialog.getByText("Results", { exact: true })).toBeVisible();
+    const results = resultLinks(dialog);
+    await expect(results.nth(0).locator(".search-result-title")).toHaveText(
+      item.title,
+    );
+    await expect(results.nth(0)).toHaveAttribute("href", item.href);
+    if (item.second) {
+      await expect(results.nth(1).locator(".search-result-title")).toHaveText(
+        item.second.title,
+      );
+      await expect(results.nth(1)).toHaveAttribute("href", item.second.href);
+    }
+  }
+
+  await typeQuery(input, "zzzz");
+  await expect(dialog.getByText("No matches")).toBeVisible();
+  await expect(resultLinks(dialog)).toHaveCount(0);
+  await expect(
+    dialog.locator(".search-empty-link", { hasText: "Files" }),
+  ).toHaveAttribute("href", "/projects/");
+  await expect(
+    dialog.locator(".search-empty-link", { hasText: "Contact" }),
+  ).toHaveAttribute("href", "/contact/");
+});
+
+test("diacritic and whitespace normalization finds Résumé", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search" }).click();
+  const { dialog, input } = await expectSearchOpen(page);
+
+  await typeQuery(input, "  résumé  ");
+  const first = resultLinks(dialog).nth(0);
+  await expect(first.locator(".search-result-title")).toHaveText("Résumé");
+  await expect(first).toHaveAttribute("href", "/cv/");
+});
+
+test("Escape closes search and restores focus to the opener", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const searchButton = page.getByRole("button", { name: "Search" });
+  await searchButton.focus();
+  await expect(searchButton).toBeFocused();
+  await searchButton.click();
+  await expectSearchOpen(page);
+
+  await page.keyboard.press("Escape");
+  await expect(searchDialog(page)).toHaveCount(0);
+  await expect(searchButton).toBeFocused();
+});
+
+test("ArrowDown + Enter navigates to the highlighted result", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search" }).click();
+  const { input } = await expectSearchOpen(page);
+  await expect(input).toBeFocused();
+
+  // Suggestions: Trace demo (0), Résumé (1), Contact (2)
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(/\/cv\/$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Résumé" }),
+  ).toBeVisible();
+});
+
+test("Tab cycles focus within the search dialog", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search" }).click();
+  const { dialog } = await expectSearchOpen(page);
+
+  for (let i = 0; i < 6; i += 1) {
+    await page.keyboard.press("Tab");
+    const inside = await page.evaluate(() => {
+      const active = document.activeElement;
+      const panel = document.querySelector(".search-panel");
+      return Boolean(active && panel && panel.contains(active));
+    });
+    expect(inside, `focus should stay in dialog after Tab #${i + 1}`).toBe(
+      true,
+    );
+  }
+
+  await expect(dialog).toBeVisible();
+});
+
+test("short viewport keeps search input and first result visible", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 320 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search" }).click();
+  const { dialog, input } = await expectSearchOpen(page);
+
+  await page.evaluate(() => {
+    const panel = document.querySelector(".search-panel");
+    if (panel instanceof HTMLElement) {
+      panel.style.setProperty("--search-viewport-height", "240px");
+    }
+  });
+
+  await expect(input).toBeVisible();
+  await expect(resultLinks(dialog).nth(0)).toBeVisible();
+});
+
+test("home Search pill meets >= 44x44 target size", async ({ page }) => {
+  await page.goto("/");
+  const searchButton = page.getByRole("button", { name: "Search" });
+  await expect(searchButton).toBeVisible();
+  const box = await searchButton.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.width).toBeGreaterThanOrEqual(44);
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+});

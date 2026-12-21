@@ -46,8 +46,12 @@ jobs:
           test -f out/404.html
           test -f out/projects/index.html
           test -f out/projects/agent-observability/index.html
+          test -f out/projects/princeton/index.html
           test -f out/notes/start-here/index.html
           test -f out/notes/why-averages-hid-the-slow-turn/index.html
+          test -f out/notes/how-we-chose-an-agent-gateway/index.html
+          test -f out/notes/custom-spotify-wrapped/index.html
+          test -f out/projects/agent-gateway/index.html
           test -f out/photos/index.html
           test -f out/contact/index.html
           test -f out/cv/index.html

@@ -36,11 +36,35 @@ export type DocumentSection = {
 
 export type FileFolderId = "featured-work" | "research" | "archive";
 
+export type NoteFolderId = "engineering" | "outside-work";
+
+export type NoteFolderRecord = {
+  readonly id: NoteFolderId;
+  readonly label: string;
+  readonly emptyState: string;
+};
+
 export type DecisionLead = {
   readonly role: string;
   readonly constraint: string;
   readonly decision: string;
   readonly outcome: string;
+};
+
+export type ExternalLink = {
+  readonly label: string;
+  readonly href: string;
+  readonly description?: string;
+};
+
+export type SearchItem = {
+  readonly id: string;
+  readonly type: "app" | "project" | "note" | "photo" | "shortcut" | "contact";
+  readonly title: string;
+  readonly aliases: readonly string[];
+  readonly summary: string;
+  readonly route: string;
+  readonly featuredOrder?: number;
 };
 
 export type DocumentRecord = {
@@ -55,8 +79,14 @@ export type DocumentRecord = {
   readonly sections: readonly DocumentSection[];
   readonly relatedIds: readonly string[];
   readonly folder?: FileFolderId;
+  readonly noteFolder?: NoteFolderId;
+  readonly pinned?: boolean;
+  readonly publishedAt?: string;
+  readonly displayDate?: string;
+  readonly featuredOrder?: number;
   readonly decisionLead?: DecisionLead;
   readonly traceFixtureId?: "agent-request";
+  readonly externalLinks?: readonly ExternalLink[];
 };
 
 export type RouteRecord =

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { barBox } from "@/components/trace/geometry";
+import { SearchTriggerButton } from "@/components/shell/SearchTriggerButton";
 import { apps, shortcuts } from "@/content/apps";
 import { profile } from "@/content/profile";
 import { getDocumentById } from "@/content/routes";
@@ -27,11 +28,12 @@ export function HomeScreen() {
 
       <DesktopStatusBar />
 
-      <main className="home-canvas">
+      <main className="home-canvas" data-home-canvas>
         <div className="home-grid">
           <Link
             className="home-widget home-widget--profile"
             href={startHere?.canonicalPath ?? "/notes/"}
+            data-launch-id="widget-profile"
           >
             <span className="widget-notes-bar" aria-hidden="true" />
             <div className="widget-body">
@@ -48,6 +50,7 @@ export function HomeScreen() {
             <Link
               className="home-widget home-widget--trace"
               href={featuredWork.canonicalPath}
+              data-launch-id="widget-trace"
             >
               <div className="widget-body">
                 <div className="widget-trace-header">
@@ -121,6 +124,7 @@ export function HomeScreen() {
                     className="shortcut-tile"
                     href={shortcut.route}
                     rel="noopener noreferrer"
+                    data-launch-id={`shortcut-${shortcut.id}`}
                   >
                     {content}
                   </a>
@@ -132,6 +136,7 @@ export function HomeScreen() {
                   key={shortcut.id}
                   className="shortcut-tile"
                   href={shortcut.route}
+                  data-launch-id={`shortcut-${shortcut.id}`}
                 >
                   {content}
                 </Link>
@@ -142,9 +147,12 @@ export function HomeScreen() {
       </main>
 
       <footer className="home-bottom-chrome">
-        <Link className="home-pill" href="/overview/">
-          Text view
-        </Link>
+        <div className="home-pill-row">
+          <SearchTriggerButton variant="home-pill" />
+          <Link className="home-pill" href="/overview/">
+            Text view
+          </Link>
+        </div>
 
         <nav className="home-dock" aria-label="Core apps">
           {dockApps.map((app) => (
@@ -153,6 +161,7 @@ export function HomeScreen() {
               className="dock-item"
               href={app.route}
               aria-label={app.label}
+              data-launch-id={`dock-${app.id}`}
             >
               <span className="dock-tooltip" aria-hidden="true">
                 {app.label}
