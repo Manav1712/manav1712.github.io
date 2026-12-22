@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CalculatorWidget } from "@/components/shell/CalculatorWidget";
 import { HomeClockWidget } from "@/components/shell/HomeClockWidget";
 import { HomeNotebookWidget } from "@/components/shell/HomeNotebookWidget";
+import { PhotoBoothWidget } from "@/components/shell/PhotoBoothWidget";
 import { profile } from "@/content/profile";
 
 type HomeTile = {
@@ -47,6 +48,12 @@ const playTiles: readonly HomeTile[] = [
     label: "Calculator",
     href: "/calculator/",
     iconSrc: "/assets/icons/calculator.png",
+  },
+  {
+    id: "photo-booth",
+    label: "Photo Booth",
+    href: "/photo-booth/",
+    iconSrc: "/assets/icons/photos.png",
   },
   {
     id: "notes",
@@ -147,6 +154,7 @@ export function PlayPage() {
           <span className="widget-footer-hint">Start writing</span>
         </div>
       </Link>
+      <PhotoBoothWidget />
       <nav className="home-shortcuts" aria-label="Play shortcuts">
         {playTiles.map((tile) => (
           <ShortcutTile key={tile.id} tile={tile} page="play" />

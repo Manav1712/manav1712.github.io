@@ -198,6 +198,12 @@ function OverviewView() {
             </Link>
             <span className="muted"> — Interactive calculator with keyboard and percentage support.</span>
           </li>
+          <li>
+            <Link className="nav-link" href="/photo-booth/">
+              Photo Booth
+            </Link>
+            <span className="muted"> — Single photo or timed three-shot strip on this device.</span>
+          </li>
         </ul>
 
         <h2>Contact & Résumé</h2>

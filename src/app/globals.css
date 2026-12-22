@@ -242,6 +242,22 @@ a {
   color: var(--color-accent-files);
 }
 
+.widget-eyebrow--photo {
+  color: #f0a3c0;
+}
+
+.widget-notes-bar--photo {
+  background: linear-gradient(90deg, #f0a3c0 0%, #d46a8c 100%);
+}
+
+.widget-footer-hint--photo {
+  color: #f0a3c0;
+}
+
+.home-widget--photo {
+  grid-column: span 2;
+}
+
 .widget-profile-name {
   margin: 0;
   font-size: 22px;

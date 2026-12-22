@@ -244,7 +244,7 @@ test("retained legacy routes survive hard refresh, JS-off reading, and anchor pr
   await context.close();
 });
 
-test("unfinished /photos/ is hidden from Home, dock, Search, Directory, sitemap, and direct URL", async ({
+test("placeholder /photos/ stays hidden while photos search opens Photo Booth", async ({
   page,
   request,
 }) => {
@@ -257,8 +257,8 @@ test("unfinished /photos/ is hidden from Home, dock, Search, Directory, sitemap,
   const dialog = page.getByRole("dialog", { name: "Search" });
   const input = dialog.getByRole("searchbox", { name: "Search ManavOS" });
   await input.fill("photos");
-  await expect(dialog.getByText("No matches")).toBeVisible();
-  await expect(dialog.locator(".search-result-link")).toHaveCount(0);
+  await expect(dialog.locator('a[href="/photo-booth/"]')).toBeVisible();
+  await expect(dialog.locator('a[href="/photos/"]')).toHaveCount(0);
   await page.keyboard.press("Escape");
 
   await page.goto("/overview/");

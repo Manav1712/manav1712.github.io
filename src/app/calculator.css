@@ -239,12 +239,31 @@
   background: #ef8d1e;
 }
 
+@media (max-width: 699px) {
+  .home-page[data-home-page="play"] .home-shortcuts {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 6px;
+  }
+
+  .home-page[data-home-page="play"] .shortcut-label {
+    padding: 1px 1px;
+    font-size: 10px;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    white-space: normal;
+  }
+}
+
 @media (min-width: 700px) {
   .home-widget--calculator {
-    grid-column: span 4;
+    grid-column: span 2;
   }
 
   .home-widget--play-compose {
+    grid-column: span 2;
+  }
+
+  .home-widget--photo {
     grid-column: span 2;
   }
 }
@@ -260,6 +279,17 @@
 }
 
 @media (max-width: 699px) {
+  .home-widget--play-compose,
+  .home-widget--photo {
+    grid-column: span 2;
+    min-height: 0;
+  }
+
+  .home-widget--photo .widget-body {
+    padding: 12px 14px;
+    gap: 4px;
+  }
+
   .home-widget--play-compose {
     min-height: 0;
   }

@@ -144,6 +144,14 @@ export type RouteRecord =
       readonly parentLabel: "Home";
     }
   | {
+      readonly kind: "photo-booth";
+      readonly canonicalPath: "/photo-booth/";
+      readonly title: string;
+      readonly description: string;
+      readonly parentPath: "/";
+      readonly parentLabel: "Home";
+    }
+  | {
       readonly kind: "document";
       readonly canonicalPath: string;
       readonly title: string;

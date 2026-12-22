@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PortfolioPage } from "@/components/PortfolioPage";
-import { allPagePaths, lookupRoute } from "@/content/routes";
+import { allPagePaths, dedicatedPagePaths, lookupRoute } from "@/content/routes";
 import { validateContentManifest } from "@/content/validate";
 
 export const dynamicParams = false;
@@ -11,9 +11,11 @@ type CatchAllParams = {
 
 export function generateStaticParams() {
   validateContentManifest();
-  return allPagePaths.map((pathname) => ({
-    segments: pathname.split("/").filter(Boolean),
-  }));
+  return allPagePaths
+    .filter((pathname) => !dedicatedPagePaths.has(pathname))
+    .map((pathname) => ({
+      segments: pathname.split("/").filter(Boolean),
+    }));
 }
 
 export async function generateMetadata({

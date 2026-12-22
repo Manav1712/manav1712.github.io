@@ -17,6 +17,7 @@ const APP_ALIASES: Record<string, readonly string[]> = {
   notes: ["notes", "note", "new note", "draft", "drafts"],
   calculator: ["calculator", "calc", "math", "percentage"],
   contacts: ["contacts", "contact"],
+  "photo-booth": ["photo booth", "camera", "strip", "photos"],
 };
 
 function buildSearchItems(): readonly SearchItem[] {
