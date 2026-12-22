@@ -29,6 +29,14 @@ export const apps: readonly AppRecord[] = [
     description: "Interactive calculator with keyboard and percentage support.",
   },
   {
+    id: "photo-booth",
+    label: "Photo Booth",
+    icon: "photos",
+    iconSrc: "/assets/icons/photos.png",
+    route: "/photo-booth/",
+    description: "Take a single photo or a timed three-shot strip on this device.",
+  },
+  {
     id: "contacts",
     label: "Contacts",
     icon: "contacts",

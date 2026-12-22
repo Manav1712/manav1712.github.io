@@ -68,6 +68,7 @@ jobs:
           test -f out/notes/custom-spotify-wrapped/index.html
           test -f out/calculator/index.html
           test ! -e out/photos/index.html
+          test -f out/photo-booth/index.html
           test -f out/contact/index.html
           test -f out/cv/index.html
           test -f out/overview/index.html

@@ -333,7 +333,8 @@ function validateSearchIndex(): void {
     { query: "princeton", expectedRoute: "/projects/princeton/" },
     { query: "music", expectedRoute: "/notes/custom-spotify-wrapped/" },
     { query: "email", expectedRoute: "/contact/" },
-    { query: "photos", empty: true },
+    { query: "photos", expectedRoute: "/photo-booth/", expectedTitleIncludes: "photo booth" },
+    { query: "photo booth", expectedRoute: "/photo-booth/", expectedTitleIncludes: "photo booth" },
     { query: "zzzz", empty: true },
   ];
 

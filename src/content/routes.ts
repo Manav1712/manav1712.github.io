@@ -13,6 +13,15 @@ export function normalizePathname(pathname: string): string {
   return withLeading.endsWith("/") ? withLeading : `${withLeading}/`;
 }
 
+export const photoBoothRoute: RouteRecord = {
+  kind: "photo-booth",
+  canonicalPath: "/photo-booth/",
+  title: "Photo Booth",
+  description: "Take a single photo or a timed three-shot strip on this device.",
+  parentPath: "/",
+  parentLabel: "Home",
+};
+
 const staticRoutes: readonly RouteRecord[] = [
   {
     kind: "files-index",
@@ -38,6 +47,7 @@ const staticRoutes: readonly RouteRecord[] = [
     parentPath: "/",
     parentLabel: "Home",
   },
+  photoBoothRoute,
   {
     kind: "contact",
     canonicalPath: "/contact/",
@@ -101,6 +111,9 @@ const documentMap = new Map<string, DocumentRecord>(
 export const allPagePaths: readonly string[] = allRoutes.map(
   (route) => route.canonicalPath,
 );
+
+/** Routes with their own `page.tsx`, omitted from the catch-all export. */
+export const dedicatedPagePaths = new Set<string>([photoBoothRoute.canonicalPath]);
 
 export function getDocumentsByKind(
   kind: DocumentRecord["kind"],
