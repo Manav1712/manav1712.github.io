@@ -121,6 +121,7 @@ test("R2 launch acceptance queries rank expected results and no-match state", as
       href: "/notes/custom-spotify-wrapped/",
     },
     { query: "email", title: "Contact", href: "/contact/" },
+    { query: "books", title: "Books", href: "/books/" },
   ];
 
   for (const item of cases) {

@@ -1,4 +1,5 @@
 import { apps, shortcuts } from "./apps";
+import { BOOK_KIND_LABEL, books } from "./books";
 import { documents } from "./documents";
 import { profile } from "./profile";
 import type { SearchItem } from "./types";
@@ -18,6 +19,7 @@ const APP_ALIASES: Record<string, readonly string[]> = {
   calculator: ["calculator", "calc", "math", "percentage"],
   contacts: ["contacts", "contact"],
   "photo-booth": ["photo booth", "camera", "strip", "photos"],
+  books: ["books", "book", "shelf", "reading", "essays", "papers"],
 };
 
 function buildSearchItems(): readonly SearchItem[] {
@@ -76,6 +78,25 @@ function buildSearchItems(): readonly SearchItem[] {
       summary: doc.summary,
       route: doc.canonicalPath,
       featuredOrder: doc.featuredOrder,
+    });
+  }
+
+  for (const book of books) {
+    const authorParts = book.author.split(/\s+/).filter(Boolean);
+    items.push({
+      id: `book:${book.id}`,
+      type: "book",
+      title: book.title,
+      aliases: [
+        book.author,
+        ...authorParts,
+        BOOK_KIND_LABEL[book.kind].toLowerCase(),
+        book.kind,
+        book.slug,
+      ],
+      summary: `${BOOK_KIND_LABEL[book.kind]} by ${book.author}.`,
+      route: book.canonicalPath,
+      featuredOrder: book.featuredOnHome ? 30 : 40,
     });
   }
 

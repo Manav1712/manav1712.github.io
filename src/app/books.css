@@ -1,0 +1,116 @@
+.books-shelf,
+.books-detail {
+  color: var(--color-text);
+}
+
+.books-controls {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.books-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.books-filter {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.books-filter[aria-pressed="true"] {
+  border-color: #7dcea0;
+  color: #d8f3e4;
+}
+
+.books-search {
+  display: grid;
+  gap: 8px;
+}
+
+.books-search-label {
+  color: var(--color-text-secondary);
+  font-size: 15px;
+}
+
+.books-search input {
+  min-height: 44px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.books-list {
+  margin-top: 24px;
+}
+
+.books-item h2 {
+  margin: 4px 0 8px;
+  font-size: 1.15em;
+}
+
+.books-item-kind {
+  margin: 0;
+}
+
+.books-empty {
+  margin-top: 24px;
+}
+
+.widget-notes-bar--books {
+  background: linear-gradient(90deg, #7dcea0 0%, #3d8f68 100%);
+}
+
+.widget-eyebrow--books,
+.widget-footer-hint--books {
+  color: #7dcea0;
+}
+
+.home-widget--books {
+  grid-column: span 2;
+}
+
+@media (max-width: 699px) {
+  .home-page[data-home-page="desk"] .home-shortcuts {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 6px;
+  }
+
+  .home-page[data-home-page="desk"] .shortcut-label {
+    padding: 1px 1px;
+    font-size: 10px;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 350px) {
+  .home-widget--books {
+    min-height: 0;
+  }
+
+  .home-widget--books .widget-body {
+    padding: 10px 12px;
+    gap: 2px;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 1023px) and (max-height: 520px) {
+  .home-widget--notebook {
+    grid-column: span 2;
+  }
+}

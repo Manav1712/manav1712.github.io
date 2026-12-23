@@ -3,6 +3,7 @@ import { ShellController } from "@/components/shell/ShellController";
 import "./globals.css";
 import "./calculator.css";
 import "./notes.css";
+import "./books.css";
 import "./search.css";
 import "./transitions.css";
 

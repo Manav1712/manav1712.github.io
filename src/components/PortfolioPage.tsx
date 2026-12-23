@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { BooksDetail } from "@/components/apps/BooksDetail";
+import { BooksShelf } from "@/components/apps/BooksShelf";
 import { CalculatorApp } from "@/components/apps/CalculatorApp";
 import { ContactCard } from "@/components/apps/ContactCard";
 import { FilesBrowser } from "@/components/apps/FilesBrowser";
@@ -204,6 +206,12 @@ function OverviewView() {
             </Link>
             <span className="muted"> — Single photo or timed three-shot strip on this device.</span>
           </li>
+          <li>
+            <Link className="nav-link" href="/books/">
+              Books
+            </Link>
+            <span className="muted"> — Personal shelf of books, essays, and papers.</span>
+          </li>
         </ul>
 
         <h2>Contact & Résumé</h2>
@@ -265,6 +273,8 @@ export function PortfolioPage({ record }: { record: RouteRecord }) {
       <AppToolbar record={record} />
       <main className="page-shell">
         {record.kind === "calculator" && <CalculatorApp />}
+        {record.kind === "books-index" && <BooksShelf />}
+        {record.kind === "book" && <BooksDetail book={record.book} />}
         {record.kind === "legacy" && <LegacyPageView page={record.legacy} />}
         {record.kind === "contact" && <ContactCard />}
         {record.kind === "cv" && <CvView />}

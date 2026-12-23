@@ -78,7 +78,13 @@ export const legacyPages: readonly LegacyPageRecord[] = [
         id: "reading",
         heading: "Reading",
         paragraphs: [
-          "A dedicated personal shelf for books, essays, and papers is planned for a post-launch update.",
+          "The personal shelf for books, essays, and papers is on the Books app.",
+        ],
+        internalLinks: [
+          {
+            label: "Open Books",
+            href: "/books/",
+          },
         ],
       },
       {

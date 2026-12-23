@@ -103,6 +103,7 @@ test("core routes remain readable and navigable with JavaScript disabled", async
     },
     { path: "/notes/start-here/", heading: "Start here" },
     { path: "/calculator/", heading: "Calculator" },
+    { path: "/books/", heading: "Books" },
     { path: "/contact/", heading: "Contact" },
     { path: "/cv/", heading: "Résumé" },
     { path: "/overview/", heading: "Text view" },
