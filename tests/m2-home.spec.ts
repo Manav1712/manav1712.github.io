@@ -64,6 +64,10 @@ test("Desk renders clock, notebook, shortcuts, Directory, and a 4-icon dock", as
   await expect(notebook).toHaveAttribute("href", "/notes/");
   await expect(notebook).toContainText("Start here");
 
+  const booksWidget = page.locator('[data-launch-id="widget-desk-books"]');
+  await expect(booksWidget).toBeVisible();
+  await expect(booksWidget).toHaveAttribute("data-home-page", "desk");
+
   const deskShortcuts = page.getByRole("navigation", { name: "Desk shortcuts" });
   await expect(deskShortcuts.getByRole("link", { name: "Files" })).toHaveAttribute(
     "href",
@@ -80,6 +84,10 @@ test("Desk renders clock, notebook, shortcuts, Directory, and a 4-icon dock", as
   const github = deskShortcuts.getByRole("link", { name: "GitHub" });
   await expect(github).toHaveAttribute("href", "https://github.com/Manav1712");
   await expect(github).toHaveAttribute("rel", /noopener/);
+  await expect(deskShortcuts.getByRole("link", { name: "Books" })).toHaveAttribute(
+    "href",
+    "/books/",
+  );
 
   await expect(page.getByRole("link", { name: "Directory" })).toHaveAttribute(
     "href",
@@ -182,6 +190,7 @@ test("Desk and Play stay usable across viewports without overflow or moving the 
     await expectInteractiveTargets(page, `${vp.name} Desk`);
     await expect(page.locator(".home-widget--clock")).toBeVisible();
     await expect(page.locator(".home-widget--notebook")).toBeVisible();
+    await expect(page.locator(".home-widget--books")).toBeVisible();
 
     const clockBox = await page.locator(".home-widget--clock").boundingBox();
     const notebookBox = await page.locator(".home-widget--notebook").boundingBox();
@@ -273,10 +282,12 @@ test("keyboard tab order and dock tooltips work cleanly", async ({ page }) => {
 
   const expectedHrefs = [
     "/notes/",
+    "/books/",
     "/projects/",
     "/contact/",
     "/cv/",
     "https://github.com/Manav1712",
+    "/books/",
     "/calculator/",
     "/notes/?compose=1",
     "/photo-booth/",

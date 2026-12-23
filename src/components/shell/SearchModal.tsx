@@ -22,6 +22,7 @@ const KIND_LABEL: Record<SearchItem["type"], string> = {
   note: "Note",
   shortcut: "Shortcut",
   contact: "Contact",
+  book: "Book",
 };
 
 export type SearchModalProps = {

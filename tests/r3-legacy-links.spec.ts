@@ -26,6 +26,11 @@ const CANONICAL_LAUNCH_ROUTES: ReadonlyArray<{
     heading: "Calculator",
   },
   {
+    path: "/books/",
+    canonical: `${SITE_ORIGIN}/books/`,
+    heading: "Books",
+  },
+  {
     path: "/projects/",
     canonical: `${SITE_ORIGIN}/projects/`,
     heading: "Files",
@@ -225,6 +230,9 @@ test("retained legacy routes survive hard refresh, JS-off reading, and anchor pr
 
   await page.goto("/outside-work/");
   await expect(page.locator("#reading")).toBeVisible();
+  await expect(
+    page.locator("#reading").getByRole("link", { name: "Open Books" }),
+  ).toHaveAttribute("href", "/books/");
   await expect(page.locator("#listening")).toBeVisible();
   await expect(page.locator("#photos")).toBeVisible();
 
@@ -299,6 +307,7 @@ test("retired Jekyll template routes return 404 and robots.txt + sitemap.xml are
   expect(sitemapXml).toContain(`<loc>${SITE_ORIGIN}/</loc>`);
   expect(sitemapXml).toContain(`<loc>${SITE_ORIGIN}/notes/</loc>`);
   expect(sitemapXml).toContain(`<loc>${SITE_ORIGIN}/calculator/</loc>`);
+  expect(sitemapXml).toContain(`<loc>${SITE_ORIGIN}/books/</loc>`);
   expect(sitemapXml).toContain(`<loc>${SITE_ORIGIN}/projects/princeton/</loc>`);
   expect(sitemapXml).toContain(`<loc>${SITE_ORIGIN}/experience/</loc>`);
   expect(sitemapXml).toContain(`<loc>${SITE_ORIGIN}/outside-work/</loc>`);
@@ -314,7 +323,7 @@ test("retired Jekyll template routes return 404 and robots.txt + sitemap.xml are
 test("public production copy contains no Lorem ipsum placeholder text", async ({
   page,
 }) => {
-  for (const path of ["/notes/start-here/", "/overview/", "/experience/", "/outside-work/"]) {
+  for (const path of ["/notes/start-here/", "/overview/", "/experience/", "/outside-work/", "/books/"]) {
     await page.goto(path);
     const bodyText = await page.locator("body").innerText();
     expect(bodyText.toLowerCase()).not.toContain("lorem ipsum");

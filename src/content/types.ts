@@ -87,9 +87,24 @@ export type LegacyPageRecord = {
   readonly relatedLinks?: readonly InternalLink[];
 };
 
+export type BookKind = "book" | "essay" | "paper";
+
+export type BookRecord = {
+  readonly id: string;
+  readonly slug: string;
+  readonly kind: BookKind;
+  readonly title: string;
+  readonly author: string;
+  readonly sourceUrl: string;
+  readonly sourceLabel: string;
+  readonly note?: string;
+  readonly canonicalPath: string;
+  readonly featuredOnHome?: boolean;
+};
+
 export type SearchItem = {
   readonly id: string;
-  readonly type: "app" | "project" | "note" | "shortcut" | "contact";
+  readonly type: "app" | "project" | "note" | "shortcut" | "contact" | "book";
   readonly title: string;
   readonly aliases: readonly string[];
   readonly summary: string;
@@ -150,6 +165,23 @@ export type RouteRecord =
       readonly description: string;
       readonly parentPath: "/";
       readonly parentLabel: "Home";
+    }
+  | {
+      readonly kind: "books-index";
+      readonly canonicalPath: "/books/";
+      readonly title: string;
+      readonly description: string;
+      readonly parentPath: "/";
+      readonly parentLabel: "Home";
+    }
+  | {
+      readonly kind: "book";
+      readonly canonicalPath: string;
+      readonly title: string;
+      readonly description: string;
+      readonly parentPath: "/books/";
+      readonly parentLabel: "Books";
+      readonly book: BookRecord;
     }
   | {
       readonly kind: "document";

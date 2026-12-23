@@ -1,12 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { apps, shortcuts } from "./apps";
+import { books, getFeaturedBook } from "./books";
 import { documents } from "./documents";
 import { isFileFolderId, isNoteFolderId } from "./folders";
 import { legacyPages } from "./legacy";
 import { profile } from "./profile";
 import { allRoutes, getDocumentById, hasRoute } from "./routes";
 import { normalizeSearchText, rankSearchItems, searchItems } from "./search";
+import type { BookKind } from "./types";
 
 const REQUIRED_WALLPAPERS = [
   "/assets/wallpaper-landscape.webp",
@@ -17,6 +19,8 @@ const HIDDEN_UNFINISHED_ROUTES = new Set<string>(["/photos/"]);
 const LOREM_IPSUM_PATTERN = /\blorem\s+ipsum\b/i;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const BOOK_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const BOOK_KINDS = new Set<BookKind>(["book", "essay", "paper"]);
 
 function assertNoLoremIpsum(value: string, context: string): void {
   if (LOREM_IPSUM_PATTERN.test(value)) {
@@ -176,6 +180,7 @@ export function validateContentManifest(): void {
   }
 
   validateLegacyPages();
+  validateBooks();
 
   const princeton = documents.find((doc) => doc.id === "princeton");
   if (!princeton || princeton.folder !== "research") {
@@ -196,6 +201,73 @@ export function validateContentManifest(): void {
   );
   if (!fs.existsSync(resumeFile)) {
     throw new Error(`Missing required résumé PDF at ${resumeFile}`);
+  }
+}
+
+function validateBooks(): void {
+  const seenIds = new Set<string>();
+  const seenSlugs = new Set<string>();
+  const featured = books.filter((book) => book.featuredOnHome);
+
+  if (books.length === 0) {
+    if (featured.length !== 0) {
+      throw new Error("Empty Books shelf cannot mark a Home-featured item");
+    }
+  } else if (featured.length !== 1) {
+    throw new Error("Books shelf must mark exactly one Home-featured item");
+  }
+
+  if (books.length > 0 && !getFeaturedBook()) {
+    throw new Error("Books shelf is missing the Home-featured item");
+  }
+
+  for (const book of books) {
+    if (!book.id.trim()) {
+      throw new Error("Book record is missing an id");
+    }
+    if (seenIds.has(book.id)) {
+      throw new Error(`Duplicate book id: ${book.id}`);
+    }
+    seenIds.add(book.id);
+
+    if (!BOOK_SLUG.test(book.slug)) {
+      throw new Error(`Book "${book.id}" slug must be lowercase kebab-case`);
+    }
+    if (seenSlugs.has(book.slug)) {
+      throw new Error(`Duplicate book slug: ${book.slug}`);
+    }
+    seenSlugs.add(book.slug);
+
+    if (!BOOK_KINDS.has(book.kind)) {
+      throw new Error(`Book "${book.id}" kind must be book, essay, or paper`);
+    }
+    if (!book.title.trim() || !book.author.trim()) {
+      throw new Error(`Book "${book.id}" must have a non-empty title and author`);
+    }
+    if (!book.sourceLabel.trim()) {
+      throw new Error(`Book "${book.id}" must have a source label`);
+    }
+    if (!book.sourceUrl.startsWith("https://")) {
+      throw new Error(`Book "${book.id}" source URL must use https://`);
+    }
+    if (book.canonicalPath !== `/books/${book.slug}/`) {
+      throw new Error(
+        `Book "${book.id}" canonicalPath must be /books/${book.slug}/`,
+      );
+    }
+    if (!hasRoute(book.canonicalPath)) {
+      throw new Error(`Book "${book.id}" is missing route ${book.canonicalPath}`);
+    }
+
+    assertNoLoremIpsum(book.title, `book "${book.id}" title`);
+    assertNoLoremIpsum(book.author, `book "${book.id}" author`);
+    assertNoLoremIpsum(book.sourceLabel, `book "${book.id}" source label`);
+    if (book.note) {
+      if (!book.note.trim()) {
+        throw new Error(`Book "${book.id}" note must be omitted or non-empty`);
+      }
+      assertNoLoremIpsum(book.note, `book "${book.id}" note`);
+    }
   }
 }
 
@@ -307,6 +379,7 @@ function validateSearchIndex(): void {
     "princeton",
     "music",
     "email",
+    "books",
   ];
   const allAliases = new Set(
     searchItems.flatMap((item) =>
@@ -335,8 +408,17 @@ function validateSearchIndex(): void {
     { query: "email", expectedRoute: "/contact/" },
     { query: "photos", expectedRoute: "/photo-booth/", expectedTitleIncludes: "photo booth" },
     { query: "photo booth", expectedRoute: "/photo-booth/", expectedTitleIncludes: "photo booth" },
+    { query: "books", expectedRoute: "/books/", expectedTitleIncludes: "books" },
     { query: "zzzz", empty: true },
   ];
+
+  const featuredBook = getFeaturedBook();
+  if (featuredBook) {
+    expectations.push({
+      query: featuredBook.author,
+      expectedRoute: featuredBook.canonicalPath,
+    });
+  }
 
   for (const expectation of expectations) {
     const ranked = rankSearchItems(expectation.query);

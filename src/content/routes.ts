@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
+import { books } from "./books";
 import { documents } from "./documents";
 import { legacyPages } from "./legacy";
 import { profile } from "./profile";
-import type { DocumentRecord, RouteRecord } from "./types";
+import type { BookRecord, DocumentRecord, RouteRecord } from "./types";
 
 export function normalizePathname(pathname: string): string {
   const trimmed = pathname.trim();
@@ -49,6 +50,14 @@ const staticRoutes: readonly RouteRecord[] = [
   },
   photoBoothRoute,
   {
+    kind: "books-index",
+    canonicalPath: "/books/",
+    title: "Books",
+    description: "Personal shelf of books, essays, and papers.",
+    parentPath: "/",
+    parentLabel: "Home",
+  },
+  {
     kind: "contact",
     canonicalPath: "/contact/",
     title: "Contact",
@@ -74,6 +83,16 @@ const staticRoutes: readonly RouteRecord[] = [
   },
 ];
 
+const bookRoutes: readonly RouteRecord[] = books.map((book) => ({
+  kind: "book",
+  canonicalPath: book.canonicalPath,
+  title: book.title,
+  description: `${book.title} by ${book.author}.`,
+  parentPath: "/books/",
+  parentLabel: "Books",
+  book,
+}));
+
 const documentRoutes: readonly RouteRecord[] = documents.map((document) => ({
   kind: "document",
   canonicalPath: document.canonicalPath,
@@ -96,6 +115,7 @@ const legacyRoutes: readonly RouteRecord[] = legacyPages.map((legacy) => ({
 
 export const allRoutes: readonly RouteRecord[] = [
   ...staticRoutes,
+  ...bookRoutes,
   ...documentRoutes,
   ...legacyRoutes,
 ];
@@ -107,6 +127,8 @@ const routeMap = new Map<string, RouteRecord>(
 const documentMap = new Map<string, DocumentRecord>(
   documents.map((doc) => [doc.id, doc]),
 );
+
+const bookMap = new Map<string, BookRecord>(books.map((book) => [book.id, book]));
 
 export const allPagePaths: readonly string[] = allRoutes.map(
   (route) => route.canonicalPath,
@@ -123,6 +145,10 @@ export function getDocumentsByKind(
 
 export function getDocumentById(id: string): DocumentRecord | undefined {
   return documentMap.get(id);
+}
+
+export function getBookById(id: string): BookRecord | undefined {
+  return bookMap.get(id);
 }
 
 export function getRelatedDocuments(

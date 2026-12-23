@@ -37,6 +37,14 @@ export const apps: readonly AppRecord[] = [
     description: "Take a single photo or a timed three-shot strip on this device.",
   },
   {
+    id: "books",
+    label: "Books",
+    icon: "books",
+    iconSrc: "/assets/icons/books.png",
+    route: "/books/",
+    description: "Personal shelf of books, essays, and papers.",
+  },
+  {
     id: "contacts",
     label: "Contacts",
     icon: "contacts",

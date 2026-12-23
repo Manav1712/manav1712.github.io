@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BooksWidget } from "@/components/shell/BooksWidget";
 import { CalculatorWidget } from "@/components/shell/CalculatorWidget";
 import { HomeClockWidget } from "@/components/shell/HomeClockWidget";
 import { HomeNotebookWidget } from "@/components/shell/HomeNotebookWidget";
@@ -39,6 +40,12 @@ const deskTiles: readonly HomeTile[] = [
     href: profile.githubUrl,
     iconSrc: "/assets/icons/github.png",
     external: true,
+  },
+  {
+    id: "books",
+    label: "Books",
+    href: "/books/",
+    iconSrc: "/assets/icons/books.png",
   },
 ];
 
@@ -128,6 +135,7 @@ export function DeskPage() {
     <div className="home-grid">
       <HomeClockWidget />
       <HomeNotebookWidget />
+      <BooksWidget />
       <nav className="home-shortcuts" aria-label="Desk shortcuts">
         {deskTiles.map((tile) => (
           <ShortcutTile key={tile.id} tile={tile} page="desk" />
