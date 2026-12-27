@@ -37,6 +37,15 @@ export const apps: readonly AppRecord[] = [
     description: "Take a single photo or a timed three-shot strip on this device.",
   },
   {
+    id: "neural-lab",
+    label: "Neural Lab",
+    icon: "neural-lab",
+    iconSrc: "/assets/icons/neural-lab.png",
+    route: "/neural-lab/",
+    description:
+      "Train a linear classifier or a small hidden-layer network on labeled 2D points.",
+  },
+  {
     id: "books",
     label: "Books",
     icon: "books",

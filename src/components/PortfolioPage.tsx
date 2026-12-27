@@ -207,6 +207,12 @@ function OverviewView() {
             <span className="muted"> — Single photo or timed three-shot strip on this device.</span>
           </li>
           <li>
+            <Link className="nav-link" href="/neural-lab/">
+              Neural Lab
+            </Link>
+            <span className="muted"> — Train a linear model or a small hidden-layer network.</span>
+          </li>
+          <li>
             <Link className="nav-link" href="/books/">
               Books
             </Link>

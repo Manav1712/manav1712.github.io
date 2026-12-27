@@ -19,6 +19,7 @@ const APP_ALIASES: Record<string, readonly string[]> = {
   calculator: ["calculator", "calc", "math", "percentage"],
   contacts: ["contacts", "contact"],
   "photo-booth": ["photo booth", "camera", "strip", "photos"],
+  "neural-lab": ["neural lab", "neural network", "neural", "train"],
   books: ["books", "book", "shelf", "reading", "essays", "papers"],
 };
 

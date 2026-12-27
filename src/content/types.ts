@@ -167,6 +167,14 @@ export type RouteRecord =
       readonly parentLabel: "Home";
     }
   | {
+      readonly kind: "neural-lab";
+      readonly canonicalPath: "/neural-lab/";
+      readonly title: string;
+      readonly description: string;
+      readonly parentPath: "/";
+      readonly parentLabel: "Home";
+    }
+  | {
       readonly kind: "books-index";
       readonly canonicalPath: "/books/";
       readonly title: string;

@@ -31,6 +31,11 @@ const CANONICAL_LAUNCH_ROUTES: ReadonlyArray<{
     heading: "Books",
   },
   {
+    path: "/neural-lab/",
+    canonical: `${SITE_ORIGIN}/neural-lab/`,
+    heading: "Neural Lab",
+  },
+  {
     path: "/projects/",
     canonical: `${SITE_ORIGIN}/projects/`,
     heading: "Files",
@@ -308,6 +313,7 @@ test("retired Jekyll template routes return 404 and robots.txt + sitemap.xml are
   expect(sitemapXml).toContain(`<loc>${SITE_ORIGIN}/notes/</loc>`);
   expect(sitemapXml).toContain(`<loc>${SITE_ORIGIN}/calculator/</loc>`);
   expect(sitemapXml).toContain(`<loc>${SITE_ORIGIN}/books/</loc>`);
+  expect(sitemapXml).toContain(`<loc>${SITE_ORIGIN}/neural-lab/</loc>`);
   expect(sitemapXml).toContain(`<loc>${SITE_ORIGIN}/projects/princeton/</loc>`);
   expect(sitemapXml).toContain(`<loc>${SITE_ORIGIN}/experience/</loc>`);
   expect(sitemapXml).toContain(`<loc>${SITE_ORIGIN}/outside-work/</loc>`);

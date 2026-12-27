@@ -258,6 +258,31 @@ a {
   grid-column: span 2;
 }
 
+.widget-eyebrow--neural,
+.widget-footer-hint--neural {
+  color: #7dcea0;
+}
+
+.widget-notes-bar--neural {
+  background: linear-gradient(90deg, #7dcea0 0%, #3d8f78 100%);
+}
+
+.home-widget--neural {
+  grid-column: span 2;
+}
+
+@media (max-width: 699px) {
+  .home-widget--neural {
+    grid-column: span 2;
+    min-height: 0;
+  }
+
+  .home-widget--neural .widget-body {
+    padding: 12px 14px;
+    gap: 4px;
+  }
+}
+
 .widget-profile-name {
   margin: 0;
   font-size: 22px;
@@ -732,6 +757,19 @@ button.home-pill {
 }
 
 /* Shallow viewport heights (< 520px): compact dock + normal vertical scroll */
+@media (max-height: 520px) and (min-width: 700px) {
+  .home-grid--play {
+    --home-grid-cols: 8;
+  }
+
+  .home-grid--play .home-widget--calculator,
+  .home-grid--play .home-widget--play-compose,
+  .home-grid--play .home-widget--photo,
+  .home-grid--play .home-widget--neural {
+    grid-column: span 2;
+  }
+}
+
 @media (max-height: 520px) {
   :root {
     --widget-min-height: 124px;
