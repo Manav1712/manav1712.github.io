@@ -10,9 +10,8 @@ ManavOS (`https://manav1712.github.io`) is a personal, explorable iPad/iPhone-in
 ## Current Repository State (Snapshot — See `07-milestones.md` for Full Audit)
 
 - **Stack:** Repo-root Next.js `16.4.6` (App Router, `output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`), React `19.3.0`, TypeScript `5`, plain CSS with custom properties, `motion` `^14.14.0`, Playwright `^1.65.1`, ESLint `9`, Node `22` (`.nvmrc`). Static export writes to `./out`.
-- **Live on `master` (`010fe3f`):** R1–R3 launch, R4 Photo Booth, R5 Books, and R6 Neural Lab. `/photos/` is hidden. The Books shelf is still empty until Manav supplies real items. See `docs/07-milestones.md`.
-- **R7 Arcade (`preview verified`, not merged):** `/arcade/` Ridge Run, Play widget and shortcut, Search, and Directory. Keyboard and touch controls, pause, retry, and Play Again. Not `shipped publicly`.
-- **Résumé PDF:** `public/assets/resume.pdf` is still the 901-byte placeholder. Manav deferred replacing it. Live `/assets/resume.pdf` returns `200` and `Content-Type: application/pdf`.
+- **Live on `master` (`5fcaed2`):** R1–R3 launch, R4 Photo Booth, R5 Books, R6 Neural Lab, and R7 Arcade. `/photos/` is hidden. Neural Lab and Arcade are `shipped publicly` after the 2026-12-29 live hard-refresh. See `docs/07-milestones.md`.
+- **Open gates:** R4 still needs a physical iPhone HTTPS log before `shipped publicly`. The Books shelf is still empty until Manav supplies real items. `public/assets/resume.pdf` is still the 901-byte placeholder. Manav deferred replacing it. Live `/assets/resume.pdf` returns `200` and `Content-Type: application/pdf`.
 - **Live site & rollback:** https://manav1712.github.io serves the GitHub Actions deployment. Pages `build_type` is `workflow`. To roll back, set Settings → Pages → Source to the `gh-pages` branch (`8aacde2`). That rollback was not rehearsed against production.
 - **Note on root README:** This checkout keeps its documentation index here in `docs/README.md` (there is no root `README.md`).
 - **Private design references:** `/references/` is gitignored so local OS captures are never committed.
