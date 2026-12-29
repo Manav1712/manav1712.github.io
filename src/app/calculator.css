@@ -240,9 +240,17 @@
 }
 
 @media (max-width: 699px) {
+  .home-grid--play {
+    --home-grid-cols: 6;
+  }
+
+  .home-grid--play .home-widget--calculator {
+    grid-column: span 6;
+  }
+
   .home-page[data-home-page="play"] .home-shortcuts {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    column-gap: 6px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: 4px;
   }
 
   .home-page[data-home-page="play"] .shortcut-label {

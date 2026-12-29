@@ -159,6 +159,10 @@ test("Play page exposes working Calculator widget, New note shortcut, and app ti
     "href",
     "/calculator/",
   );
+  await expect(playShortcuts.getByRole("link", { name: "Neural Lab" })).toHaveAttribute(
+    "href",
+    "/neural-lab/",
+  );
   await expect(playShortcuts.getByRole("link", { name: "Notes" })).toHaveAttribute(
     "href",
     "/notes/",
@@ -291,8 +295,10 @@ test("keyboard tab order and dock tooltips work cleanly", async ({ page }) => {
     "/calculator/",
     "/notes/?compose=1",
     "/photo-booth/",
+    "/neural-lab/",
     "/calculator/",
     "/photo-booth/",
+    "/neural-lab/",
     "/notes/",
     "/projects/",
     "/contact/",

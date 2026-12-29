@@ -140,7 +140,10 @@ export const legacyPages: readonly LegacyPageRecord[] = [
         description: "Live interactive TensorFlow.js demo.",
       },
     ],
-    relatedLinks: [{ label: "Browse Files", href: "/projects/" }],
+    relatedLinks: [
+      { label: "Open Neural Lab", href: "/neural-lab/" },
+      { label: "Browse Files", href: "/projects/" },
+    ],
   },
   {
     id: "legacy-project-2",

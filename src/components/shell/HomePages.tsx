@@ -4,6 +4,7 @@ import { BooksWidget } from "@/components/shell/BooksWidget";
 import { CalculatorWidget } from "@/components/shell/CalculatorWidget";
 import { HomeClockWidget } from "@/components/shell/HomeClockWidget";
 import { HomeNotebookWidget } from "@/components/shell/HomeNotebookWidget";
+import { NeuralLabWidget } from "@/components/shell/NeuralLabWidget";
 import { PhotoBoothWidget } from "@/components/shell/PhotoBoothWidget";
 import { profile } from "@/content/profile";
 
@@ -61,6 +62,12 @@ const playTiles: readonly HomeTile[] = [
     label: "Photo Booth",
     href: "/photo-booth/",
     iconSrc: "/assets/icons/photos.png",
+  },
+  {
+    id: "neural-lab",
+    label: "Neural Lab",
+    href: "/neural-lab/",
+    iconSrc: "/assets/icons/neural-lab.png",
   },
   {
     id: "notes",
@@ -147,7 +154,7 @@ export function DeskPage() {
 
 export function PlayPage() {
   return (
-    <div className="home-grid">
+    <div className="home-grid home-grid--play">
       <CalculatorWidget />
       <Link
         className="home-widget home-widget--notes home-widget--play-compose"
@@ -163,6 +170,7 @@ export function PlayPage() {
         </div>
       </Link>
       <PhotoBoothWidget />
+      <NeuralLabWidget />
       <nav className="home-shortcuts" aria-label="Play shortcuts">
         {playTiles.map((tile) => (
           <ShortcutTile key={tile.id} tile={tile} page="play" />

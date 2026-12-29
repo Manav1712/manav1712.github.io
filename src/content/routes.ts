@@ -23,6 +23,16 @@ export const photoBoothRoute: RouteRecord = {
   parentLabel: "Home",
 };
 
+export const neuralLabRoute: RouteRecord = {
+  kind: "neural-lab",
+  canonicalPath: "/neural-lab/",
+  title: "Neural Lab",
+  description:
+    "Train a linear classifier or a small hidden-layer network on labeled 2D points.",
+  parentPath: "/",
+  parentLabel: "Home",
+};
+
 const staticRoutes: readonly RouteRecord[] = [
   {
     kind: "files-index",
@@ -49,6 +59,7 @@ const staticRoutes: readonly RouteRecord[] = [
     parentLabel: "Home",
   },
   photoBoothRoute,
+  neuralLabRoute,
   {
     kind: "books-index",
     canonicalPath: "/books/",
@@ -135,7 +146,10 @@ export const allPagePaths: readonly string[] = allRoutes.map(
 );
 
 /** Routes with their own `page.tsx`, omitted from the catch-all export. */
-export const dedicatedPagePaths = new Set<string>([photoBoothRoute.canonicalPath]);
+export const dedicatedPagePaths = new Set<string>([
+  photoBoothRoute.canonicalPath,
+  neuralLabRoute.canonicalPath,
+]);
 
 export function getDocumentsByKind(
   kind: DocumentRecord["kind"],

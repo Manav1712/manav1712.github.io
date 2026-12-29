@@ -380,6 +380,7 @@ function validateSearchIndex(): void {
     "music",
     "email",
     "books",
+    "neural lab",
   ];
   const allAliases = new Set(
     searchItems.flatMap((item) =>
@@ -409,6 +410,8 @@ function validateSearchIndex(): void {
     { query: "photos", expectedRoute: "/photo-booth/", expectedTitleIncludes: "photo booth" },
     { query: "photo booth", expectedRoute: "/photo-booth/", expectedTitleIncludes: "photo booth" },
     { query: "books", expectedRoute: "/books/", expectedTitleIncludes: "books" },
+    { query: "neural lab", expectedRoute: "/neural-lab/", expectedTitleIncludes: "neural lab" },
+    { query: "neural network", expectedRoute: "/neural-lab/", expectedTitleIncludes: "neural lab" },
     { query: "zzzz", empty: true },
   ];
 
