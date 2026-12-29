@@ -33,6 +33,15 @@ export const neuralLabRoute: RouteRecord = {
   parentLabel: "Home",
 };
 
+export const arcadeRoute: RouteRecord = {
+  kind: "arcade",
+  canonicalPath: "/arcade/",
+  title: "Arcade",
+  description: "Play Ridge Run, a short original platformer, on this device.",
+  parentPath: "/",
+  parentLabel: "Home",
+};
+
 const staticRoutes: readonly RouteRecord[] = [
   {
     kind: "files-index",
@@ -60,6 +69,7 @@ const staticRoutes: readonly RouteRecord[] = [
   },
   photoBoothRoute,
   neuralLabRoute,
+  arcadeRoute,
   {
     kind: "books-index",
     canonicalPath: "/books/",
@@ -149,6 +159,7 @@ export const allPagePaths: readonly string[] = allRoutes.map(
 export const dedicatedPagePaths = new Set<string>([
   photoBoothRoute.canonicalPath,
   neuralLabRoute.canonicalPath,
+  arcadeRoute.canonicalPath,
 ]);
 
 export function getDocumentsByKind(

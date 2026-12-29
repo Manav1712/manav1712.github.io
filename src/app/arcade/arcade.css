@@ -1,0 +1,45 @@
+.arcade-app {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+  justify-items: start;
+}
+
+.arcade-status {
+  margin: 0;
+}
+
+.arcade-canvas {
+  display: block;
+  width: min(100%, 640px);
+  height: auto;
+  image-rendering: pixelated;
+  border-radius: 18px;
+  background: #7eb6d9;
+  touch-action: none;
+}
+
+.arcade-actions,
+.arcade-touch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.arcade-app button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.arcade-touch button {
+  min-width: 72px;
+}
+

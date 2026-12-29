@@ -4,6 +4,7 @@ import { BooksWidget } from "@/components/shell/BooksWidget";
 import { CalculatorWidget } from "@/components/shell/CalculatorWidget";
 import { HomeClockWidget } from "@/components/shell/HomeClockWidget";
 import { HomeNotebookWidget } from "@/components/shell/HomeNotebookWidget";
+import { ArcadeWidget } from "@/components/shell/ArcadeWidget";
 import { NeuralLabWidget } from "@/components/shell/NeuralLabWidget";
 import { PhotoBoothWidget } from "@/components/shell/PhotoBoothWidget";
 import { profile } from "@/content/profile";
@@ -68,6 +69,12 @@ const playTiles: readonly HomeTile[] = [
     label: "Neural Lab",
     href: "/neural-lab/",
     iconSrc: "/assets/icons/neural-lab.png",
+  },
+  {
+    id: "arcade",
+    label: "Arcade",
+    href: "/arcade/",
+    iconSrc: "/assets/icons/arcade.png",
   },
   {
     id: "notes",
@@ -156,21 +163,24 @@ export function PlayPage() {
   return (
     <div className="home-grid home-grid--play">
       <CalculatorWidget />
-      <Link
-        className="home-widget home-widget--notes home-widget--play-compose"
-        href="/notes/?compose=1"
-        data-launch-id="widget-play-new-note"
-        data-home-page="play"
-      >
-        <span className="widget-notes-bar" aria-hidden="true" />
-        <div className="widget-body">
-          <span className="widget-eyebrow widget-eyebrow--notes">Notes</span>
-          <h2 className="widget-play-title">New note</h2>
-          <span className="widget-footer-hint">Start writing</span>
-        </div>
-      </Link>
-      <PhotoBoothWidget />
-      <NeuralLabWidget />
+      <div className="home-play-apps">
+        <Link
+          className="home-widget home-widget--notes home-widget--play-compose"
+          href="/notes/?compose=1"
+          data-launch-id="widget-play-new-note"
+          data-home-page="play"
+        >
+          <span className="widget-notes-bar" aria-hidden="true" />
+          <div className="widget-body">
+            <span className="widget-eyebrow widget-eyebrow--notes">Notes</span>
+            <h2 className="widget-play-title">New note</h2>
+            <span className="widget-footer-hint">Start writing</span>
+          </div>
+        </Link>
+        <PhotoBoothWidget />
+        <NeuralLabWidget />
+        <ArcadeWidget />
+      </div>
       <nav className="home-shortcuts" aria-label="Play shortcuts">
         {playTiles.map((tile) => (
           <ShortcutTile key={tile.id} tile={tile} page="play" />

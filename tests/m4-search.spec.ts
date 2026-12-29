@@ -123,6 +123,7 @@ test("R2 launch acceptance queries rank expected results and no-match state", as
     { query: "email", title: "Contact", href: "/contact/" },
     { query: "books", title: "Books", href: "/books/" },
     { query: "neural lab", title: "Neural Lab", href: "/neural-lab/" },
+    { query: "arcade", title: "Arcade", href: "/arcade/" },
   ];
 
   for (const item of cases) {

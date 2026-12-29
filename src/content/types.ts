@@ -175,6 +175,14 @@ export type RouteRecord =
       readonly parentLabel: "Home";
     }
   | {
+      readonly kind: "arcade";
+      readonly canonicalPath: "/arcade/";
+      readonly title: string;
+      readonly description: string;
+      readonly parentPath: "/";
+      readonly parentLabel: "Home";
+    }
+  | {
       readonly kind: "books-index";
       readonly canonicalPath: "/books/";
       readonly title: string;

@@ -271,6 +271,23 @@ a {
   grid-column: span 2;
 }
 
+.widget-eyebrow--arcade,
+.widget-footer-hint--arcade {
+  color: #f0b45a;
+}
+
+.widget-notes-bar--arcade {
+  background: linear-gradient(90deg, #f0b45a 0%, #c46b2c 100%);
+}
+
+.home-widget--arcade {
+  grid-column: span 2;
+}
+
+.home-play-apps {
+  display: contents;
+}
+
 @media (max-width: 699px) {
   .home-widget--neural {
     grid-column: span 2;
@@ -280,6 +297,40 @@ a {
   .home-widget--neural .widget-body {
     padding: 12px 14px;
     gap: 4px;
+  }
+
+  .home-play-apps {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--home-gap-x);
+  }
+
+  .home-play-apps .home-widget {
+    grid-column: auto;
+    min-height: 0;
+  }
+
+  .home-play-apps .widget-body {
+    padding: 6px 4px;
+    gap: 2px;
+  }
+
+  .home-play-apps .widget-notes-bar {
+    display: none;
+  }
+
+  .home-play-apps .widget-play-title {
+    font-size: 12px;
+    line-height: 1.15;
+  }
+
+  .home-play-apps .widget-footer-hint {
+    display: none;
+  }
+
+  .home-play-apps .widget-eyebrow {
+    font-size: 10px;
   }
 }
 
@@ -765,8 +816,21 @@ button.home-pill {
   .home-grid--play .home-widget--calculator,
   .home-grid--play .home-widget--play-compose,
   .home-grid--play .home-widget--photo,
-  .home-grid--play .home-widget--neural {
+  .home-grid--play .home-widget--neural,
+  .home-grid--play .home-widget--arcade {
     grid-column: span 2;
+  }
+
+  .home-play-apps {
+    display: grid;
+    grid-column: span 6;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--home-gap-x);
+  }
+
+  .home-play-apps .home-widget {
+    grid-column: auto;
+    min-height: 0;
   }
 }
 
