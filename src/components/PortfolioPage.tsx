@@ -213,6 +213,12 @@ function OverviewView() {
             <span className="muted"> — Train a linear model or a small hidden-layer network.</span>
           </li>
           <li>
+            <Link className="nav-link" href="/arcade/">
+              Arcade
+            </Link>
+            <span className="muted"> — Play Ridge Run, a short original platformer.</span>
+          </li>
+          <li>
             <Link className="nav-link" href="/books/">
               Books
             </Link>

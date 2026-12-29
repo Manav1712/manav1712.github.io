@@ -46,6 +46,14 @@ export const apps: readonly AppRecord[] = [
       "Train a linear classifier or a small hidden-layer network on labeled 2D points.",
   },
   {
+    id: "arcade",
+    label: "Arcade",
+    icon: "arcade",
+    iconSrc: "/assets/icons/arcade.png",
+    route: "/arcade/",
+    description: "Play Ridge Run, a short original platformer, on this device.",
+  },
+  {
     id: "books",
     label: "Books",
     icon: "books",
