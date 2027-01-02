@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import {
   computeAccuracy,
   computeLoss,
@@ -15,6 +15,15 @@ import { collectPageErrors } from "./console";
 
 const XOR_PIN = 0;
 const XOR_COMPARE_STEPS = 1200;
+
+async function openInspectorIfNeeded(page: Page) {
+  const picker = page.getByTestId("neural-sample-picker");
+  if (await picker.isVisible()) {
+    return;
+  }
+  await page.getByRole("button", { name: "Inspector", exact: true }).click();
+  await expect(picker).toBeVisible();
+}
 
 test("seeded training is repeatable and resettable", () => {
   const points = buildPresetPoints("xor");
@@ -218,6 +227,7 @@ test("Neural Lab controls step, pause, add points, and reset", async ({ page }) 
     expect(box?.height).toBeGreaterThanOrEqual(44);
   }
 
+  await openInspectorIfNeeded(page);
   await page.getByTestId("neural-sample-picker").selectOption("0");
   const initialProbability = await page.getByTestId("neural-probability").innerText();
 
@@ -258,6 +268,7 @@ test("Neural Lab controls step, pause, add points, and reset", async ({ page }) 
   await expect(page.getByTestId("neural-step")).toHaveText("0");
   await page.getByLabel("Preset").selectOption("xor");
   await page.getByRole("button", { name: "Linear", exact: true }).click();
+  await openInspectorIfNeeded(page);
   await page.getByTestId("neural-sample-picker").selectOption("0");
   await expect(page.getByTestId("neural-probability")).toHaveText(initialProbability);
   expect(lossAfterStep).not.toEqual("");
@@ -272,6 +283,7 @@ test("pinned sample readouts agree with the engine and survive one step", async 
   const points = buildPresetPoints("xor");
   const pin = points[XOR_PIN];
 
+  await openInspectorIfNeeded(page);
   await page.getByTestId("neural-sample-picker").selectOption(String(XOR_PIN));
   await expect(page.getByTestId("neural-actual-class")).toHaveText(String(pin.label));
 

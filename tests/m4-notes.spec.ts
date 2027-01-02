@@ -35,10 +35,18 @@ test("notes index shows folders, pinned Start here, and a selected note on wide 
 
   await expect(page.getByRole("heading", { level: 1, name: "Notes" })).toBeVisible();
   await expect(page.getByText("Published notes and local drafts saved on this device.")).toHaveCount(0);
+
+  const foldersToggle = page.getByRole("link", { name: "Folders", exact: true });
+  if (await foldersToggle.isVisible()) {
+    await foldersToggle.click();
+  }
   await expect(page.getByRole("link", { name: /All Notes/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Local drafts/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Engineering/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Outside Work/ })).toBeVisible();
+  if (await page.getByRole("link", { name: "Close folders" }).isVisible()) {
+    await page.getByRole("link", { name: "Close folders" }).click();
+  }
 
   await ensureNotesListVisible(page);
 
