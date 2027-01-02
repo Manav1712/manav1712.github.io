@@ -87,6 +87,10 @@ export const dockApps: readonly AppRecord[] = apps
   .slice()
   .sort((a, b) => (a.dockOrder ?? 0) - (b.dockOrder ?? 0));
 
+export function getAppById(id: string): AppRecord | undefined {
+  return apps.find((app) => app.id === id);
+}
+
 export const shortcuts: readonly ShortcutRecord[] = [
   {
     id: "resume",

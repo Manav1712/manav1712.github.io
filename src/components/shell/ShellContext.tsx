@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from "react";
 
-export type HomePageId = "desk" | "play";
+export type HomePageId = "1" | "2";
 
 export type ShellContextValue = {
   isSearchOpen: boolean;

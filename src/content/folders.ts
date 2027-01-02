@@ -44,6 +44,32 @@ export function isFileFolderId(value: string | undefined): value is FileFolderId
   return value !== undefined && fileFolderIds.has(value);
 }
 
+export function fileFolderById(id: FileFolderId): FileFolderRecord {
+  return fileFolders.find((folder) => folder.id === id) ?? fileFolders[0];
+}
+
+export function fileFolderHashId(hash: string): FileFolderId | undefined {
+  const value = hash.startsWith("#") ? hash.slice(1) : hash;
+  return isFileFolderId(value) ? value : undefined;
+}
+
+export function defaultFileFolderId(
+  itemCountByFolder: Readonly<Partial<Record<FileFolderId, number>>>,
+): FileFolderId {
+  const nonempty = fileFolders.find(
+    (folder) => (itemCountByFolder[folder.id] ?? 0) > 0,
+  );
+  return nonempty?.id ?? fileFolders[0].id;
+}
+
+export function fileFolderIndexHref(folderId: FileFolderId): string {
+  return `/projects/#${folderId}`;
+}
+
+export function fileFolderFromDocumentHref(folderId: FileFolderId): string {
+  return `/projects/#${folderId}`;
+}
+
 export function isNoteFolderId(value: string | undefined): value is NoteFolderId {
   return value !== undefined && noteFolderIds.has(value);
 }

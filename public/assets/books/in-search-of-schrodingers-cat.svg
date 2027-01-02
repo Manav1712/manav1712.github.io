@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img" aria-label="In Search of Schrödinger’s Cat by John Gribbin">
+  <rect width="300" height="450" fill="#241b33"/>
+  <polygon points="300,0 300,120 180,0" fill="#c084fc"/><rect x="24" y="400" width="72" height="8" fill="#c084fc"/>
+  <text x="150" y="190" text-anchor="middle" fill="#f3e9ff" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">In Search of</text><text x="150" y="222" text-anchor="middle" fill="#f3e9ff" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">Schrödinger’s</text><text x="150" y="254" text-anchor="middle" fill="#f3e9ff" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">Cat</text>
+  <text x="150" y="408" text-anchor="middle" fill="#d2c2e8" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="14">John Gribbin</text>
+</svg>

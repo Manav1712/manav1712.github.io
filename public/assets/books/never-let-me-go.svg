@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img" aria-label="Never Let Me Go by Kazuo Ishiguro">
+  <rect width="300" height="450" fill="#16352c"/>
+  <rect x="0" y="0" width="118" height="450" fill="#7dcea0"/><circle cx="210" cy="96" r="34" fill="#b7d7c6" opacity="0.35"/>
+  <text x="208" y="200" text-anchor="middle" fill="#e7f6ee" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="600">Never Let Me</text><text x="208" y="228" text-anchor="middle" fill="#e7f6ee" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="600">Go</text>
+  <text x="208" y="408" text-anchor="middle" fill="#b7d7c6" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="13">Kazuo Ishiguro</text>
+</svg>

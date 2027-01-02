@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useReducer } from "react";
+import { useEffect, useReducer, useState } from "react";
 import { useShellOptional } from "@/components/shell/ShellContext";
 import {
   calculatorReducer,
   initialCalculatorState,
   mapKeyToCalculatorAction,
   type CalculatorAction,
+  type CalculatorOperator,
 } from "@/content/calculator";
 
 type KeyDef = {
@@ -14,7 +15,6 @@ type KeyDef = {
   readonly ariaLabel?: string;
   readonly action: CalculatorAction;
   readonly variant: "utility" | "digit" | "operator" | "equals";
-  readonly wide?: boolean;
 };
 
 const KEYPAD: readonly KeyDef[] = [
@@ -44,12 +44,53 @@ const KEYPAD: readonly KeyDef[] = [
   { label: "=", ariaLabel: "Equals", action: { type: "equals" }, variant: "equals" },
 ];
 
+const KEYBOARD_TO_LABEL: Record<string, string> = {
+  "0": "0",
+  "1": "1",
+  "2": "2",
+  "3": "3",
+  "4": "4",
+  "5": "5",
+  "6": "6",
+  "7": "7",
+  "8": "8",
+  "9": "9",
+  ".": ".",
+  "+": "+",
+  "-": "−",
+  "*": "×",
+  "/": "÷",
+  "%": "%",
+  Enter: "=",
+  "=": "=",
+  Backspace: "⌫",
+  Escape: "AC",
+  c: "AC",
+  C: "AC",
+};
+
+function displaySize(value: string): "normal" | "long" | "xlong" {
+  if (value.length > 16) {
+    return "xlong";
+  }
+  if (value.length > 10) {
+    return "long";
+  }
+  return "normal";
+}
+
+function operatorFromAction(action: CalculatorAction): CalculatorOperator | null {
+  return action.type === "operator" ? action.operator : null;
+}
+
 export function CalculatorApp() {
   const shell = useShellOptional();
   const [state, dispatch] = useReducer(
     calculatorReducer,
     initialCalculatorState,
   );
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [pressedLabel, setPressedLabel] = useState<string | null>(null);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -66,6 +107,11 @@ export function CalculatorApp() {
       ) {
         return;
       }
+      if (event.key === "Escape" && helpOpen) {
+        event.preventDefault();
+        setHelpOpen(false);
+        return;
+      }
       if (
         event.key === "Enter" &&
         target instanceof HTMLElement &&
@@ -79,59 +125,92 @@ export function CalculatorApp() {
         return;
       }
       event.preventDefault();
+      const label = KEYBOARD_TO_LABEL[event.key];
+      if (label) {
+        setPressedLabel(label);
+      }
       dispatch(action);
     }
 
+    function onKeyUp(event: KeyboardEvent) {
+      const label = KEYBOARD_TO_LABEL[event.key];
+      if (label) {
+        setPressedLabel((current) => (current === label ? null : current));
+      }
+    }
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [shell?.isSearchOpen]);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    };
+  }, [helpOpen, shell?.isSearchOpen]);
 
   return (
     <section
       className="calculator-app"
       aria-labelledby="calculator-heading"
     >
-      <header className="calculator-header">
-        <h1 id="calculator-heading">Calculator</h1>
-        <p className="muted">
-          Supports keypad taps and keyboard input (0–9, +, −, ×, ÷, %, Enter, Backspace, Escape).
-        </p>
-      </header>
-
-      <div className="calculator-chassis">
-        <div className="calculator-screen">
-          <p className="calculator-expression tabular-nums" aria-hidden="true">
-            {state.expression || "\u00A0"}
-          </p>
-          <output
-            className={`calculator-display tabular-nums${state.error ? " calculator-display--error" : ""}`}
-            aria-live="polite"
-            aria-atomic="true"
-            data-testid="calculator-display"
+      <div className="calculator-instrument">
+        <header className="calculator-header">
+          <h1 id="calculator-heading">Calculator</h1>
+          <button
+            type="button"
+            className="calculator-help-toggle"
+            aria-expanded={helpOpen}
+            aria-controls="calculator-shortcuts"
+            aria-label="Keyboard shortcuts"
+            onClick={() => setHelpOpen((open) => !open)}
           >
-            {state.display}
-          </output>
-        </div>
+            ⌨
+          </button>
+        </header>
 
-        <div className="calculator-keypad" role="group" aria-label="Calculator keypad">
-          {KEYPAD.map((key) => {
-            const isActiveOp =
-              key.action.type === "operator" &&
-              state.operator === key.action.operator &&
-              state.waitingForOperand;
-            return (
-              <button
-                key={key.label}
-                type="button"
-                className={`calc-key calc-key--${key.variant}${isActiveOp ? " calc-key--active" : ""}`}
-                aria-label={key.ariaLabel ?? key.label}
-                aria-pressed={key.action.type === "operator" ? isActiveOp : undefined}
-                onClick={() => dispatch(key.action)}
-              >
-                {key.label}
-              </button>
-            );
-          })}
+        {helpOpen ? (
+          <p id="calculator-shortcuts" className="calculator-help">
+            Keyboard: 0–9, +, −, ×, ÷, %, Enter, Backspace, Escape.
+          </p>
+        ) : null}
+
+        <div className="calculator-chassis">
+          <div className="calculator-screen">
+            <p className="calculator-expression tabular-nums" aria-hidden="true">
+              {state.expression || "\u00A0"}
+            </p>
+            <output
+              className={`calculator-display tabular-nums${state.error ? " calculator-display--error" : ""}`}
+              aria-live="polite"
+              aria-atomic="true"
+              data-testid="calculator-display"
+              data-size={state.error ? "error" : displaySize(state.display)}
+            >
+              {state.display}
+            </output>
+          </div>
+
+          <div className="calculator-keypad" role="group" aria-label="Calculator keypad">
+            {KEYPAD.map((key) => {
+              const operator = operatorFromAction(key.action);
+              const isActiveOp =
+                operator !== null &&
+                state.operator === operator &&
+                state.waitingForOperand;
+              const isPressed = pressedLabel === key.label;
+              return (
+                <button
+                  key={key.label}
+                  type="button"
+                  className={`calc-key calc-key--${key.variant}${isActiveOp ? " calc-key--active" : ""}${isPressed ? " calc-key--pressed" : ""}`}
+                  aria-label={key.ariaLabel ?? key.label}
+                  aria-pressed={key.action.type === "operator" ? isActiveOp : undefined}
+                  onClick={() => dispatch(key.action)}
+                >
+                  {key.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

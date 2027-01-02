@@ -28,12 +28,12 @@ export function DesktopStatusBar() {
   }, []);
 
   return (
-    <div className="desktop-status-bar" aria-hidden="true">
+    <div className="desktop-status-bar">
       <div className="desktop-status-left">
         {clock ? (
           <>
-            <span className="tabular-nums">{clock.time}</span>
-            <span>{clock.dateLabel}</span>
+            <span className="tabular-nums home-status-time">{clock.time}</span>
+            <span className="home-status-date">{clock.dateLabel}</span>
           </>
         ) : (
           <span>ManavOS</span>

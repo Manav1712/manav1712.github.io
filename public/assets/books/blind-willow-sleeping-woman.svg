@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img" aria-label="Blind Willow, Sleeping Woman by Haruki Murakami">
+  <rect width="300" height="450" fill="#1d2433"/>
+  <polygon points="300,0 300,120 180,0" fill="#7aa2f7"/><rect x="24" y="400" width="72" height="8" fill="#7aa2f7"/>
+  <text x="150" y="190" text-anchor="middle" fill="#e8eefc" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">Blind Willow,</text><text x="150" y="222" text-anchor="middle" fill="#e8eefc" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">Sleeping Woman</text>
+  <text x="150" y="408" text-anchor="middle" fill="#b7c4e0" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="14">Haruki Murakami</text>
+</svg>

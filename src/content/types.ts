@@ -95,12 +95,19 @@ export type BookRecord = {
   readonly kind: BookKind;
   readonly title: string;
   readonly author: string;
-  readonly sourceUrl: string;
-  readonly sourceLabel: string;
+  readonly aliases: readonly string[];
+  readonly series?: string;
+  readonly volume?: number;
+  readonly coverSrc?: string;
+  readonly coverUsage?: string;
+  readonly sourceUrl?: string;
+  readonly sourceLabel?: string;
   readonly note?: string;
   readonly canonicalPath: string;
   readonly featuredOnHome?: boolean;
 };
+
+export type SearchGroup = "apps" | "documents" | "books";
 
 export type SearchItem = {
   readonly id: string;
@@ -110,6 +117,9 @@ export type SearchItem = {
   readonly summary: string;
   readonly route: string;
   readonly featuredOrder?: number;
+  readonly iconSrc?: string;
+  readonly group?: SearchGroup;
+  readonly detail?: string;
 };
 
 export type DocumentRecord = {

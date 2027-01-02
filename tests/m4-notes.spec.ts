@@ -22,16 +22,19 @@ async function stubClipboardSuccess(page: Page) {
 
 async function ensureNotesListVisible(page: Page) {
   if ((await viewportWidth(page)) < 700) {
-    await page.goto("/notes/#all");
+    await expect(page.locator("#all")).toBeVisible();
   }
 }
 
-test("notes index shows folders, pinned Start here, and real dates", async ({ page }) => {
+test("notes index shows folders, pinned Start here, and a selected note on wide screens", async ({
+  page,
+}) => {
   const errors = collectPageErrors(page);
 
   await page.goto("/notes/");
 
   await expect(page.getByRole("heading", { level: 1, name: "Notes" })).toBeVisible();
+  await expect(page.getByText("Published notes and local drafts saved on this device.")).toHaveCount(0);
   await expect(page.getByRole("link", { name: /All Notes/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Local drafts/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Engineering/ })).toBeVisible();
@@ -45,31 +48,41 @@ test("notes index shows folders, pinned Start here, and real dates", async ({ pa
     "href",
     "/notes/start-here/",
   );
+  await expect(allList.locator(".notes-item-summary").first()).toBeVisible();
 
-  const dates = allList.locator("time.notes-item-date");
-  await expect(dates.first()).toBeVisible();
-  const dateCount = await dates.count();
-  expect(dateCount).toBeGreaterThan(0);
-  for (let i = 0; i < dateCount; i++) {
-    await expect(dates.nth(i)).toHaveText(/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/);
+  if ((await viewportWidth(page)) >= 700) {
+    await expect(page.locator(".notes-reader")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Start here" }),
+    ).toBeVisible();
+    await expect(page.locator(".notes-reader time.tabular-nums")).toHaveText(
+      /^[A-Z][a-z]{2} \d{1,2}, \d{4}$/,
+    );
+    await expect(
+      page.locator('#all .notes-item-link[data-selected="true"]'),
+    ).toContainText("Start here");
   }
 
   expect(errors).toEqual([]);
 });
 
-test("Play compose shortcut writes, edits, and persists a local draft across reload", async ({
+test("Notes compose writes, edits, and persists a local draft across reload", async ({
   page,
 }) => {
   const errors = collectPageErrors(page);
 
   await page.goto("/");
-  await page.getByRole("button", { name: "Play" }).click();
-  await page.locator('[data-launch-id="widget-play-new-note"]').click();
+  await page
+    .getByRole("navigation", { name: "Apps, page 1" })
+    .getByRole("link", { name: "Notes" })
+    .click();
+  await expect(page).toHaveURL(/\/notes\/$/);
+  await page.getByRole("button", { name: "New note" }).click();
 
-  await expect(page).toHaveURL(/\/notes\//);
   const titleInput = page.getByRole("textbox", { name: "Title" });
   const bodyInput = page.getByRole("textbox", { name: "Note" });
   await expect(titleInput).toBeVisible();
+  await expect(titleInput).toBeFocused();
 
   await titleInput.fill("Weekend run notes");
   await bodyInput.fill("Easy 8 miles along the bay trail.");
@@ -79,12 +92,17 @@ test("Play compose shortcut writes, edits, and persists a local draft across rel
   await page.getByRole("button", { name: "Save note" }).click();
   await expect(page.getByText("Saved on this device")).toBeVisible();
 
+  const stored = await page.evaluate(() =>
+    window.localStorage.getItem("manavos:notes:drafts:v1"),
+  );
+  expect(stored).toContain("Weekend run notes");
+
   // Return Home, then reopen and hard-refresh /notes/
   await page.getByRole("link", { name: "Home", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("[data-home-pager]")).toHaveAttribute(
     "data-active-page",
-    "play",
+    "1",
   );
 
   await page.goto("/notes/");
@@ -103,6 +121,17 @@ test("Play compose shortcut writes, edits, and persists a local draft across rel
   await expect(page.getByRole("textbox", { name: "Note" })).toHaveValue(
     "Easy 8 miles along the bay trail, negative split.",
   );
+
+  expect(errors).toEqual([]);
+});
+
+test("compose query opens a focused local editor", async ({ page }) => {
+  const errors = collectPageErrors(page);
+
+  await page.goto("/notes/?compose=1");
+  await expect(page.getByRole("textbox", { name: "Title" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Title" })).toBeFocused();
+  await expect(page).toHaveURL(/\/notes\/$/);
 
   expect(errors).toEqual([]);
 });
@@ -140,19 +169,20 @@ test("notes column layout matches phone, mid, and wide viewports", async ({ page
   ]) {
     await page.setViewportSize(size);
     await page.goto("/notes/");
+    await expect(page.locator("#all")).toBeVisible();
+    await expect(page.locator("#notes-folders")).toBeHidden();
+    await expect(page.locator(".notes-reader")).toBeHidden();
+    await expect(page.getByRole("link", { name: "Folders", exact: true })).toBeVisible();
+
+    await page.getByRole("link", { name: "Folders", exact: true }).click();
     await expect(page.locator("#notes-folders")).toBeVisible();
     await expect(page.locator("#all")).toBeHidden();
-    await expect(page.locator(".notes-reader")).toBeHidden();
-
-    await page.goto("/notes/#all");
-    await expect(page.locator("#notes-folders")).toBeHidden();
-    await expect(page.locator("#all")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Back to folders" })).toBeVisible();
 
     await page.goto("/notes/start-here/");
     await expect(page.locator(".notes-reader")).toBeVisible();
     await expect(page.locator("#notes-folders")).toBeHidden();
     await expect(page.locator("#all")).toBeHidden();
+    await expect(page.getByRole("link", { name: "Back to Notes" })).toBeVisible();
   }
 
   await page.setViewportSize({ width: 800, height: 820 });

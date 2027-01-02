@@ -4,7 +4,7 @@ import { SearchTriggerButton } from "@/components/shell/SearchTriggerButton";
 import { dockApps } from "@/content/apps";
 import { DesktopStatusBar } from "./DesktopStatusBar";
 import { HomePageControls, HomePager } from "./HomePager";
-import { DeskPage, PlayPage } from "./HomePages";
+import { HomePageOne, HomePageTwo } from "./HomePages";
 
 export function HomeScreen() {
   return (
@@ -13,18 +13,16 @@ export function HomeScreen() {
       <div className="home-wallpaper-scrim" aria-hidden="true" />
 
       <DesktopStatusBar />
+      <h1 className="home-sr-only">Manav Jairam</h1>
 
       <main className="home-canvas" data-home-canvas>
-        <HomePager desk={<DeskPage />} play={<PlayPage />} />
+        <HomePager pageOne={<HomePageOne />} pageTwo={<HomePageTwo />} />
       </main>
 
       <footer className="home-bottom-chrome">
         <HomePageControls />
         <div className="home-pill-row">
           <SearchTriggerButton variant="home-pill" />
-          <Link className="home-directory-link" href="/overview/">
-            Directory
-          </Link>
         </div>
 
         <nav className="home-dock" aria-label="Core apps">
@@ -41,6 +39,7 @@ export function HomeScreen() {
                     width={256}
                     height={256}
                     className="app-icon-img"
+                    draggable={false}
                     priority
                   />
                 </span>
@@ -55,6 +54,7 @@ export function HomeScreen() {
                   href={app.route}
                   aria-label={app.label}
                   rel="noopener noreferrer"
+                  draggable={false}
                   data-launch-id={`dock-${app.id}`}
                 >
                   {icon}
@@ -68,6 +68,7 @@ export function HomeScreen() {
                 className="dock-item"
                 href={app.route}
                 aria-label={app.label}
+                draggable={false}
                 data-launch-id={`dock-${app.id}`}
               >
                 {icon}

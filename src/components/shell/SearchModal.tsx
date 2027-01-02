@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import {
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -11,19 +13,11 @@ import {
 } from "react";
 import {
   defaultSearchSuggestions,
+  groupSearchItems,
   rankSearchItems,
 } from "@/content/search";
 import type { SearchItem } from "@/content/types";
 import "../../app/search.css";
-
-const KIND_LABEL: Record<SearchItem["type"], string> = {
-  app: "App",
-  project: "Project",
-  note: "Note",
-  shortcut: "Shortcut",
-  contact: "Contact",
-  book: "Book",
-};
 
 export type SearchModalProps = {
   open: boolean;
@@ -38,6 +32,50 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
   );
   return Array.from(nodes).filter(
     (el) => !el.hasAttribute("disabled") && el.getAttribute("aria-hidden") !== "true",
+  );
+}
+
+function resultCountLabel(count: number): string {
+  if (count === 0) {
+    return "No matches";
+  }
+  if (count === 1) {
+    return "1 result";
+  }
+  return `${count} results`;
+}
+
+function SearchResultLink({
+  item,
+  active,
+  onActivate,
+  onHover,
+}: {
+  item: SearchItem;
+  active: boolean;
+  onActivate: (event: ReactMouseEvent<HTMLAnchorElement>, route: string) => void;
+  onHover: () => void;
+}) {
+  return (
+    <Link
+      href={item.route}
+      className={`search-result-link${active ? " search-result-link--active" : ""}`}
+      aria-current={active ? "true" : undefined}
+      onClick={(event) => onActivate(event, item.route)}
+      onMouseEnter={onHover}
+    >
+      {item.iconSrc ? (
+        <span className="search-result-icon">
+          <Image src={item.iconSrc} alt="" width={32} height={32} />
+        </span>
+      ) : null}
+      <span className="search-result-copy">
+        <span className="search-result-title">{item.title}</span>
+        {item.detail ? (
+          <span className="search-result-detail">{item.detail}</span>
+        ) : null}
+      </span>
+    </Link>
   );
 }
 
@@ -64,12 +102,20 @@ export function SearchModal({ open, onClose, onSelect, opener }: SearchModalProp
 
   const trimmed = query.trim();
   const isEmptyQuery = trimmed.length === 0;
-  const results: readonly SearchItem[] = isEmptyQuery
+  const rankedResults: readonly SearchItem[] = isEmptyQuery
     ? defaultSearchSuggestions
     : rankSearchItems(trimmed);
+  const groupedResults = useMemo(
+    () => (isEmptyQuery ? [] : groupSearchItems(rankedResults)),
+    [isEmptyQuery, rankedResults],
+  );
+  const results: readonly SearchItem[] = isEmptyQuery
+    ? rankedResults
+    : groupedResults.flatMap((group) => group.items);
   const hasResults = results.length > 0;
   const safeActiveIndex =
     hasResults && activeIndex >= results.length ? 0 : activeIndex;
+  const showGroups = !isEmptyQuery && groupedResults.length > 1;
 
   useEffect(() => {
     if (!open) {
@@ -217,7 +263,9 @@ export function SearchModal({ open, onClose, onSelect, opener }: SearchModalProp
     }
   }
 
-  const liveMessage = `${results.length} results`;
+  const liveMessage = isEmptyQuery
+    ? "Four apps"
+    : resultCountLabel(results.length);
 
   return (
     <div className="search-overlay" onKeyDown={handleKeyDown}>
@@ -232,6 +280,7 @@ export function SearchModal({ open, onClose, onSelect, opener }: SearchModalProp
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        data-global-search="true"
       >
         <div className="search-panel-header">
           <h2 id={titleId} className="search-panel-title">
@@ -276,7 +325,7 @@ export function SearchModal({ open, onClose, onSelect, opener }: SearchModalProp
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="Search apps, projects, notes…"
+              placeholder="Search apps, documents, books…"
               aria-controls="manavos-search-results"
               aria-describedby={liveId}
               onChange={(event) => setQuery(event.target.value)}
@@ -306,58 +355,62 @@ export function SearchModal({ open, onClose, onSelect, opener }: SearchModalProp
         </div>
 
         <div className="search-results-scroll">
-          {hasResults ? (
-            <>
-              <p className="search-results-label">
-                {isEmptyQuery ? "Suggestions" : "Results"}
-              </p>
-              <ul id="manavos-search-results" className="search-results" role="list">
-                {results.map((item, index) => (
-                  <li key={item.id} className="search-result-item">
-                    <Link
-                      href={item.route}
-                      className={`search-result-link${index === safeActiveIndex ? " search-result-link--active" : ""}`}
-                      aria-current={index === safeActiveIndex ? "true" : undefined}
-                      onClick={(event) => handleResultClick(event, item.route)}
-                      onMouseEnter={() => setActiveIndex(index)}
-                    >
-                      <span className="search-result-kind">{KIND_LABEL[item.type]}</span>
-                      <span className="search-result-title">{item.title}</span>
-                      <span className="search-result-summary">{item.summary}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </>
+          {isEmptyQuery ? (
+            <ul
+              id="manavos-search-results"
+              className="search-empty-apps"
+              role="list"
+            >
+              {results.map((item, index) => (
+                <li key={item.id} className="search-empty-app">
+                  <Link
+                    href={item.route}
+                    className={`search-empty-app-link search-result-link${index === safeActiveIndex ? " search-result-link--active" : ""}`}
+                    aria-current={index === safeActiveIndex ? "true" : undefined}
+                    onClick={(event) => handleResultClick(event, item.route)}
+                    onMouseEnter={() => setActiveIndex(index)}
+                  >
+                    {item.iconSrc ? (
+                      <span className="search-empty-app-icon">
+                        <Image src={item.iconSrc} alt="" width={56} height={56} />
+                      </span>
+                    ) : null}
+                    <span className="search-result-title">{item.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : hasResults ? (
+            <div id="manavos-search-results" className="search-results-groups">
+              {(showGroups ? groupedResults : [{ group: "apps" as const, label: "", items: results }]).map(
+                (group) => (
+                  <section key={group.group} className="search-result-group">
+                    {showGroups ? (
+                      <p className="search-results-label">{group.label}</p>
+                    ) : null}
+                    <ul className="search-results" role="list">
+                      {group.items.map((item) => {
+                        const index = results.findIndex((entry) => entry.id === item.id);
+                        return (
+                          <li key={item.id} className="search-result-item">
+                            <SearchResultLink
+                              item={item}
+                              active={index === safeActiveIndex}
+                              onActivate={handleResultClick}
+                              onHover={() => setActiveIndex(index)}
+                            />
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                ),
+              )}
+            </div>
           ) : (
             <div className="search-empty" id="manavos-search-results">
               <p className="search-empty-title">No matches</p>
-              <p className="search-empty-copy">
-                Try a different term, or jump to Notes, Files, or Contact.
-              </p>
-              <div className="search-empty-links">
-                <Link
-                  href="/notes/"
-                  className="search-empty-link"
-                  onClick={(event) => handleResultClick(event, "/notes/")}
-                >
-                  Notes
-                </Link>
-                <Link
-                  href="/projects/"
-                  className="search-empty-link"
-                  onClick={(event) => handleResultClick(event, "/projects/")}
-                >
-                  Files
-                </Link>
-                <Link
-                  href="/contact/"
-                  className="search-empty-link"
-                  onClick={(event) => handleResultClick(event, "/contact/")}
-                >
-                  Contact
-                </Link>
-              </div>
+              <p className="search-empty-copy">Try a different app, document, or book.</p>
             </div>
           )}
         </div>

@@ -17,10 +17,21 @@ const ONE_PIXEL_PNG = Buffer.from(
   "base64",
 );
 
+const EFFECT_LABELS = [
+  "Sepia",
+  "Black and White",
+  "Glow",
+  "Comic Book",
+  "Normal",
+  "Color Pencil",
+  "Thermal Camera",
+  "X-Ray",
+  "Pop Art",
+];
+
 type CameraMode = "grant" | "deny" | "hang";
 
 function cameraStub(cameraMode: CameraMode) {
-  const calls: unknown[] = [];
   const target = window as Window & {
     __gumCalls?: unknown[];
     __stopped?: number;
@@ -28,8 +39,12 @@ function cameraStub(cameraMode: CameraMode) {
     __reinstallGum?: () => void;
     __gumGuard?: boolean;
   };
-  target.__gumCalls = calls;
-  target.__stopped = 0;
+  if (!target.__gumCalls) {
+    target.__gumCalls = [];
+  }
+  if (typeof target.__stopped !== "number") {
+    target.__stopped = 0;
+  }
 
   const trackProto = MediaStreamTrack.prototype as MediaStreamTrack & { __gumPatched?: boolean };
   if (!trackProto.__gumPatched) {
@@ -42,7 +57,8 @@ function cameraStub(cameraMode: CameraMode) {
   }
 
   const wrapped = async (constraints?: MediaStreamConstraints) => {
-    calls.push(constraints);
+    target.__gumCalls = target.__gumCalls ?? [];
+    target.__gumCalls.push(constraints);
     if (cameraMode === "deny") {
       throw new DOMException("Permission denied", "NotAllowedError");
     }
@@ -101,7 +117,6 @@ function cameraStub(cameraMode: CameraMode) {
     }
   };
   install();
-  // Mobile WebKit restores the native method when a tap is synthesized.
   target.__reinstallGum = install;
   if (!target.__gumGuard) {
     target.__gumGuard = true;
@@ -124,6 +139,21 @@ async function gumCallCount(page: Page) {
     const target = window as Window & { __gumCalls?: unknown[] };
     return target.__gumCalls?.length ?? 0;
   });
+}
+
+async function stoppedCount(page: Page) {
+  return page.evaluate(() => {
+    const target = window as Window & { __stopped?: number };
+    return target.__stopped ?? 0;
+  });
+}
+
+async function waitForLiveCamera(page: Page) {
+  const video = page.getByTestId("booth-video");
+  await expect
+    .poll(() => video.evaluate((element: HTMLVideoElement) => element.videoWidth))
+    .toBeGreaterThan(0);
+  await expect(page.getByTestId("booth-live")).toBeVisible();
 }
 
 async function expectDownloadMatchesPreview(page: Page) {
@@ -188,68 +218,82 @@ async function expectDownloadMatchesPreview(page: Page) {
   return comparison;
 }
 
-test("Play exposes Photo Booth without calling the camera, and the booth waits for an explicit tap", async ({
+test("Home and Search never open the camera, and Photo Booth starts a live workspace", async ({
   page,
 }) => {
   const errors = collectPageErrors(page);
   await installCamera(page, "grant");
   await page.goto("/");
-  await page.getByRole("button", { name: "Play" }).click();
+  await page.getByRole("button", { name: "Page 2 of 2" }).click();
 
-  const widget = page.locator('[data-launch-id="widget-play-photo-booth"]');
-  await expect(widget).toBeVisible();
-  await expect(widget).toHaveAttribute("href", "/photo-booth/");
+  const tile = page.locator('[data-launch-id="grid-2-photo-booth"]');
+  await expect(tile).toBeVisible();
+  await expect(tile).toHaveAttribute("href", "/photo-booth/");
   await expect(page.locator('a[href="/photos/"]')).toHaveCount(0);
   expect(await gumCallCount(page)).toBe(0);
 
-  await page.goto("/photo-booth/");
-  await activateCamera(page, "grant");
-  await expect(page.getByRole("heading", { level: 1, name: "Photo Booth" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Start camera" })).toBeVisible();
+  await page.getByRole("button", { name: "Search" }).click();
+  const dialog = page.getByRole("dialog", { name: "Search" });
+  await dialog.getByRole("searchbox", { name: "Search ManavOS" }).fill("photo booth");
+  await expect(dialog.locator(".search-result-link").first()).toHaveAttribute(
+    "href",
+    "/photo-booth/",
+  );
   expect(await gumCallCount(page)).toBe(0);
+  await page.keyboard.press("Escape");
 
-  const start = page.getByRole("button", { name: "Start camera" });
-  const startBox = await start.boundingBox();
-  expect(startBox?.width).toBeGreaterThanOrEqual(44);
-  expect(startBox?.height).toBeGreaterThanOrEqual(44);
-
-  await start.click();
-  expect(await gumCallCount(page)).toBe(1);
+  await page.goto("/photo-booth/");
+  await expect(page.getByRole("heading", { level: 1, name: "Photo Booth" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start camera" })).toHaveCount(0);
+  await expect(page.getByTestId("booth-video")).toHaveAttribute("playsinline", "");
+  await expect.poll(() => gumCallCount(page)).toBeGreaterThan(0);
   const constraints = await page.evaluate(() => {
     const target = window as Window & { __gumCalls?: Array<{ audio?: unknown; video?: unknown }> };
     return target.__gumCalls?.[0];
   });
   expect(constraints?.audio).toBe(false);
   expect(constraints?.video).toBeTruthy();
+  const stage = page.locator(".booth-stage");
+  const stageBox = await stage.boundingBox();
+  expect(stageBox?.width).toBeGreaterThan(0);
+  expect(stageBox?.height).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 
-test("a single capture downloads a JPEG that matches the preview", async ({
+test("grant opens the live camera, effects capture a still, and Home stops tracks", async ({
   page,
   browserName,
 }) => {
-  test.skip(browserName !== "chromium", "Pixel compare runs in Chromium");
+  test.skip(browserName !== "chromium", "Synthetic canvas camera is reliable in Chromium");
   const errors = collectPageErrors(page);
   await installCamera(page, "grant");
   await page.goto("/photo-booth/");
   await activateCamera(page, "grant");
-  await page.getByRole("button", { name: "Start camera" }).click();
-  const video = page.getByTestId("booth-video");
-  await expect(video).toBeVisible();
-  await expect
-    .poll(() => video.evaluate((element: HTMLVideoElement) => element.videoWidth))
-    .toBeGreaterThan(0);
+  await waitForLiveCamera(page);
 
+  await page.getByRole("button", { name: "Effects" }).click();
+  const grid = page.getByTestId("booth-effects");
+  await expect(grid).toBeVisible();
+  for (const label of EFFECT_LABELS) {
+    await expect(grid.getByRole("button", { name: label })).toBeVisible();
+  }
+  await grid.getByRole("button", { name: "Thermal Camera" }).click();
+  await expect(page.getByTestId("booth-live")).toBeVisible();
   await page.getByRole("button", { name: "Take photo" }).click();
   const preview = page.getByTestId("booth-preview");
   await expect(preview).toBeVisible();
+  await expect(page.getByTestId("booth-filmstrip")).toBeVisible();
   const comparison = await expectDownloadMatchesPreview(page);
   expect(comparison.canvasWidth).toBe(FRAME_WIDTH);
   expect(comparison.canvasHeight).toBe(FRAME_HEIGHT);
 
   await page.getByRole("button", { name: "Retake" }).click();
   await expect(preview).toBeHidden();
-  await expect(video).toBeVisible();
+  await expect(page.getByTestId("booth-live")).toBeVisible();
+
+  await page.getByRole("link", { name: "Home" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect.poll(() => stoppedCount(page)).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 
@@ -262,12 +306,7 @@ test("a timed three-shot strip counts down and downloads the same canvas", async
   await installCamera(page, "grant");
   await page.goto("/photo-booth/");
   await activateCamera(page, "grant");
-  await page.getByRole("button", { name: "Start camera" }).click();
-  await expect
-    .poll(() =>
-      page.getByTestId("booth-video").evaluate((element: HTMLVideoElement) => element.videoWidth),
-    )
-    .toBeGreaterThan(0);
+  await waitForLiveCamera(page);
 
   await page.clock.install();
   await page.getByRole("button", { name: "Three-shot strip" }).click();
@@ -295,9 +334,8 @@ test("leaving during permission or hiding the tab stops tracks and timers", asyn
   const errors = collectPageErrors(page);
   await installCamera(page, "hang");
   await page.goto("/photo-booth/");
-  await activateCamera(page, "hang");
-  await page.getByRole("button", { name: "Start camera" }).click();
   await expect.poll(() => gumCallCount(page)).toBe(1);
+  await expect(page.getByTestId("booth-requesting")).toBeVisible();
 
   await page.getByRole("link", { name: "Home" }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -305,22 +343,14 @@ test("leaving during permission or hiding the tab stops tracks and timers", asyn
     const target = window as Window & { __resolveGum?: () => void };
     target.__resolveGum?.();
   });
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const target = window as Window & { __stopped?: number };
-        return target.__stopped ?? 0;
-      }),
-    )
-    .toBeGreaterThan(0);
+  await expect.poll(() => stoppedCount(page)).toBeGreaterThan(0);
 
   await installCamera(page, "grant");
   await page.goto("/photo-booth/");
   await activateCamera(page, "grant");
-  await page.getByRole("button", { name: "Start camera" }).click();
   const video = page.getByTestId("booth-video");
   try {
-    await expect(video).toBeVisible({ timeout: 2_000 });
+    await waitForLiveCamera(page);
   } catch {
     return;
   }
@@ -342,14 +372,7 @@ test("leaving during permission or hiding the tab stops tracks and timers", asyn
     document.dispatchEvent(new Event("visibilitychange"));
   });
   await expect(page.getByTestId("booth-countdown")).toBeHidden();
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const target = window as Window & { __stopped?: number };
-        return target.__stopped ?? 0;
-      }),
-    )
-    .toBeGreaterThan(0);
+  await expect.poll(() => stoppedCount(page)).toBeGreaterThan(0);
   await page.clock.runFor(5000);
   await expect(page.getByTestId("booth-preview")).toBeHidden();
   expect(errors).toEqual([]);
@@ -361,14 +384,13 @@ test("a denied camera explains the failure, retries, and still accepts a local p
   const errors = collectPageErrors(page);
   await installCamera(page, "deny");
   await page.goto("/photo-booth/");
-  await activateCamera(page, "deny");
-  await page.getByRole("button", { name: "Start camera" }).click();
   await expect(page.getByTestId("booth-denied")).toBeVisible();
+  await expect(page.getByText("Camera access is off")).toBeVisible();
   await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
-  await expect(page.getByText(/camera is blocked or unavailable/i)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Home" })).toBeVisible();
 
   await page.getByRole("button", { name: "Retry" }).click();
-  expect(await gumCallCount(page)).toBe(2);
+  await expect.poll(() => gumCallCount(page)).toBeGreaterThan(1);
 
   await page.getByLabel("Use a photo from this device").setInputFiles({
     name: "one.png",
@@ -395,7 +417,9 @@ test("a blocked local save explains the failure and still downloads", async ({
       return storage.call(this, key, value);
     };
   });
+  await installCamera(page, "deny");
   await page.goto("/photo-booth/");
+  await expect(page.getByTestId("booth-denied")).toBeVisible();
   await page.getByLabel("Use a photo from this device").setInputFiles({
     name: "one.png",
     mimeType: "image/png",

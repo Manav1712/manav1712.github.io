@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img" aria-label="The Last Time I Lied by Riley Sager">
+  <rect width="300" height="450" fill="#3b1f2b"/>
+  <rect x="0" y="0" width="118" height="450" fill="#e07a5f"/><circle cx="210" cy="96" r="34" fill="#e6c3cf" opacity="0.35"/>
+  <text x="208" y="200" text-anchor="middle" fill="#f7e8ef" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="600">The Last Time</text><text x="208" y="228" text-anchor="middle" fill="#f7e8ef" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="600">I Lied</text>
+  <text x="208" y="408" text-anchor="middle" fill="#e6c3cf" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="13">Riley Sager</text>
+</svg>

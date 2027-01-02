@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 type CopyActionButtonProps = {
   label: string;
@@ -21,6 +21,14 @@ export function CopyActionButton({
   const [fallbackValue, setFallbackValue] = useState("");
   const statusId = useId();
   const inputId = useId();
+  const fallbackRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (state === "fallback") {
+      fallbackRef.current?.focus();
+      fallbackRef.current?.select();
+    }
+  }, [state]);
 
   async function handleCopy() {
     try {
@@ -52,6 +60,7 @@ export function CopyActionButton({
             {fallbackLabel}
           </label>
           <input
+            ref={fallbackRef}
             id={inputId}
             className="copy-fallback-input"
             type="text"

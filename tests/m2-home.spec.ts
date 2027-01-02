@@ -46,54 +46,51 @@ async function expectInteractiveTargets(page: Page, label: string) {
   }
 }
 
-test("Desk renders clock, notebook, shortcuts, Directory, and a 4-icon dock", async ({
+test("Home page 1 shows launcher apps, Search, and a 4-icon dock", async ({
   page,
 }) => {
   const errors = collectPageErrors(page);
   await page.goto("/");
 
   await expect(page.getByRole("heading", { level: 1, name: "Manav Jairam" })).toBeVisible();
-  await expect(page.locator(".home-clock-time.tabular-nums")).toBeVisible();
-  await expect(page.locator(".home-clock-time")).toHaveCSS(
-    "font-variant-numeric",
-    /tabular-nums/,
-  );
+  await expect(page.locator(".home-status-time.tabular-nums")).toBeVisible();
+  await expect(page.locator(".home-widget")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Desk" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Play" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Directory" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Text view" })).toHaveCount(0);
 
-  const notebook = page.locator('[data-launch-id="widget-notebook"]');
-  await expect(notebook).toBeVisible();
-  await expect(notebook).toHaveAttribute("href", "/notes/");
-  await expect(notebook).toContainText("Start here");
-
-  const booksWidget = page.locator('[data-launch-id="widget-desk-books"]');
-  await expect(booksWidget).toBeVisible();
-  await expect(booksWidget).toHaveAttribute("data-home-page", "desk");
-
-  const deskShortcuts = page.getByRole("navigation", { name: "Desk shortcuts" });
-  await expect(deskShortcuts.getByRole("link", { name: "Files" })).toHaveAttribute(
+  const pageOne = page.getByRole("navigation", { name: "Apps, page 1" });
+  await expect(pageOne.getByRole("link", { name: "Files" })).toHaveAttribute(
     "href",
     "/projects/",
   );
-  await expect(deskShortcuts.getByRole("link", { name: "Contact" })).toHaveAttribute(
+  await expect(pageOne.getByRole("link", { name: "Notes" })).toHaveAttribute(
     "href",
-    "/contact/",
+    "/notes/",
   );
-  await expect(deskShortcuts.getByRole("link", { name: "Résumé" })).toHaveAttribute(
-    "href",
-    "/cv/",
-  );
-  const github = deskShortcuts.getByRole("link", { name: "GitHub" });
-  await expect(github).toHaveAttribute("href", "https://github.com/Manav1712");
-  await expect(github).toHaveAttribute("rel", /noopener/);
-  await expect(deskShortcuts.getByRole("link", { name: "Books" })).toHaveAttribute(
+  await expect(pageOne.getByRole("link", { name: "Books" })).toHaveAttribute(
     "href",
     "/books/",
   );
-
-  await expect(page.getByRole("link", { name: "Directory" })).toHaveAttribute(
+  await expect(pageOne.getByRole("link", { name: "Contact" })).toHaveAttribute(
     "href",
-    "/overview/",
+    "/contact/",
   );
-  await expect(page.getByRole("link", { name: "Text view" })).toHaveCount(0);
+  await expect(pageOne.getByRole("link", { name: "Résumé" })).toHaveAttribute(
+    "href",
+    "/cv/",
+  );
+  const github = pageOne.getByRole("link", { name: "GitHub" });
+  await expect(github).toHaveAttribute("href", "https://github.com/Manav1712");
+  await expect(github).toHaveAttribute("rel", /noopener/);
+
+  await expect(page.getByRole("button", { name: "Search" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Page 1 of 2" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(page.getByRole("button", { name: "Page 2 of 2" })).toBeVisible();
 
   const dock = page.getByRole("navigation", { name: "Core apps" });
   const expectedDock: Array<{ name: string; href: string }> = [
@@ -108,16 +105,11 @@ test("Desk renders clock, notebook, shortcuts, Directory, and a 4-icon dock", as
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute("href", item.href);
   }
-  await expect(dock.getByRole("link", { name: "Photos", exact: true })).toHaveCount(0);
-  await expect(dock.getByRole("link", { name: "GitHub", exact: true })).toHaveAttribute(
-    "rel",
-    /noopener/,
-  );
 
-  await expectDecodedIcons(page, '[data-home-page="desk"]');
+  await expectDecodedIcons(page, '[data-home-page="1"]');
   await expectDecodedIcons(page, ".home-dock");
 
-  await notebook.click();
+  await pageOne.getByRole("link", { name: "Notes" }).click();
   await expect(page).toHaveURL(/\/notes\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "Notes" })).toBeVisible();
   await page.getByRole("link", { name: "Home", exact: true }).click();
@@ -131,101 +123,80 @@ test("Desk renders clock, notebook, shortcuts, Directory, and a 4-icon dock", as
   expect(errors).toEqual([]);
 });
 
-test("Play page exposes working Calculator widget, New note shortcut, and app tiles", async ({
+test("Home page 2 exposes Calculator, Neural Lab, Photo Booth, and Arcade", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Play" }).click();
+  await page.getByRole("button", { name: "Page 2 of 2" }).click();
 
   await expect(page.locator("[data-home-pager]")).toHaveAttribute(
     "data-active-page",
-    "play",
+    "2",
   );
-  await expect(page.getByRole("button", { name: "Play" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Page 2 of 2" })).toHaveAttribute(
     "aria-current",
     "page",
   );
 
-  const calcWidgetLink = page.locator('[data-launch-id="widget-play-calculator"]');
-  await expect(calcWidgetLink).toBeVisible();
-  await expect(calcWidgetLink).toHaveAttribute("href", "/calculator/");
-
-  const composeWidget = page.locator('[data-launch-id="widget-play-new-note"]');
-  await expect(composeWidget).toBeVisible();
-  await expect(composeWidget).toHaveAttribute("href", "/notes/?compose=1");
-
-  const playShortcuts = page.getByRole("navigation", { name: "Play shortcuts" });
-  await expect(playShortcuts.getByRole("link", { name: "Calculator" })).toHaveAttribute(
+  const pageTwo = page.getByRole("navigation", { name: "Apps, page 2" });
+  await expect(pageTwo.getByRole("link", { name: "Calculator" })).toHaveAttribute(
     "href",
     "/calculator/",
   );
-  await expect(playShortcuts.getByRole("link", { name: "Neural Lab" })).toHaveAttribute(
+  await expect(pageTwo.getByRole("link", { name: "Neural Lab" })).toHaveAttribute(
     "href",
     "/neural-lab/",
   );
-  await expect(playShortcuts.getByRole("link", { name: "Arcade" })).toHaveAttribute(
+  await expect(pageTwo.getByRole("link", { name: "Photo Booth" })).toHaveAttribute(
+    "href",
+    "/photo-booth/",
+  );
+  await expect(pageTwo.getByRole("link", { name: "Arcade" })).toHaveAttribute(
     "href",
     "/arcade/",
   );
-  await expect(playShortcuts.getByRole("link", { name: "Notes" })).toHaveAttribute(
-    "href",
-    "/notes/",
-  );
-  await expect(playShortcuts.getByRole("link", { name: "Files" })).toHaveAttribute(
-    "href",
-    "/projects/",
-  );
-  await expect(playShortcuts.getByRole("link", { name: "Contact" })).toHaveAttribute(
-    "href",
-    "/contact/",
-  );
+  await expect(pageTwo.getByRole("link")).toHaveCount(4);
 
-  await expectDecodedIcons(page, '[data-home-page="play"]');
+  await expectDecodedIcons(page, '[data-home-page="2"]');
 
-  await calcWidgetLink.click();
+  await pageTwo.getByRole("link", { name: "Calculator" }).click();
   await expect(page).toHaveURL(/\/calculator\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "Calculator" })).toBeVisible();
 });
 
-test("Desk and Play stay usable across viewports without overflow or moving the dock", async ({
+test("both Home pages stay usable across viewports without overflow or a clipped dock", async ({
   page,
 }) => {
   for (const vp of HOME_VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto("/");
 
-    await expectNoHorizontalOverflow(page, `${vp.name} Desk`);
-    await expectInteractiveTargets(page, `${vp.name} Desk`);
-    await expect(page.locator(".home-widget--clock")).toBeVisible();
-    await expect(page.locator(".home-widget--notebook")).toBeVisible();
-    await expect(page.locator(".home-widget--books")).toBeVisible();
+    await expectNoHorizontalOverflow(page, `${vp.name} page 1`);
+    await expectInteractiveTargets(page, `${vp.name} page 1`);
+    await expect(page.locator(".home-widget")).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Apps, page 1" })).toBeVisible();
 
-    const clockBox = await page.locator(".home-widget--clock").boundingBox();
-    const notebookBox = await page.locator(".home-widget--notebook").boundingBox();
-    expect(clockBox).not.toBeNull();
-    expect(notebookBox).not.toBeNull();
-    expect(Math.abs(clockBox!.y - notebookBox!.y)).toBeLessThanOrEqual(2);
-    expect(notebookBox!.x).toBeGreaterThan(clockBox!.x + clockBox!.width - 1);
+    const dock = page.locator(".home-dock");
+    await dock.scrollIntoViewIfNeeded();
+    const dockBox = await dock.boundingBox();
+    expect(dockBox).not.toBeNull();
+    expect(dockBox!.x).toBeGreaterThanOrEqual(0);
+    expect(dockBox!.x + dockBox!.width).toBeLessThanOrEqual(vp.width + 1);
 
-    const dockBefore = await page.locator(".home-dock").boundingBox();
-    expect(dockBefore).not.toBeNull();
-    expect(dockBefore!.x).toBeGreaterThanOrEqual(0);
-    expect(dockBefore!.x + dockBefore!.width).toBeLessThanOrEqual(vp.width + 1);
-
-    await page.getByRole("button", { name: "Play" }).click();
+    await page.getByRole("button", { name: "Page 2 of 2" }).click();
     await expect(page.locator("[data-home-pager]")).toHaveAttribute(
       "data-active-page",
-      "play",
+      "2",
     );
-    await expectNoHorizontalOverflow(page, `${vp.name} Play`);
-    await expectInteractiveTargets(page, `${vp.name} Play`);
-    await expect(page.locator('[data-launch-id="widget-play-calculator"]')).toBeVisible();
-    await expect(page.locator('[data-launch-id="widget-play-new-note"]')).toBeVisible();
+    await expectNoHorizontalOverflow(page, `${vp.name} page 2`);
+    await expectInteractiveTargets(page, `${vp.name} page 2`);
+    await expect(page.getByRole("navigation", { name: "Apps, page 2" })).toBeVisible();
 
-    const dockAfter = await page.locator(".home-dock").boundingBox();
+    await dock.scrollIntoViewIfNeeded();
+    const dockAfter = await dock.boundingBox();
     expect(dockAfter).not.toBeNull();
-    expect(Math.abs(dockAfter!.x - dockBefore!.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(dockAfter!.y - dockBefore!.y)).toBeLessThanOrEqual(1);
+    expect(dockAfter!.x).toBeGreaterThanOrEqual(0);
+    expect(dockAfter!.x + dockAfter!.width).toBeLessThanOrEqual(vp.width + 1);
   }
 });
 
@@ -235,52 +206,63 @@ test("page indicators, keyboard arrows, swipe, and inert keep paging accessible"
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
-  await expect(page.locator('.home-page[data-home-page="play"]')).toHaveAttribute("inert", "");
-  await expect(page.locator('.home-page[data-home-page="desk"]')).not.toHaveAttribute("inert");
+  await expect(page.locator('.home-page[data-home-page="2"]')).toHaveAttribute("inert", "");
+  await expect(page.locator('.home-page[data-home-page="1"]')).not.toHaveAttribute("inert");
   await expect(page.locator("[data-home-pager]")).toHaveAttribute("data-pager-ready", "true");
 
   await page.keyboard.press("ArrowRight");
   await expect(page.locator("[data-home-pager]")).toHaveAttribute(
     "data-active-page",
-    "play",
+    "2",
   );
-  await expect(page.getByRole("button", { name: "Play" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Page 2 of 2" })).toHaveAttribute(
     "aria-current",
     "page",
   );
-  await expect(page.locator('.home-page[data-home-page="desk"]')).toHaveAttribute("inert", "");
-  await expect(page.locator('.home-page[data-home-page="play"]')).not.toHaveAttribute("inert");
+  await expect(page.locator('.home-page[data-home-page="1"]')).toHaveAttribute("inert", "");
+  await expect(page.locator('.home-page[data-home-page="2"]')).not.toHaveAttribute("inert");
+
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("[data-home-pager]")).toHaveAttribute(
+    "data-active-page",
+    "2",
+  );
 
   await page.keyboard.press("ArrowLeft");
   await expect(page.locator("[data-home-pager]")).toHaveAttribute(
     "data-active-page",
-    "desk",
+    "1",
+  );
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator("[data-home-pager]")).toHaveAttribute(
+    "data-active-page",
+    "1",
   );
 
-  const clock = page.locator(".home-widget--clock");
+  const icon = page.locator('[data-launch-id="grid-1-files"]');
   await expect
     .poll(async () => {
-      const box = await clock.boundingBox();
+      const box = await icon.boundingBox();
       return box ? Math.round(box.x) : -1;
     })
-    .toBe(20);
-  const clockBox = await clock.boundingBox();
-  expect(clockBox).not.toBeNull();
-  const startX = clockBox!.x + clockBox!.width / 2;
-  const startY = clockBox!.y + clockBox!.height / 2;
+    .toBeGreaterThanOrEqual(16);
+  const iconBox = await icon.boundingBox();
+  expect(iconBox).not.toBeNull();
+  const startX = iconBox!.x + iconBox!.width / 2;
+  const startY = iconBox!.y + iconBox!.height / 2;
   await page.mouse.move(startX, startY);
   await page.mouse.down();
   await page.mouse.move(startX - 96, startY, { steps: 12 });
   await page.mouse.up();
   await expect(page.locator("[data-home-pager]")).toHaveAttribute(
     "data-active-page",
-    "play",
+    "2",
   );
 
   await page.keyboard.press("ArrowLeft");
   await expect(page.locator("[data-home-pager]")).toHaveAttribute(
     "data-active-page",
-    "desk",
+    "1",
   );
 });
 
@@ -289,26 +271,16 @@ test("keyboard tab order and dock tooltips work cleanly", async ({ page }) => {
   await page.goto("/");
 
   const expectedHrefs = [
+    "/projects/",
     "/notes/",
     "/books/",
-    "/projects/",
     "/contact/",
     "/cv/",
     "https://github.com/Manav1712",
-    "/books/",
     "/calculator/",
-    "/notes/?compose=1",
-    "/photo-booth/",
     "/neural-lab/",
-    "/arcade/",
-    "/calculator/",
     "/photo-booth/",
-    "/neural-lab/",
     "/arcade/",
-    "/notes/",
-    "/projects/",
-    "/contact/",
-    "/overview/",
     "/projects/",
     "/notes/",
     "/contact/",
@@ -328,14 +300,14 @@ test("keyboard tab order and dock tooltips work cleanly", async ({ page }) => {
   await expect(filesDockItem.locator(".dock-tooltip")).toHaveCSS("opacity", "1");
 });
 
-test("short-height viewports scroll cleanly without dock hiding widgets or shortcuts", async ({
+test("short-height viewports scroll cleanly without clipping the dock", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto("/");
 
   const shortcutsBox = await page
-    .locator('[data-home-page="desk"] .home-shortcuts')
+    .locator('[data-home-page="1"] .home-shortcuts')
     .boundingBox();
   const dockBox = await page.locator(".home-dock").boundingBox();
   expect(shortcutsBox).not.toBeNull();

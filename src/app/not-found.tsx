@@ -22,11 +22,6 @@ export default function NotFound() {
               Contact
             </Link>
           </li>
-          <li>
-            <Link className="nav-link" href="/overview/">
-              Directory
-            </Link>
-          </li>
         </ul>
       </nav>
     </main>

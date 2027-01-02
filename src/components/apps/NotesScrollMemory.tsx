@@ -31,6 +31,13 @@ export function NotesScrollMemory() {
       // Storage unavailable (private mode / blocked storage); skip scroll restore.
     }
 
+    const selected = lists.querySelector(
+      '.notes-item-link[aria-current="page"], .notes-item-link[data-selected="true"]',
+    );
+    if (selected instanceof HTMLElement) {
+      selected.scrollIntoView({ block: "nearest" });
+    }
+
     let timer: ReturnType<typeof setTimeout> | undefined;
     function onScroll() {
       clearTimeout(timer);

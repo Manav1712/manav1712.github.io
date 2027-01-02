@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img" aria-label="The Wind-Up Bird Chronicle by Haruki Murakami">
+  <rect width="300" height="450" fill="#3b1f2b"/>
+  <rect x="16" y="16" width="268" height="418" fill="none" stroke="#e07a5f" stroke-width="3"/><rect x="26" y="26" width="248" height="398" fill="none" stroke="#e6c3cf" stroke-width="1"/>
+  <text x="150" y="190" text-anchor="middle" fill="#f7e8ef" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">The Wind-Up</text><text x="150" y="222" text-anchor="middle" fill="#f7e8ef" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">Bird Chronicle</text>
+  <text x="150" y="408" text-anchor="middle" fill="#e6c3cf" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="14">Haruki Murakami</text>
+</svg>

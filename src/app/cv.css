@@ -1,0 +1,82 @@
+.app-frame[data-app-id="cv"] .app-content.page-shell {
+  max-width: 920px;
+}
+
+.cv-document {
+  display: grid;
+  gap: 20px;
+}
+
+.cv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cv-toolbar .nav-link,
+.cv-toolbar .cv-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+.cv-toolbar .cv-download {
+  background: var(--color-accent-files);
+  color: #0e1420;
+  font-weight: 600;
+}
+
+.cv-document h1 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.cv-identity {
+  display: grid;
+  gap: 4px;
+}
+
+.cv-identity p {
+  margin: 0;
+}
+
+.cv-html {
+  display: grid;
+  gap: 12px;
+  max-width: 72ch;
+}
+
+.cv-html p {
+  margin: 0;
+}
+
+.cv-embed {
+  width: 100%;
+  min-height: 420px;
+  height: min(70vh, 720px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: var(--color-surface-raised);
+}
+
+@media (max-width: 699px) {
+  .cv-embed {
+    min-height: 220px;
+    height: 280px;
+  }
+}
+
+.cv-fallback {
+  margin: 0;
+  color: var(--color-text-secondary);
+}

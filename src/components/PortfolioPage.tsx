@@ -7,8 +7,9 @@ import { FilesBrowser } from "@/components/apps/FilesBrowser";
 import { NotesBrowser } from "@/components/apps/NotesBrowser";
 import { AppToolbar } from "@/components/shell/AppToolbar";
 import { profile } from "@/content/profile";
-import { getDocumentById, getDocumentsByKind } from "@/content/routes";
+import { getDocumentsByKind } from "@/content/routes";
 import type { LegacyPageRecord, RouteRecord } from "@/content/types";
+import "@/app/cv.css";
 
 function LegacyPageView({ page }: { page: LegacyPageRecord }) {
   return (
@@ -102,46 +103,69 @@ function LegacyPageView({ page }: { page: LegacyPageRecord }) {
 }
 
 function CvView() {
-  const princeton = getDocumentById("princeton");
-
   return (
-    <section aria-labelledby="cv-heading">
-      <h1 id="cv-heading">Résumé</h1>
-      <p>
-        <strong>{profile.name}</strong> — {profile.role}
-      </p>
-      <p>
+    <section className="cv-document" aria-labelledby="cv-heading">
+      <div className="cv-toolbar" role="toolbar" aria-label="Résumé actions">
         <a className="nav-link" href={profile.resumePdfPath}>
+          Open PDF
+        </a>
+        <a
+          className="cv-download"
+          href={profile.resumePdfPath}
+          download="resume.pdf"
+        >
           Download Résumé (PDF)
         </a>
-      </p>
-      <nav className="section-block" aria-label="Résumé destinations">
-        <h2>Related links</h2>
-        <ul className="plain-list">
-          <li>
-            <Link className="nav-link" href="/projects/">
-              Browse Files
-            </Link>
-          </li>
-          {princeton && (
-            <li>
-              <Link className="nav-link" href={princeton.canonicalPath}>
-                {princeton.title}
-              </Link>
-            </li>
-          )}
-          <li>
-            <Link className="nav-link" href="/notes/">
-              Browse Notes
-            </Link>
-          </li>
-          <li>
-            <Link className="nav-link" href="/contact/">
-              Contact {profile.name}
-            </Link>
-          </li>
-        </ul>
-      </nav>
+      </div>
+
+      <h1 id="cv-heading">Résumé</h1>
+
+      <div className="cv-html">
+        <div className="cv-identity">
+          <p>
+            <strong>{profile.name}</strong>
+          </p>
+          <p>{profile.role}</p>
+          <p className="muted">{profile.location}</p>
+        </div>
+        <p>
+          <a className="nav-link" href={`mailto:${profile.email}`}>
+            {profile.email}
+          </a>
+        </p>
+        <p>
+          <a
+            className="nav-link"
+            href={profile.githubUrl}
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          {" · "}
+          <a
+            className="nav-link"
+            href={profile.linkedinUrl}
+            rel="noopener noreferrer"
+          >
+            LinkedIn
+          </a>
+        </p>
+        <p>
+          <a href={profile.resumePdfPath}>{profile.resumePdfPath}</a>
+        </p>
+      </div>
+
+      <object
+        className="cv-embed"
+        data={profile.resumePdfPath}
+        type="application/pdf"
+        aria-label="Résumé PDF preview"
+      >
+        <p className="cv-fallback">
+          PDF preview is unavailable in this browser.{" "}
+          <a href={profile.resumePdfPath}>Open the résumé PDF</a>.
+        </p>
+      </object>
     </section>
   );
 }
@@ -281,9 +305,13 @@ export function PortfolioPage({ record }: { record: RouteRecord }) {
   }
 
   return (
-    <div className="app-screen">
+    <div
+      className="app-screen app-frame"
+      data-app-id={record.kind}
+      data-canonical-path={record.canonicalPath}
+    >
       <AppToolbar record={record} />
-      <main className="page-shell">
+      <main className="app-content page-shell">
         {record.kind === "calculator" && <CalculatorApp />}
         {record.kind === "books-index" && <BooksShelf />}
         {record.kind === "book" && <BooksDetail book={record.book} />}

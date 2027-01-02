@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img" aria-label="The Story of My Experiments with Truth by Mahatma Gandhi">
+  <rect width="300" height="450" fill="#3f1d38"/>
+  <rect x="0" y="318" width="300" height="132" fill="#fb7185"/>
+  <text x="150" y="150" text-anchor="middle" fill="#fde8f4" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">The Story of</text><text x="150" y="182" text-anchor="middle" fill="#fde8f4" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">My Experiments</text><text x="150" y="214" text-anchor="middle" fill="#fde8f4" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">with Truth</text>
+  <text x="150" y="392" text-anchor="middle" fill="#3f1d38" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="14" font-weight="700">Mahatma Gandhi</text>
+</svg>

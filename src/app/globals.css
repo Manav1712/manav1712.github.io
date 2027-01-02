@@ -36,11 +36,11 @@
   --home-margin-x: 20px;
   --home-grid-cols: 4;
   --home-gap-x: 12px;
-  --home-gap-y: 14px;
-  --home-max-width: 1240px;
-  --widget-min-height: 136px;
+  --home-gap-y: 18px;
+  --home-max-width: 920px;
   --shortcut-icon-size: 60px;
   --shortcut-label-size: 12px;
+  --shortcut-label-min-height: 32px;
   --dock-icon-size: 58px;
   --dock-gap: 12px;
   --dock-pad-y: 12px;
@@ -98,10 +98,23 @@ a {
   flex-direction: column;
   justify-content: space-between;
   overflow-x: clip;
+  overflow-y: auto;
   padding-top: env(safe-area-inset-top);
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
   isolation: isolate;
+}
+
+.home-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .home-wallpaper {
@@ -128,266 +141,88 @@ a {
   );
 }
 
-/* Understated desktop status strip (hidden on compact phone) */
+/* Compact status strip with local time */
 .desktop-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px var(--home-margin-x) 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+.desktop-status-left,
+.desktop-status-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-status-date,
+.desktop-status-right {
   display: none;
 }
 
 /* ==========================================================================
-   Home Grid, Widgets & Shortcuts
+   Home launcher grid
    ========================================================================== */
 
 .home-canvas {
   width: 100%;
   max-width: var(--home-max-width);
   margin: 0 auto;
-  padding: 20px var(--home-margin-x) 24px;
+  padding: 12px var(--home-margin-x) 16px;
   flex: 1 0 auto;
 }
 
 .home-pager-viewport {
-  overflow: hidden;
+  overflow: visible;
   width: 100%;
   touch-action: pan-y;
 }
 
 .home-pager-track {
   display: flex;
-  width: 200%;
-  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  flex-direction: column;
+  width: 100%;
+  gap: 28px;
 }
 
 .home-page {
-  width: 50%;
-  flex: 0 0 50%;
+  width: 100%;
   min-width: 0;
 }
 
-.home-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--home-grid-cols), minmax(0, 1fr));
-  column-gap: var(--home-gap-x);
-  row-gap: var(--home-gap-y);
-  align-items: stretch;
-}
-
-/* Widgets */
-.home-widget {
-  grid-column: span 2;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: var(--widget-min-height);
-  border-radius: var(--radius-widget);
-  background: var(--glass-widget-bg);
-  border: 1px solid var(--glass-widget-border);
-  box-shadow: var(--shadow-widget);
-  color: var(--color-text);
-  text-decoration: none;
+.home-pager-viewport[data-pager-ready="true"] {
   overflow: hidden;
-  -webkit-backdrop-filter: blur(var(--blur-widget));
-  backdrop-filter: blur(var(--blur-widget));
-  transition:
-    transform 160ms ease,
-    background-color 160ms ease,
-    border-color 160ms ease;
 }
 
-.home-widget:hover {
-  background: var(--glass-widget-bg-hover);
-  border-color: rgba(255, 255, 255, 0.28);
-  transform: translateY(-1px);
+.home-pager-viewport[data-pager-ready="true"] .home-pager-track {
+  flex-direction: row;
+  width: 200%;
+  gap: 0;
+  transform: translate3d(0, 0, 0);
+  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.home-widget:active {
-  transform: scale(0.99);
+.home-pager-viewport[data-pager-ready="true"][data-active-page="2"] .home-pager-track {
+  transform: translate3d(-50%, 0, 0);
 }
 
-.home-widget:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 3px;
-  box-shadow:
-    0 0 0 5px var(--color-accent-files),
-    var(--shadow-widget);
+.home-pager-viewport[data-pager-ready="true"] .home-page {
+  width: 50%;
+  flex: 0 0 50%;
 }
 
-.widget-notes-bar {
-  display: block;
-  height: 6px;
-  width: 100%;
-  background: linear-gradient(90deg, #ffd667 0%, #f5b638 100%);
-  flex-shrink: 0;
-}
-
-.widget-body {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 15px 13px;
-  flex: 1;
-}
-
-.widget-eyebrow {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.widget-eyebrow--notes {
-  color: var(--color-accent-notes);
-}
-
-.widget-eyebrow--files {
-  color: var(--color-accent-files);
-}
-
-.widget-eyebrow--photo {
-  color: #f0a3c0;
-}
-
-.widget-notes-bar--photo {
-  background: linear-gradient(90deg, #f0a3c0 0%, #d46a8c 100%);
-}
-
-.widget-footer-hint--photo {
-  color: #f0a3c0;
-}
-
-.home-widget--photo {
-  grid-column: span 2;
-}
-
-.widget-eyebrow--neural,
-.widget-footer-hint--neural {
-  color: #7dcea0;
-}
-
-.widget-notes-bar--neural {
-  background: linear-gradient(90deg, #7dcea0 0%, #3d8f78 100%);
-}
-
-.home-widget--neural {
-  grid-column: span 2;
-}
-
-.widget-eyebrow--arcade,
-.widget-footer-hint--arcade {
-  color: #f0b45a;
-}
-
-.widget-notes-bar--arcade {
-  background: linear-gradient(90deg, #f0b45a 0%, #c46b2c 100%);
-}
-
-.home-widget--arcade {
-  grid-column: span 2;
-}
-
-.home-play-apps {
-  display: contents;
-}
-
-@media (max-width: 699px) {
-  .home-widget--neural {
-    grid-column: span 2;
-    min-height: 0;
-  }
-
-  .home-widget--neural .widget-body {
-    padding: 12px 14px;
-    gap: 4px;
-  }
-
-  .home-play-apps {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--home-gap-x);
-  }
-
-  .home-play-apps .home-widget {
-    grid-column: auto;
-    min-height: 0;
-  }
-
-  .home-play-apps .widget-body {
-    padding: 6px 4px;
-    gap: 2px;
-  }
-
-  .home-play-apps .widget-notes-bar {
-    display: none;
-  }
-
-  .home-play-apps .widget-play-title {
-    font-size: 12px;
-    line-height: 1.15;
-  }
-
-  .home-play-apps .widget-footer-hint {
-    display: none;
-  }
-
-  .home-play-apps .widget-eyebrow {
-    font-size: 10px;
-  }
-}
-
-.widget-profile-name {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: var(--color-text);
-}
-
-.widget-profile-headline {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.4;
-  color: #dcdce4;
-}
-
-.widget-footer-hint {
-  margin-top: auto;
-  padding-top: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-accent-notes);
-}
-
-.home-clock-time {
-  margin: 0;
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
-
-.home-clock-date {
-  margin: 0;
-  font-size: 13px;
-  color: var(--color-text-secondary);
-}
-
-.widget-play-title {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-}
-
-/* Home Shortcuts */
 .home-shortcuts {
-  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(var(--home-grid-cols), minmax(0, 1fr));
   column-gap: var(--home-gap-x);
   row-gap: var(--home-gap-y);
-  padding-top: 4px;
+  align-items: start;
+  justify-items: center;
 }
 
 .shortcut-tile {
@@ -395,6 +230,8 @@ a {
   flex-direction: column;
   align-items: center;
   gap: 6px;
+  width: 100%;
+  max-width: 92px;
   min-width: 44px;
   min-height: 44px;
   padding: 2px;
@@ -402,6 +239,7 @@ a {
   text-decoration: none;
   border-radius: 16px;
   transition: transform 150ms ease;
+  -webkit-user-drag: none;
 }
 
 .shortcut-tile:hover {
@@ -438,23 +276,26 @@ a {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 .shortcut-label {
-  display: inline-block;
+  display: -webkit-box;
   max-width: 100%;
-  padding: 2px 7px;
-  border-radius: 8px;
-  background: rgba(14, 18, 28, 0.62);
+  min-height: var(--shortcut-label-min-height);
+  padding: 2px 4px;
   color: #ffffff;
   font-size: var(--shortcut-label-size);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.25;
   text-align: center;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-  white-space: nowrap;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.85),
+    0 0 8px rgba(0, 0, 0, 0.45);
   overflow: hidden;
-  text-overflow: ellipsis;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 /* ==========================================================================
@@ -492,23 +333,28 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 45px;
-  min-height: 45px;
-  padding: 6px 12px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: rgba(255, 255, 255, 0.86);
   font: inherit;
-  font-size: 13px;
-  font-weight: 600;
   cursor: pointer;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
-.home-page-indicator[aria-current="page"] {
-  color: var(--color-text);
-  background: rgba(255, 255, 255, 0.12);
+.home-page-dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.home-page-indicator[aria-current="page"] .home-page-dot {
+  background: #ffffff;
 }
 
 .home-page-indicator:focus-visible {
@@ -536,20 +382,6 @@ a {
   justify-content: center;
   gap: 8px 16px;
   max-width: 100%;
-}
-
-.home-directory-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 45px;
-  min-height: 45px;
-  padding: 6px 8px;
-  color: var(--color-text);
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .home-pill {
@@ -658,9 +490,6 @@ button.home-pill {
 
 /* Opaque fallbacks when backdrop-filter is unavailable */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .home-widget {
-    background: var(--color-surface);
-  }
   .home-dock,
   .home-pill {
     background: #1f212b;
@@ -669,6 +498,25 @@ button.home-pill {
   .files-header,
   .notes-header {
     background: var(--color-surface);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .home-dock,
+  .home-pill,
+  .app-toolbar,
+  .files-header,
+  .notes-header {
+    background: #101018;
+    border-color: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .shortcut-label {
+    background: #101018;
+    text-shadow: none;
+    border-radius: 6px;
   }
 }
 
@@ -681,17 +529,12 @@ button.home-pill {
   :root {
     --home-margin-x: 14px;
     --home-gap-x: 10px;
-    --home-gap-y: 12px;
-    --widget-min-height: 128px;
+    --home-gap-y: 14px;
     --shortcut-icon-size: 54px;
     --dock-icon-size: 50px;
     --dock-gap: 10px;
     --dock-pad-y: 10px;
     --dock-pad-x: 10px;
-  }
-
-  .widget-profile-name {
-    font-size: 20px;
   }
 }
 
@@ -700,10 +543,9 @@ button.home-pill {
   :root {
     --home-margin-x: 32px;
     --home-grid-cols: 6;
-    --home-gap-x: 16px;
-    --home-gap-y: 20px;
-    --widget-min-height: 172px;
-    --shortcut-icon-size: 64px;
+    --home-gap-x: 20px;
+    --home-gap-y: 24px;
+    --shortcut-icon-size: 68px;
     --shortcut-label-size: 13px;
     --dock-icon-size: 64px;
     --dock-gap: 16px;
@@ -713,14 +555,7 @@ button.home-pill {
   }
 
   .desktop-status-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     padding: 10px var(--home-margin-x);
-    font-size: 13px;
-    font-weight: 600;
-    color: #ffffff;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
     background: linear-gradient(
       to bottom,
       rgba(10, 14, 24, 0.36) 0%,
@@ -728,32 +563,13 @@ button.home-pill {
     );
   }
 
-  .desktop-status-left,
+  .home-status-date,
   .desktop-status-right {
     display: flex;
-    align-items: center;
-    gap: 12px;
   }
 
   .home-canvas {
     padding-top: 28px;
-  }
-
-  .home-widget--notebook {
-    grid-column: span 4;
-  }
-
-  .widget-body {
-    padding: 18px 20px 18px;
-    gap: 8px;
-  }
-
-  .widget-profile-name {
-    font-size: 26px;
-  }
-
-  .widget-profile-headline {
-    font-size: 15px;
   }
 
   .home-dock {
@@ -774,11 +590,10 @@ button.home-pill {
 @media (min-width: 1024px) {
   :root {
     --home-margin-x: 48px;
-    --home-grid-cols: 8;
-    --home-gap-x: 20px;
-    --home-gap-y: 24px;
-    --widget-min-height: 190px;
-    --shortcut-icon-size: 66px;
+    --home-grid-cols: 6;
+    --home-gap-x: 28px;
+    --home-gap-y: 28px;
+    --shortcut-icon-size: 72px;
     --shortcut-label-size: 13px;
     --dock-icon-size: 64px;
     --dock-gap: 18px;
@@ -793,50 +608,10 @@ button.home-pill {
   .home-canvas {
     padding-top: 36px;
   }
-
-  .home-widget--notebook {
-    grid-column: span 4;
-  }
-
-  .widget-profile-name {
-    font-size: 28px;
-  }
-
-  .widget-profile-headline {
-    font-size: 16px;
-  }
-}
-
-/* Shallow viewport heights (< 520px): compact dock + normal vertical scroll */
-@media (max-height: 520px) and (min-width: 700px) {
-  .home-grid--play {
-    --home-grid-cols: 8;
-  }
-
-  .home-grid--play .home-widget--calculator,
-  .home-grid--play .home-widget--play-compose,
-  .home-grid--play .home-widget--photo,
-  .home-grid--play .home-widget--neural,
-  .home-grid--play .home-widget--arcade {
-    grid-column: span 2;
-  }
-
-  .home-play-apps {
-    display: grid;
-    grid-column: span 6;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--home-gap-x);
-  }
-
-  .home-play-apps .home-widget {
-    grid-column: auto;
-    min-height: 0;
-  }
 }
 
 @media (max-height: 520px) {
   :root {
-    --widget-min-height: 124px;
     --shortcut-icon-size: 52px;
     --dock-icon-size: 48px;
     --dock-gap: 12px;
@@ -861,11 +636,26 @@ button.home-pill {
    ========================================================================== */
 
 .app-screen {
+  position: relative;
   min-height: 100vh;
   min-height: 100dvh;
   background-color: var(--color-surface);
   display: flex;
   flex-direction: column;
+}
+
+.app-frame {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.app-sidebar {
+  min-width: 0;
 }
 
 .app-toolbar {
@@ -882,10 +672,10 @@ button.home-pill {
 }
 
 .app-toolbar-inner {
-  max-width: 960px;
+  width: 100%;
   margin: 0 auto;
   min-height: var(--toolbar-height);
-  padding: 4px 16px;
+  padding: 4px 12px;
   display: flex;
   align-items: center;
 }
@@ -957,6 +747,27 @@ button.home-pill {
   .app-toolbar-nav {
     grid-template-columns: auto auto;
     justify-content: space-between;
+  }
+}
+
+@media (min-width: 521px) {
+  .calculator-header h1,
+  .books-shelf > h1,
+  .booth-page > h1,
+  .arcade-heading,
+  .neural-lab-heading,
+  .cv-document h1,
+  #overview-heading,
+  #contact-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 }
 

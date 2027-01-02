@@ -87,7 +87,7 @@ function isHomePath(pathname: string): boolean {
 }
 
 function readHomePage(value: string | null): HomePageId | null {
-  return value === "desk" || value === "play" ? value : null;
+  return value === "1" || value === "2" ? value : null;
 }
 
 function isHomeHref(href: string): boolean {
@@ -141,13 +141,13 @@ export function ShellController({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [showVeil, setShowVeil] = useState(false);
   const [transitionEpoch, setTransitionEpoch] = useState(0);
-  const [activeHomePage, setActiveHomePageState] = useState<HomePageId>("desk");
+  const [activeHomePage, setActiveHomePageState] = useState<HomePageId>("1");
 
   const launchIdRef = useRef<string | null>(null);
   const originPageRef = useRef<HomePageId | null>(null);
   const originRectRef = useRef<DOMRect | null>(null);
   const originViewportRef = useRef<OriginViewport | null>(null);
-  const activeHomePageRef = useRef<HomePageId>("desk");
+  const activeHomePageRef = useRef<HomePageId>("1");
   const sequenceRef = useRef(0);
   const veilRef = useRef<HTMLDivElement | null>(null);
   const pendingRef = useRef<PendingTransition | null>(null);
@@ -273,7 +273,7 @@ export function ShellController({ children }: { children: ReactNode }) {
     stopActiveAnim();
 
     const launchId = launchIdRef.current;
-    const originPage = originPageRef.current ?? "desk";
+    const originPage = originPageRef.current ?? "1";
     const originViewport = originViewportRef.current;
     const current = { w: window.innerWidth, h: window.innerHeight };
     const warm =
@@ -282,14 +282,14 @@ export function ShellController({ children }: { children: ReactNode }) {
       viewportMatches(originViewport!, current) &&
       !prefersReducedMotion();
 
-    setActiveHomePage(launchId ? originPage : "desk");
+    setActiveHomePage(launchId ? originPage : "1");
 
     pendingRef.current = {
       kind: "return",
       seq,
       warm,
       launchId,
-      originPage: launchId ? originPage : "desk",
+      originPage: launchId ? originPage : "1",
     };
     setPhase(warm ? "returning" : "fading");
     setShowVeil(true);

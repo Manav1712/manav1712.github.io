@@ -1,0 +1,281 @@
+/* Files layout owned by the Files slice. Imported from FilesBrowser and,
+   once the shell owner lands it, from layout.tsx:
+   import "./files.css";
+*/
+
+html:has(.files-shell),
+body:has(.files-shell) {
+  height: 100%;
+  overflow: hidden;
+}
+
+.files-shell {
+  height: 100vh;
+  height: 100dvh;
+  overflow: clip;
+}
+
+.files-columns {
+  min-height: 0;
+  overflow: clip;
+}
+
+.files-folders,
+.files-lists,
+.files-reader {
+  overflow: auto;
+}
+
+.files-title-block {
+  padding: 8px 16px 4px;
+}
+
+.files-title {
+  font-size: 22px;
+}
+
+.files-folder-list {
+  gap: 4px;
+  margin-top: 0;
+}
+
+.files-folder-link {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+}
+
+.files-folder-icon {
+  color: var(--color-accent-files);
+}
+
+.files-folder-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.files-folder-count {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.files-item {
+  display: grid;
+  gap: 2px;
+}
+
+.files-item-link {
+  display: grid;
+  align-content: center;
+  min-height: 44px;
+  padding: 8px 12px 0;
+}
+
+.files-item-title {
+  font-weight: 600;
+}
+
+.files-item-detail,
+.files-item-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 12px 10px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.files-item-link[data-preview="true"] {
+  background: rgba(100, 173, 255, 0.1);
+}
+
+.files-document-header {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.files-document-kicker {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.files-document-header h1 {
+  margin: 0;
+}
+
+.files-document-header .muted,
+.files-document-attribution {
+  margin: 0;
+}
+
+.files-document-attribution {
+  color: var(--color-text);
+}
+
+.files-document-links .plain-list {
+  margin-top: 4px;
+  gap: 4px;
+}
+
+.files-reader-preview {
+  display: none;
+}
+
+.files-reader-preview[data-current="true"] {
+  display: block;
+}
+
+.files-toolbar-nav .files-back-to-list,
+.files-reader-back {
+  display: none;
+}
+
+.files-shell:has(#featured-work:target) .files-folder-link[aria-current="true"],
+.files-shell:has(#research:target) .files-folder-link[aria-current="true"],
+.files-shell:has(#archive:target) .files-folder-link[aria-current="true"] {
+  background: transparent;
+}
+
+.files-shell:has(#featured-work:target)
+  .files-folder-link[href="/projects/#featured-work"],
+.files-shell:has(#research:target) .files-folder-link[href="/projects/#research"],
+.files-shell:has(#archive:target) .files-folder-link[href="/projects/#archive"] {
+  background: rgba(100, 173, 255, 0.16);
+}
+
+.files-shell:has(#featured-work:target) .files-reader-preview,
+.files-shell:has(#research:target) .files-reader-preview,
+.files-shell:has(#archive:target) .files-reader-preview {
+  display: none;
+}
+
+.files-shell:has(#featured-work:target)
+  .files-reader-preview[data-folder="featured-work"],
+.files-shell:has(#research:target) .files-reader-preview[data-folder="research"],
+.files-shell:has(#archive:target) .files-reader-preview[data-folder="archive"] {
+  display: block;
+}
+
+@container files (width < 700px) {
+  .files-toolbar-nav .files-back-to-list {
+    display: inline-flex;
+  }
+
+  .files-shell[data-level="document"] .files-back-to-files {
+    display: none;
+  }
+
+  .files-shell[data-level="index"]:has(.files-list:target) .files-title-block,
+  .files-shell[data-level="index"][data-view="list"] .files-title-block {
+    display: none;
+  }
+
+  .files-shell[data-level="index"][data-view="list"] .files-folders,
+  .files-shell[data-level="index"][data-view="folders"] .files-lists,
+  .files-shell[data-level="index"][data-view="folders"] .files-reader {
+    display: none;
+  }
+
+  .files-shell[data-level="index"][data-view="list"] .files-lists {
+    display: block;
+  }
+
+  .files-shell[data-level="index"][data-view="list"] .files-list {
+    display: none;
+  }
+
+  .files-shell[data-level="index"][data-view="list"] .files-list[data-current="true"] {
+    display: block;
+    min-height: calc(100dvh - 48px);
+  }
+
+  .files-shell[data-level="index"][data-view="list"] .files-back-to-folders {
+    display: inline-flex;
+  }
+
+  .files-shell[data-level="index"][data-view="folders"] .files-columns .files-folders {
+    display: block;
+  }
+
+  .files-shell[data-level="index"][data-view="folders"] .files-columns .files-lists,
+  .files-shell[data-level="index"][data-view="folders"] .files-columns .files-reader {
+    display: none;
+  }
+
+  .files-shell[data-level="index"][data-view="folders"]:has(.files-list:target)
+    .files-columns
+    .files-folders {
+    display: none;
+  }
+
+  .files-shell[data-level="index"][data-view="folders"]:has(.files-list:target)
+    .files-columns
+    .files-lists {
+    display: block;
+  }
+
+  .files-shell[data-level="index"]:has(.files-list:target) .files-list {
+    display: none;
+  }
+
+  .files-shell[data-level="index"]:has(.files-list:target) .files-list:target {
+    display: block;
+    min-height: calc(100dvh - 48px);
+  }
+
+  .files-shell[data-level="index"]:has(.files-list:target) .files-back-to-folders {
+    display: inline-flex;
+  }
+}
+
+@container files (width >= 700px) {
+  .files-back-to-folders {
+    display: none;
+  }
+
+  .files-columns {
+    min-height: calc(100dvh - 48px);
+  }
+
+  .files-reader {
+    min-width: 0;
+  }
+}
+
+@container files (width >= 700px) and (width < 1000px) {
+  .files-columns {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+}
+
+@container files (width >= 1000px) {
+  .files-columns {
+    grid-template-columns: 200px 240px minmax(0, 1fr);
+  }
+
+  .files-reader {
+    padding: 28px 40px 48px;
+  }
+
+  .files-reader .document-body {
+    max-width: 78ch;
+  }
+}
+
+@media (max-width: 699px) {
+  .files-shell {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

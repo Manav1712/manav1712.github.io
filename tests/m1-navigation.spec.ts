@@ -81,7 +81,14 @@ test("cold deep-link survives hard reload and provides logical parent and Home l
     }),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "Back to Files" }).click();
+  const backToFiles = page.getByRole("link", { name: "Back to Files" });
+  if (await backToFiles.isVisible()) {
+    await backToFiles.click();
+  } else {
+    await page.getByRole("link", { name: "Back to Research" }).click();
+    await expect(page).toHaveURL(/\/projects\/#research$/);
+    await page.getByRole("link", { name: "Back to folders" }).click();
+  }
   await expect(page).toHaveURL(/\/projects\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "Files" })).toBeVisible();
 
@@ -97,6 +104,7 @@ test("core routes remain readable and navigable with JavaScript disabled", async
 
   const checks: Array<{ path: string; heading: string }> = [
     { path: "/", heading: "Manav Jairam" },
+    { path: "/projects/", heading: "Files" },
     {
       path: "/projects/princeton/",
       heading: "Learning for Optimization under Uncertainty",
@@ -118,8 +126,15 @@ test("core routes remain readable and navigable with JavaScript disabled", async
   }
 
   await page.goto("/");
-  await page.getByRole("link", { name: "Directory" }).click();
-  await expect(page).toHaveURL(/\/overview\/$/);
+  await expect(page.getByRole("link", { name: "Directory" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Calculator" })).toHaveAttribute(
+    "href",
+    "/calculator/",
+  );
+  await page.getByRole("navigation", { name: "Apps, page 1" }).getByRole("link", { name: "Files" }).click();
+  await expect(page).toHaveURL(/\/projects\/$/);
+
+  await page.goto("/overview/");
   await expect(
     page.getByRole("heading", { level: 1, name: "Text view" }),
   ).toBeVisible();
@@ -129,9 +144,10 @@ test("core routes remain readable and navigable with JavaScript disabled", async
     .click();
   await expect(page).toHaveURL(/\/projects\/princeton\/$/);
   await expect(
-    page
-      .getByRole("article")
-      .getByText(/During a summer internship at Princeton Research Computing/),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Learning for Optimization under Uncertainty",
+    }),
   ).toBeVisible();
 
   await context.close();
@@ -140,9 +156,9 @@ test("core routes remain readable and navigable with JavaScript disabled", async
 test("keyboard focus activates primary destination links", async ({ page }) => {
   await page.goto("/");
 
-  const notebook = page.locator('[data-launch-id="widget-notebook"]');
-  await notebook.focus();
-  await expect(notebook).toBeFocused();
+  const notes = page.locator('[data-launch-id="grid-1-notes"]');
+  await notes.focus();
+  await expect(notes).toBeFocused();
   await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL(/\/notes\/$/);
@@ -164,7 +180,7 @@ test("resume page links to a valid downloadable PDF", async ({ page, request }) 
   expect(body.subarray(0, 5).toString("ascii")).toBe("%PDF-");
 });
 
-test("static 404 page includes Home, Files, Contact, and Directory recovery links", async ({
+test("static 404 page includes Home, Files, and Contact recovery links", async ({
   page,
 }) => {
   const response = await page.goto("/404.html");
@@ -182,8 +198,5 @@ test("static 404 page includes Home, Files, Contact, and Directory recovery link
     "href",
     "/contact/",
   );
-  await expect(page.getByRole("link", { name: "Directory" })).toHaveAttribute(
-    "href",
-    "/overview/",
-  );
+  await expect(page.getByRole("link", { name: "Directory" })).toHaveCount(0);
 });

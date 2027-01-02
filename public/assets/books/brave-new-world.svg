@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img" aria-label="Brave New World by Aldous Huxley">
+  <rect width="300" height="450" fill="#1a1f16"/>
+  <rect x="24" y="36" width="72" height="16" fill="#a3b18a" opacity="0.25"/><rect x="112" y="36" width="72" height="16" fill="#a3b18a" opacity="0.4"/><rect x="200" y="36" width="72" height="16" fill="#a3b18a" opacity="0.55"/><rect x="24" y="64" width="72" height="16" fill="#a3b18a" opacity="0.25"/><rect x="112" y="64" width="72" height="16" fill="#a3b18a" opacity="0.4"/><rect x="200" y="64" width="72" height="16" fill="#a3b18a" opacity="0.55"/>
+  <text x="150" y="210" text-anchor="middle" fill="#eef3e4" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="26" font-weight="700">Brave New</text><text x="150" y="242" text-anchor="middle" fill="#eef3e4" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="26" font-weight="700">World</text>
+  <text x="150" y="408" text-anchor="middle" fill="#c9d1b8" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="14">Aldous Huxley</text>
+</svg>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useShellOptional } from "@/components/shell/ShellContext";
 import {
   ARCADE_ENGINE_MARKER,
@@ -21,6 +21,8 @@ type HoldState = {
   right: boolean;
   jump: boolean;
 };
+
+const EMPTY_HOLD: HoldState = { left: false, right: false, jump: false };
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
@@ -43,12 +45,16 @@ export function ArcadeApp() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef<ArcadeState>(createGame());
   const keysRef = useRef<Set<string>>(new Set());
-  const holdRef = useRef<HoldState>({ left: false, right: false, jump: false });
+  const holdRef = useRef<HoldState>({ ...EMPTY_HOLD });
   const jumpHeldRef = useRef(false);
   const jumpQueuedRef = useRef(false);
   const frameRef = useRef(0);
   const rootRef = useRef<HTMLDivElement>(null);
+  const searchOpenRef = useRef(false);
+  const pausedForSearchRef = useRef(false);
+  const pauseAndReleaseRef = useRef<() => void>(() => undefined);
   const [state, setState] = useState<ArcadeState>(() => createGame());
+  const [holdView, setHoldView] = useState<HoldState>({ ...EMPTY_HOLD });
 
   function commit(next: ArcadeState) {
     stateRef.current = next;
@@ -58,6 +64,28 @@ export function ArcadeApp() {
       drawArcade(canvas, next);
     }
   }
+
+  function releaseInputs() {
+    keysRef.current.clear();
+    holdRef.current = { ...EMPTY_HOLD };
+    jumpHeldRef.current = false;
+    jumpQueuedRef.current = false;
+    setHoldView({ ...EMPTY_HOLD });
+  }
+
+  function focusStage() {
+    canvasRef.current?.focus({ preventScroll: true });
+  }
+
+  function pauseAndRelease() {
+    releaseInputs();
+    commit(pauseGame(stateRef.current));
+  }
+
+  useEffect(() => {
+    pauseAndReleaseRef.current = pauseAndRelease;
+    searchOpenRef.current = Boolean(shell?.isSearchOpen);
+  });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -69,18 +97,27 @@ export function ArcadeApp() {
   useEffect(() => {
     const pauseIfNeeded = () => {
       if (document.hidden) {
-        commit(pauseGame(stateRef.current));
+        pauseAndRelease();
+        return;
       }
+      focusStage();
     };
     const onBlur = () => {
-      commit(pauseGame(stateRef.current));
+      pauseAndRelease();
+    };
+    const onFocus = () => {
+      if (!document.hidden) {
+        focusStage();
+      }
     };
     document.addEventListener("visibilitychange", pauseIfNeeded);
     window.addEventListener("blur", onBlur);
+    window.addEventListener("focus", onFocus);
     const root = rootRef.current;
     return () => {
       document.removeEventListener("visibilitychange", pauseIfNeeded);
       window.removeEventListener("blur", onBlur);
+      window.removeEventListener("focus", onFocus);
       if (frameRef.current) {
         cancelAnimationFrame(frameRef.current);
         frameRef.current = 0;
@@ -117,19 +154,27 @@ export function ArcadeApp() {
       if (key === "p" || key === "P" || key === "Escape") {
         event.preventDefault();
         const current = stateRef.current;
-        commit(current.status === "paused" ? startGame(current) : pauseGame(current));
+        if (current.status === "paused") {
+          commit(startGame(current));
+          focusStage();
+        } else {
+          pauseAndRelease();
+        }
         return;
       }
 
       if (key === "r" || key === "R") {
         event.preventDefault();
+        releaseInputs();
         commit(retryRoom(stateRef.current));
+        focusStage();
         return;
       }
 
       if (key === "Enter" && stateRef.current.status === "won") {
         event.preventDefault();
         commit(playAgain(stateRef.current));
+        focusStage();
         return;
       }
 
@@ -143,6 +188,7 @@ export function ArcadeApp() {
             ? retryRoom(stateRef.current)
             : startGame(stateRef.current),
         );
+        focusStage();
       }
 
       if (key === " " || key === "ArrowUp" || key === "w" || key === "W") {
@@ -168,6 +214,14 @@ export function ArcadeApp() {
     const tick = () => {
       if (cancelled) {
         return;
+      }
+      if (searchOpenRef.current) {
+        if (!pausedForSearchRef.current) {
+          pausedForSearchRef.current = true;
+          pauseAndReleaseRef.current();
+        }
+      } else {
+        pausedForSearchRef.current = false;
       }
       const current = stateRef.current;
       if (current.status === "playing") {
@@ -213,18 +267,44 @@ export function ArcadeApp() {
 
   function setHold(partial: Partial<HoldState>) {
     holdRef.current = { ...holdRef.current, ...partial };
+    setHoldView(holdRef.current);
   }
 
+  function bindHold(
+    key: keyof HoldState,
+    pressed: boolean,
+    event: PointerEvent<HTMLButtonElement>,
+  ) {
+    if (pressed) {
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // Synthetic pointer events in tests may not support capture.
+      }
+    }
+    if (key === "jump" && pressed) {
+      jumpQueuedRef.current = true;
+    }
+    setHold({ [key]: pressed });
+  }
+
+  const roomLabel = `Room ${state.roomIndex + 1} of ${state.rooms.length}`;
   const statusLabel =
     state.status === "ready"
-      ? "Press Start or Space to run the ridge."
+      ? "Ridge Run · three rooms"
       : state.status === "paused"
         ? "Paused"
         : state.status === "dead"
           ? "Missed the landing. Retry the room."
           : state.status === "won"
             ? "Ridge clear."
-            : `Room ${state.roomIndex + 1} of ${state.rooms.length}`;
+            : roomLabel;
+
+  const showTitle = state.status === "ready";
+  const showPause = state.status === "paused";
+  const showDead = state.status === "dead";
+  const showWon = state.status === "won";
+  const showHud = state.status === "playing";
 
   return (
     <div
@@ -235,77 +315,174 @@ export function ArcadeApp() {
       data-room={String(state.roomIndex)}
       data-player-x={state.player.x.toFixed(1)}
       data-player-y={state.player.y.toFixed(1)}
+      data-on-ground={state.player.onGround ? "1" : "0"}
       data-engine={ARCADE_ENGINE_MARKER}
     >
-      <p className="arcade-status" data-testid="arcade-status">
-        {statusLabel}
-      </p>
-      <canvas
-        ref={canvasRef}
-        className="arcade-canvas"
-        data-testid="arcade-canvas"
-        width={ROOM_WIDTH}
-        height={ROOM_HEIGHT}
-        aria-label="Ridge Run playfield"
-      />
-      <div className="arcade-actions">
-        {state.status === "ready" && (
-          <button type="button" onClick={() => commit(startGame(stateRef.current))}>
-            Start
-          </button>
-        )}
-        {state.status === "playing" && (
-          <button type="button" onClick={() => commit(pauseGame(stateRef.current))}>
-            Pause
-          </button>
-        )}
-        {state.status === "paused" && (
-          <button type="button" onClick={() => commit(startGame(stateRef.current))}>
-            Resume
-          </button>
-        )}
-        {(state.status === "playing" || state.status === "paused" || state.status === "dead") && (
-          <button type="button" onClick={() => commit(retryRoom(stateRef.current))}>
-            Retry
-          </button>
-        )}
-        {state.status === "won" && (
-          <button type="button" onClick={() => commit(playAgain(stateRef.current))}>
-            Play Again
-          </button>
-        )}
+      <div className="arcade-playfield">
+        <div className="arcade-stage-frame">
+          <canvas
+            ref={canvasRef}
+            className="arcade-canvas"
+            data-testid="arcade-canvas"
+            width={ROOM_WIDTH}
+            height={ROOM_HEIGHT}
+            tabIndex={0}
+            aria-label="Ridge Run playfield"
+          />
+
+        {showHud ? (
+          <div className="arcade-hud">
+            <p className="arcade-hud-status" data-testid="arcade-status">
+              {statusLabel}
+            </p>
+            <div className="arcade-hud-actions">
+              <button
+                type="button"
+                onClick={() => {
+                  pauseAndRelease();
+                }}
+              >
+                Pause
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  releaseInputs();
+                  commit(retryRoom(stateRef.current));
+                  focusStage();
+                }}
+              >
+                Retry
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {showTitle ? (
+          <div className="arcade-overlay">
+            <div className="arcade-overlay-card">
+              <h2>Ridge Run</h2>
+              <p className="arcade-status" data-testid="arcade-status">
+                {statusLabel}
+              </p>
+              <button
+                type="button"
+                className="arcade-play"
+                onClick={() => {
+                  commit(startGame(stateRef.current));
+                  focusStage();
+                }}
+              >
+                Play
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {showPause ? (
+          <div className="arcade-overlay">
+            <div className="arcade-overlay-card">
+              <h2>Paused</h2>
+              <p className="arcade-status" data-testid="arcade-status">
+                {statusLabel}
+              </p>
+              <button
+                type="button"
+                className="arcade-play"
+                onClick={() => {
+                  commit(startGame(stateRef.current));
+                  focusStage();
+                }}
+              >
+                Resume
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  releaseInputs();
+                  commit(retryRoom(stateRef.current));
+                  focusStage();
+                }}
+              >
+                Retry
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {showDead ? (
+          <div className="arcade-overlay">
+            <div className="arcade-overlay-card">
+              <h2>Missed the landing</h2>
+              <p className="arcade-status" data-testid="arcade-status">
+                {statusLabel}
+              </p>
+              <button
+                type="button"
+                className="arcade-play"
+                onClick={() => {
+                  releaseInputs();
+                  commit(retryRoom(stateRef.current));
+                  focusStage();
+                }}
+              >
+                Retry
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {showWon ? (
+          <div className="arcade-overlay">
+            <div className="arcade-overlay-card">
+              <h2>Ridge clear</h2>
+              <p className="arcade-status" data-testid="arcade-status">
+                {statusLabel}
+              </p>
+              <button
+                type="button"
+                className="arcade-play"
+                onClick={() => {
+                  commit(playAgain(stateRef.current));
+                  focusStage();
+                }}
+              >
+                Play Again
+              </button>
+            </div>
+          </div>
+        ) : null}
+        </div>
       </div>
+
       <div className="arcade-touch" aria-label="Touch controls">
         <button
           type="button"
           aria-label="Move left"
-          onPointerDown={() => setHold({ left: true })}
-          onPointerUp={() => setHold({ left: false })}
-          onPointerCancel={() => setHold({ left: false })}
-          onPointerLeave={() => setHold({ left: false })}
+          aria-pressed={holdView.left}
+          onPointerDown={(event) => bindHold("left", true, event)}
+          onPointerUp={(event) => bindHold("left", false, event)}
+          onPointerCancel={(event) => bindHold("left", false, event)}
         >
           Left
         </button>
         <button
           type="button"
           aria-label="Move right"
-          onPointerDown={() => setHold({ right: true })}
-          onPointerUp={() => setHold({ right: false })}
-          onPointerCancel={() => setHold({ right: false })}
-          onPointerLeave={() => setHold({ right: false })}
+          aria-pressed={holdView.right}
+          onPointerDown={(event) => bindHold("right", true, event)}
+          onPointerUp={(event) => bindHold("right", false, event)}
+          onPointerCancel={(event) => bindHold("right", false, event)}
         >
           Right
         </button>
         <button
           type="button"
           aria-label="Jump"
-          onPointerDown={() => {
-            jumpQueuedRef.current = true;
-            setHold({ jump: true });
-          }}
-          onPointerUp={() => setHold({ jump: false })}
-          onPointerCancel={() => setHold({ jump: false })}
-          onPointerLeave={() => setHold({ jump: false })}
+          aria-pressed={holdView.jump}
+          onPointerDown={(event) => bindHold("jump", true, event)}
+          onPointerUp={(event) => bindHold("jump", false, event)}
+          onPointerCancel={(event) => bindHold("jump", false, event)}
         >
           Jump
         </button>

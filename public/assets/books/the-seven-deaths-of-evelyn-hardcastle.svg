@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img" aria-label="The Seven Deaths of Evelyn Hardcastle by Stuart Turton">
+  <rect width="300" height="450" fill="#2c2416"/>
+  <rect x="16" y="16" width="268" height="418" fill="none" stroke="#c9842a" stroke-width="3"/><rect x="26" y="26" width="248" height="398" fill="none" stroke="#d8c7a4" stroke-width="1"/>
+  <text x="150" y="190" text-anchor="middle" fill="#f6edd9" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="600">The Seven</text><text x="150" y="218" text-anchor="middle" fill="#f6edd9" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="600">Deaths of</text><text x="150" y="246" text-anchor="middle" fill="#f6edd9" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="600">Evelyn</text><text x="150" y="274" text-anchor="middle" fill="#f6edd9" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="600">Hardcastle</text>
+  <text x="150" y="408" text-anchor="middle" fill="#d8c7a4" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="14">Stuart Turton</text>
+</svg>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img" aria-label="The Metamorphosis by Franz Kafka">
+  <rect width="300" height="450" fill="#2f1d1d"/>
+  <rect x="0" y="0" width="28" height="450" fill="#ef476f"/><rect x="28" y="0" width="8" height="450" fill="#e3bcbc" opacity="0.4"/>
+  <text x="168" y="190" text-anchor="middle" fill="#fbeaea" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">The</text><text x="168" y="222" text-anchor="middle" fill="#fbeaea" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">Metamorphosis</text>
+  <text x="168" y="408" text-anchor="middle" fill="#e3bcbc" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="14">Franz Kafka</text>
+</svg>

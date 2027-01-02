@@ -1,25 +1,146 @@
-.arcade-app {
-  display: grid;
-  gap: 16px;
-  margin-top: 20px;
-  justify-items: start;
+.arcade-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
-.arcade-status {
+.arcade-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+}
+
+.arcade-heading {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 2;
   margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.arcade-stage:has([data-status="playing"]) .arcade-heading,
+.arcade-stage:has([data-status="paused"]) .arcade-heading,
+.arcade-stage:has([data-status="dead"]) .arcade-heading,
+.arcade-stage:has([data-status="won"]) .arcade-heading {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.arcade-app {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.arcade-playfield {
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.arcade-stage-frame {
+  position: relative;
+  width: min(100cqw, calc(100cqh * 512 / 192));
+  height: min(100cqh, calc(100cqw * 192 / 512));
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 512 / 192;
+  background: #0d1520;
+  border-radius: 18px;
+  overflow: visible;
 }
 
 .arcade-canvas {
   display: block;
-  width: min(100%, 640px);
-  height: auto;
-  image-rendering: pixelated;
+  width: 100%;
+  height: 100%;
   border-radius: 18px;
+  image-rendering: pixelated;
   background: #7eb6d9;
   touch-action: none;
+  outline: none;
 }
 
-.arcade-actions,
+.arcade-canvas:focus-visible {
+  outline: 2px solid var(--color-accent-files);
+  outline-offset: 3px;
+}
+
+.arcade-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(8, 12, 20, 0.42);
+  pointer-events: none;
+}
+
+.arcade-overlay-card {
+  pointer-events: auto;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  min-width: min(100%, 220px);
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(16, 18, 26, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  text-align: center;
+}
+
+.arcade-overlay-card h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.arcade-status {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.arcade-hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.arcade-hud-status,
+.arcade-hud-actions {
+  pointer-events: auto;
+}
+
+.arcade-hud-status {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(12, 16, 24, 0.72);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.arcade-hud-actions,
 .arcade-touch {
   display: flex;
   flex-wrap: wrap;
@@ -36,10 +157,67 @@
   color: var(--color-text);
   font: inherit;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
+}
+
+.arcade-play {
+  min-width: 120px;
+  min-height: 48px;
+  background: #e07d10;
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-weight: 650;
+}
+
+.arcade-touch {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: 10px;
 }
 
 .arcade-touch button {
   min-width: 72px;
+  min-height: 64px;
+  font-size: 18px;
+  font-weight: 650;
 }
 
+.arcade-touch button[aria-pressed="true"] {
+  background: #3f4250;
+}
+
+@media (max-width: 699px) {
+  .arcade-touch button {
+    min-height: 72px;
+  }
+
+  .arcade-overlay-card {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+
+  .arcade-overlay-card h2 {
+    font-size: 18px;
+  }
+
+  .arcade-status {
+    font-size: 12px;
+  }
+}
+
+@media (max-height: 520px) {
+  .arcade-heading {
+    font-size: 13px;
+  }
+
+  .arcade-touch button {
+    min-height: 52px;
+  }
+}
+
+@supports not (width: 1cqw) {
+  .arcade-stage-frame {
+    width: 100%;
+    height: auto;
+  }
+}
