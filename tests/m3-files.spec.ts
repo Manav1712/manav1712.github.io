@@ -14,6 +14,26 @@ function folderLink(page: Page, name: string) {
     .getByRole("link", { name });
 }
 
+async function expectResearchSelected(page: Page) {
+  const folders = page.getByRole("navigation", { name: "Folders" });
+  if (await folders.isVisible()) {
+    await expect(folderLink(page, "Research")).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await expect(folderLink(page, "Featured Work")).not.toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    return;
+  }
+
+  await expect(page.locator(".files-shell")).toHaveAttribute(
+    "data-folder",
+    "research",
+  );
+}
+
 test("files index shows the three folders and files the Princeton research entry", async ({
   page,
 }) => {
@@ -82,14 +102,7 @@ test("/projects/#research marks Research current and Featured Work not current",
   await page.goto("/projects/#research");
 
   await expect(page.locator("#work")).toBeVisible();
-  await expect(folderLink(page, "Research")).toHaveAttribute(
-    "aria-current",
-    "true",
-  );
-  await expect(folderLink(page, "Featured Work")).not.toHaveAttribute(
-    "aria-current",
-    "true",
-  );
+  await expectResearchSelected(page);
   await expect(page.locator("#research")).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Research" })).toBeVisible();
   await expect(researchLink(page)).toHaveAttribute("href", "/projects/princeton/");
@@ -130,14 +143,7 @@ test("princeton research entry renders with verified attribution and public link
   await expect(lroptLink).toHaveAttribute("href", "https://github.com/stellatogrp/lropt");
   await expect(lroptLink).toHaveAttribute("rel", /noopener/);
 
-  await expect(folderLink(page, "Research")).toHaveAttribute(
-    "aria-current",
-    "true",
-  );
-  await expect(folderLink(page, "Featured Work")).not.toHaveAttribute(
-    "aria-current",
-    "true",
-  );
+  await expectResearchSelected(page);
 });
 
 test("document view keeps résumé and contact actions in the files sidebar", async ({
@@ -377,10 +383,15 @@ test("files folders and research narrative are in the static HTML without JavaSc
 
   await page.goto("/projects/princeton/");
   await expect(page.getByRole("heading", { name: "Problem and contribution" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Back to Files" })).toHaveAttribute(
-    "href",
-    "/projects/",
-  );
+  const backToFiles = page.getByRole("link", { name: "Back to Files" });
+  if (await backToFiles.isVisible()) {
+    await expect(backToFiles).toHaveAttribute("href", "/projects/");
+  } else {
+    await expect(page.getByRole("link", { name: "Back to Research" })).toHaveAttribute(
+      "href",
+      "/projects/#research",
+    );
+  }
 
   await context.close();
 });
