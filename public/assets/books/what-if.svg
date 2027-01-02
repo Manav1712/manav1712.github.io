@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img" aria-label="What If? by Randall Munroe">
+  <rect width="300" height="450" fill="#10262b"/>
+  <circle cx="150" cy="118" r="46" fill="none" stroke="#2ec4b6" stroke-width="4"/><text x="150" y="126" text-anchor="middle" fill="#2ec4b6" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="18" font-weight="700">?</text>
+  <text x="150" y="220" text-anchor="middle" fill="#e5f7f4" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="26" font-weight="700">What If?</text>
+  <text x="150" y="408" text-anchor="middle" fill="#b5d8d3" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="14">Randall Munroe</text>
+</svg>

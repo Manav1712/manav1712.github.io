@@ -1,6 +1,6 @@
 # Part 08 · Release Scorecard & Verification Matrix
 
-Treat these checks as per-release gates across **R1–R3** (initial public launch) and **R4–R7** (independent post-launch updates). Reliability of interaction, accessibility, and clean static export matter more than adding extra apps.
+Treat these checks as per-release gates across **R1–R3** (initial public launch), **R4–R7** (independent post-launch updates), and the **V0–V4** redesign. Reliability of interaction, accessibility, and clean static export matter more than adding extra apps. R0–R7 remain history. V0–V4 are `implemented locally` as of 2027-01-01 and are not `shipped publicly`.
 
 > **Verification honesty rule:** A test file proves a test exists; only report a test as passing when you ran it or cite an identifiable passing CI run. Never report `implemented locally` as `shipped publicly`.
 
@@ -8,7 +8,7 @@ Treat these checks as per-release gates across **R1–R3** (initial public launc
 
 | Test Environment | What to Exercise | Failure to Catch |
 | --- | --- | --- |
-| `320 × 568` and `390 × 844` phone portrait | **Desk (Page 1)** and **Play (Page 2)** separately; stationary dock; swipe + indicator + keyboard paging; Notes compose/edit; Calculator + widget; Search with short/keyboard viewport | Dock covering content, horizontal page leak, clipped search input, targets `< 44px`, `"Folders"` + `"Close folders"` showing together |
+| `320 × 568` and `390 × 844` phone portrait | Home **Page 1** and **Page 2** separately; stationary dock; swipe + indicator + keyboard paging; Notes compose/edit; Calculator; Search with short/keyboard viewport | Dock covering content, horizontal page leak, clipped search input, targets `< 44px`, `"Folders"` + `"Close folders"` showing together |
 | `844 × 390` phone landscape | Rotate mid-note, mid-calculation, or with Search open | Lost note draft or calculation state, stuck transition veil, fixed-height panel clipping controls |
 | `820 × 1180` tablet portrait; `1180 × 820` & `1440 × 900` landscape | Desk & Play separately; Page 2 → app → Home origin return; Notes/Files resize across `700px` and `1000px` container thresholds | Duplicate detail pane, lost Page 2 origin on return, sidebar stealing focus |
 | Desktop Chromium, Firefox, WebKit + Mobile WebKit (`npm run test:e2e`) | Full static export served from `./out` | Browser-specific CSS `:has()`, `backdrop-filter`, focus, or clipboard regressions |
@@ -17,8 +17,18 @@ Treat these checks as per-release gates across **R1–R3** (initial public launc
 
 ## Launch Gates (R1–R3)
 
+## V0–V4 verification record (2027-01-01)
+
+These results are from the local static export, not from production.
+
+- Chromium `--workers=1`: `107 passed`, `2 skipped`, `0 failed`. Firefox: `105 passed`, `4 skipped`, `0 failed`.
+- WebKit and mobile-webkit: page setup failed with `Protocol error (Page.overrideSetting): Unknown setting: PushAPIEnabled`. Direct `webkit.launch()` succeeded (`27.2`).
+- Simulated hardware only: desktop Chromium/Firefox, Chromium fake camera, no physical iPhone or iPad.
+- Screenshots: `/tmp/manavos-v4/integrated/`. Before images: `/tmp/manavos-v0/screenshots/live/`.
+- Remaining: placeholder PDF, physical camera/Safari checks, WebKit environment, production deploy by Manav.
+
 ### Interaction & Functional Reliability
-- **Two-page Home (R1):** Desk and Play are distinct navigable pages at both phone and tablet widths; dock remains stationary outside the pager; launching from Play and returning Home restores Play and focuses the originating tile; cold app URLs return predictably to Desk.
+- **Two-page Home (R1 history / V1 revision):** Page 1 and Page 2 are distinct unlabeled pages at phone and tablet widths; dock remains stationary outside the pager; launching from Page 2 and returning Home restores Page 2 and focuses the originating tile; cold app URLs return predictably to Page 1.
 - **Glass readability (R1):** Dock, Search modal, and compact toolbars maintain `>= 4.5:1` body text contrast (`>= 3:1` large text/controls) over bright and dark wallpaper regions, under `prefers-reduced-motion: reduce`, and with opaque `@supports not (backdrop-filter: ...)` fallback.
 - **Contextual pane controls (R1–R2):** `"Folders"` and `"Close folders"` never appear simultaneously at any viewport width in Notes or Files. `"Text view"` is removed from competing Home pills and repetitive app toolbars while `/overview/` remains discoverable via an ordinary link and works with JS off.
 - **Notes persistence (R2):** Visitor writes and edits a note, returns Home, refreshes, and finds the note intact; published notes retain static shareable URLs; blocked `localStorage` degrades gracefully without crashing.
@@ -52,8 +62,8 @@ Treat these checks as per-release gates across **R1–R3** (initial public launc
 
 | Release | Extra Gate Required Before Shipping Publicly |
 | --- | --- |
-| **R4 · Photo Booth** | Tested on a **physical iPhone over HTTPS**: no camera prompt before explicit tap, tracks & timers stop cleanly on exit/late permission, downloaded strip matches preview, camera-denied path works. |
-| **R5 · Books** | Real Manav-approved shelf items only (zero invented reading history/opinions), author search works, Home widget opens the exact item displayed, static detail URLs survive refresh & JS-off. |
+| **R4 · Photo Booth** | Tested on a **physical iPhone over HTTPS**: camera permission, rotation, tracks & timers stop cleanly on exit/late permission, downloaded strip matches preview, camera-denied path works. V3 opens the camera on intentional entry; Home and Search must not request it. |
+| **R5 · Books** | Real Manav-approved shelf items only (zero invented reading history/opinions), author search works, 34 local covers, static detail URLs survive refresh & JS-off. |
 | **R6 · Neural Lab** | Attribution to [`Manav1712/Neural-Network-Viz`](https://github.com/Manav1712/Neural-Network-Viz) verified, deterministic seeded presets show linear vs hidden-layer difference, training stops on route exit, heavy code loaded only on route. |
 | **R7 · Arcade** | Single-room jump tuned before expansion, finishable ~1-minute course verified on keyboard and touch, pauses on focus loss, game loop stops on exit, heavy code loaded only on route, no account/leaderboard. |
 

@@ -4,6 +4,16 @@ async function viewportWidth(page: Page): Promise<number> {
   return page.viewportSize()?.width ?? 0;
 }
 
+function researchLink(page: Page) {
+  return page.locator('.files-item-link[href="/projects/princeton/"]');
+}
+
+function folderLink(page: Page, name: string) {
+  return page
+    .getByRole("navigation", { name: "Folders" })
+    .getByRole("link", { name });
+}
+
 test("files index shows the three folders and files the Princeton research entry", async ({
   page,
 }) => {
@@ -11,33 +21,84 @@ test("files index shows the three folders and files the Princeton research entry
 
   await expect(page.locator("#work")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "Files" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Featured Work" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Research" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Archive" })).toBeVisible();
+  await expect(folderLink(page, "Featured Work")).toBeVisible();
+  await expect(folderLink(page, "Research")).toBeVisible();
+  await expect(folderLink(page, "Archive")).toBeVisible();
   await expect(page.getByRole("link", { name: "Download Résumé (PDF)" })).toBeVisible();
 
   const width = await viewportWidth(page);
-  const princetonLink = page.getByRole("link", {
-    name: /Learning for Optimization|Princeton|lropt/i,
-  });
+  const princetonLink = researchLink(page);
 
   if (width < 700) {
+    await expect(page.locator("#research")).toBeHidden();
     await expect(page.locator("#featured-work")).toBeHidden();
     await page.goto("/projects/#research");
     await expect(princetonLink).toHaveAttribute("href", "/projects/princeton/");
     await page.goto("/projects/#archive");
-    await expect(page.getByText("Nothing in Archive yet.")).toBeVisible();
+    await expect(page.locator("#archive").getByText("Nothing in Archive yet.")).toBeVisible();
     await page.goto("/projects/#featured-work");
-    await expect(page.getByText("Nothing in Featured Work yet.")).toBeVisible();
+    await expect(
+      page.locator("#featured-work").getByText("Nothing in Featured Work yet."),
+    ).toBeVisible();
     return;
   }
 
-  await expect(page.getByText("Select a project.")).toBeVisible();
-  await expect(page.getByText("Nothing in Featured Work yet.")).toBeVisible();
-  await page.getByRole("link", { name: "Research" }).click();
+  await expect(folderLink(page, "Research")).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await expect(folderLink(page, "Featured Work")).not.toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await expect(page.locator("#research")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Research" })).toBeVisible();
   await expect(princetonLink).toHaveAttribute("href", "/projects/princeton/");
-  await page.getByRole("link", { name: "Archive" }).click();
-  await expect(page.getByText("Nothing in Archive yet.")).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Learning for Optimization under Uncertainty",
+    }),
+  ).toBeVisible();
+  await expect(page.getByText("Select a project.")).toHaveCount(0);
+  await expect(
+    page.locator("#featured-work").getByText("Nothing in Featured Work yet."),
+  ).toBeHidden();
+
+  await folderLink(page, "Archive").click();
+  await expect(page).toHaveURL(/#archive$/);
+  await expect(folderLink(page, "Archive")).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await expect(
+    page.locator("#archive").getByText("Nothing in Archive yet."),
+  ).toBeVisible();
+});
+
+test("/projects/#research marks Research current and Featured Work not current", async ({
+  page,
+}) => {
+  await page.goto("/projects/#research");
+
+  await expect(page.locator("#work")).toBeVisible();
+  await expect(folderLink(page, "Research")).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await expect(folderLink(page, "Featured Work")).not.toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await expect(page.locator("#research")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Research" })).toBeVisible();
+  await expect(researchLink(page)).toHaveAttribute("href", "/projects/princeton/");
+});
+
+test("/projects/#work keeps the Files root reachable", async ({ page }) => {
+  await page.goto("/projects/#work");
+  await expect(page.locator("#work")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Files" })).toBeVisible();
 });
 
 test("princeton research entry renders with verified attribution and public link", async ({
@@ -59,14 +120,24 @@ test("princeton research entry renders with verified attribution and public link
     }),
   ).toBeVisible();
   await expect(
-    article.getByText(
-      /During a summer internship at Princeton Research Computing under Professor Bartolomeo Stellato/i,
-    ),
+    article
+      .getByText(
+        /During a summer internship at Princeton Research Computing under Professor Bartolomeo Stellato/i,
+      )
   ).toBeVisible();
 
   const lroptLink = article.getByRole("link", { name: "stellatogrp/lropt on GitHub" });
   await expect(lroptLink).toHaveAttribute("href", "https://github.com/stellatogrp/lropt");
   await expect(lroptLink).toHaveAttribute("rel", /noopener/);
+
+  await expect(folderLink(page, "Research")).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await expect(folderLink(page, "Featured Work")).not.toHaveAttribute(
+    "aria-current",
+    "true",
+  );
 });
 
 test("document view keeps résumé and contact actions in the files sidebar", async ({
@@ -103,7 +174,12 @@ test("document layout shows the columns that fit the viewport", async ({ page })
 
   await expect(page.getByRole("link", { name: "Home", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Text view" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Back to Files" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Search" })).toBeVisible();
+  const searchBox = await page.getByRole("button", { name: "Search" }).boundingBox();
+  expect(searchBox).not.toBeNull();
+  expect(searchBox!.x + searchBox!.width).toBeLessThanOrEqual(
+    (page.viewportSize()?.width ?? 0) + 1,
+  );
   await expect(
     page.getByRole("heading", {
       level: 1,
@@ -112,6 +188,12 @@ test("document layout shows the columns that fit the viewport", async ({ page })
   ).toBeVisible();
 
   const width = await viewportWidth(page);
+  if (width < 700) {
+    await expect(page.getByRole("link", { name: "Back to Research" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Back to Files" })).toBeHidden();
+  } else {
+    await expect(page.getByRole("link", { name: "Back to Files" })).toBeVisible();
+  }
   if (width >= 1000) {
     await expect(page.getByRole("navigation", { name: "Folders" })).toBeVisible();
     await expect(page.locator("#research")).toBeVisible();
@@ -119,6 +201,7 @@ test("document layout shows the columns that fit the viewport", async ({ page })
     await expect(
       page.getByRole("link", { name: "Learning for Optimization under Uncertainty" }),
     ).toHaveAttribute("aria-current", "page");
+    await expect(page.locator(".files-back-to-folders").first()).toBeHidden();
 
     const columns = ["#folders", "#research", ".files-reader"];
     const boxes = [];
@@ -130,6 +213,10 @@ test("document layout shows the columns that fit the viewport", async ({ page })
     const overlapTop = Math.max(...boxes.map((box) => box.y));
     const overlapBottom = Math.min(...boxes.map((box) => box.y + box.height));
     expect(overlapBottom).toBeGreaterThan(overlapTop);
+
+    const readerBox = boxes[2];
+    expect(readerBox.width).toBeGreaterThan(boxes[0].width);
+    expect(readerBox.width).toBeGreaterThan(boxes[1].width);
     return;
   }
 
@@ -142,7 +229,7 @@ test("phone index opens a folder list from its anchor", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) >= 700, "phone layout only");
 
   await page.goto("/projects/");
-  await expect(page.getByRole("link", { name: "Research" })).toBeVisible();
+  await expect(folderLink(page, "Research")).toBeVisible();
   await expect(page.locator("#research")).toBeHidden();
 
   await page.goto("/projects/#research");
@@ -152,6 +239,17 @@ test("phone index opens a folder list from its anchor", async ({ page }) => {
     page.getByRole("link", { name: "Learning for Optimization under Uncertainty" }),
   ).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Folders" })).toBeHidden();
+});
+
+test("phone document back returns to the research list", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 700, "phone layout only");
+
+  await page.goto("/projects/#research");
+  await researchLink(page).click();
+  await expect(page).toHaveURL(/\/projects\/princeton\/$/);
+  await page.getByRole("link", { name: "Back to Research" }).click();
+  await expect(page).toHaveURL(/\/projects\/#research$/);
+  await expect(page.locator("#research")).toBeVisible();
 });
 
 test("mid-width folders control opens and closes the folder rail", async ({ page }) => {
@@ -167,7 +265,7 @@ test("mid-width folders control opens and closes the folder rail", async ({ page
   await foldersToggle.click();
   await expect(page).toHaveURL(/#folders$/);
   await expect(page.getByRole("navigation", { name: "Folders" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Research" })).toBeVisible();
+  await expect(folderLink(page, "Research")).toBeVisible();
   await expect(page.locator("#research")).toBeHidden();
 
   await page.getByRole("link", { name: "Close folders" }).click();
@@ -203,7 +301,7 @@ test("Folders and Close folders are never simultaneously visible", async ({
 test("folder and project links accept keyboard focus", async ({ page }) => {
   await page.goto("/projects/");
 
-  const research = page.getByRole("link", { name: "Research" });
+  const research = folderLink(page, "Research");
   await research.focus();
   await expect(research).toBeFocused();
   const box = await research.boundingBox();
@@ -229,6 +327,31 @@ test("folder and project links accept keyboard focus", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("folder selection follows browser history", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 700, "wide and mid layouts");
+
+  await page.goto("/projects/");
+  await folderLink(page, "Research").click();
+  await expect(page).toHaveURL(/#research$/);
+  await folderLink(page, "Archive").click();
+  await expect(page).toHaveURL(/#archive$/);
+  await expect(folderLink(page, "Archive")).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+
+  await page.goBack();
+  await expect(page).toHaveURL(/#research$/);
+  await expect(folderLink(page, "Research")).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await expect(folderLink(page, "Featured Work")).not.toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+});
+
 test("files folders and research narrative are in the static HTML without JavaScript", async ({
   browser,
 }) => {
@@ -236,10 +359,21 @@ test("files folders and research narrative are in the static HTML without JavaSc
   const page = await context.newPage();
 
   await page.goto("/projects/");
-  await expect(page.locator('.files-folder-link[href="#featured-work"]')).toHaveCount(1);
-  await expect(page.locator('.files-folder-link[href="#research"]')).toHaveCount(1);
-  await expect(page.locator('.files-folder-link[href="#archive"]')).toHaveCount(1);
+  await expect(page.locator('.files-folder-link[href="/projects/#featured-work"]')).toHaveCount(1);
+  await expect(page.locator('.files-folder-link[href="/projects/#research"]')).toHaveCount(1);
+  await expect(page.locator('.files-folder-link[href="/projects/#archive"]')).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1, name: "Files" })).toBeVisible();
+  await expect(page.locator('.files-folder-link[href="/projects/#research"]')).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+
+  await page.goto("/projects/#research");
+  await expect(page.locator("#research")).toBeVisible();
+  await expect(page.locator('.files-folder-link[href="/projects/#research"]')).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
 
   await page.goto("/projects/princeton/");
   await expect(page.getByRole("heading", { name: "Problem and contribution" })).toBeVisible();

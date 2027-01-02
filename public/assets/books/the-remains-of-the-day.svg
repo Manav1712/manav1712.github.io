@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img" aria-label="The Remains of the Day by Kazuo Ishiguro">
+  <rect width="300" height="450" fill="#2c2416"/>
+  <rect x="36" y="72" width="48" height="4" fill="#c9842a"/><rect x="36" y="360" width="228" height="1" fill="#d8c7a4"/>
+  <text x="36" y="130" text-anchor="start" fill="#f6edd9" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">The Remains of</text><text x="36" y="162" text-anchor="start" fill="#f6edd9" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">the Day</text>
+  <text x="36" y="392" text-anchor="start" fill="#d8c7a4" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="14">Kazuo Ishiguro</text>
+</svg>

@@ -1,88 +1,83 @@
 import { expect, test } from "@playwright/test";
-import { books, getFeaturedBook } from "../src/content/books";
+import { books } from "../src/content/books";
 import { collectPageErrors } from "./console";
 
-const featured = getFeaturedBook();
-const widgetHref = featured?.canonicalPath ?? "/books/";
+const murakamiTitles = books
+  .filter((book) => book.author === "Haruki Murakami")
+  .map((book) => book.title);
 
-test("Desk Books widget opens the featured item or the empty shelf", async ({
-  page,
-}) => {
-  const errors = collectPageErrors(page);
-  await page.goto("/");
-
-  const widget = page.locator('[data-launch-id="widget-desk-books"]');
-  await expect(widget).toBeVisible();
-  await expect(widget).toHaveAttribute("href", widgetHref);
-  await expect(widget).toHaveAttribute("data-home-page", "desk");
-
-  if (featured) {
-    await expect(widget).toContainText(featured.title);
-    await expect(widget).toContainText(featured.author);
-  } else {
-    await expect(widget).toContainText("Open shelf");
-  }
-
-  await widget.click();
-  await expect(page).toHaveURL(new RegExp(`${widgetHref.replaceAll("/", "\\/")}$`));
-  if (featured) {
-    await expect(
-      page.getByRole("heading", { level: 1, name: featured.title }),
-    ).toBeVisible();
-  } else {
-    await expect(page.getByRole("heading", { level: 1, name: "Books" })).toBeVisible();
-  }
-
-  await page.getByRole("link", { name: "Home", exact: true }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator("[data-home-pager]")).toHaveAttribute(
-    "data-active-page",
-    "desk",
-  );
-  await expect(page.locator('[data-launch-id="widget-desk-books"]')).toBeFocused();
-
-  expect(errors).toEqual([]);
-});
-
-test("Books shelf lists supplied items and filters by kind, author, and title", async ({
+test("Books shelf opens to 34 covers with unique detail links", async ({
   page,
 }) => {
   const errors = collectPageErrors(page);
   await page.goto("/books/");
   await expect(page.getByRole("heading", { level: 1, name: "Books" })).toBeVisible();
+  await expect(page.locator(".books-item")).toHaveCount(34);
+  await expect(page.getByRole("button", { name: "Essays", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Papers", exact: true })).toHaveCount(0);
 
-  if (books.length === 0) {
-    await expect(page.getByText("No shelf items are published yet.")).toBeVisible();
-    await expect(page.locator(".books-item")).toHaveCount(0);
-    expect(errors).toEqual([]);
-    return;
-  }
+  const hrefs = await page.locator(".books-cover-link").evaluateAll((links) =>
+    links.map((link) => link.getAttribute("href")),
+  );
+  expect(hrefs).toHaveLength(34);
+  expect(new Set(hrefs).size).toBe(34);
 
   for (const book of books) {
-    await expect(page.getByRole("link", { name: book.title })).toHaveAttribute(
-      "href",
-      book.canonicalPath,
-    );
-    await expect(page.getByText(book.author).first()).toBeVisible();
+    const link = page.locator(`.books-cover-link[href="${book.canonicalPath}"]`);
+    await expect(link).toBeVisible();
+    await expect(link).toContainText(book.title);
+    await expect(link).toContainText(book.author);
   }
-
-  const sample = books[0];
-  await page.getByRole("button", { name: "Books", exact: true }).click();
-  if (sample.kind !== "book") {
-    await expect(page.getByRole("link", { name: sample.title })).toHaveCount(0);
-  }
-
-  await page.getByRole("button", { name: "All", exact: true }).click();
-  await page.getByLabel("Search by author or title").fill(sample.author);
-  await expect(page.getByRole("link", { name: sample.title })).toBeVisible();
-
-  await page.getByLabel("Search by author or title").fill(sample.title);
-  await expect(page.getByRole("link", { name: sample.title })).toBeVisible();
 
   expect(errors).toEqual([]);
 });
 
-test("global Search finds Books and supplied authors", async ({ page }) => {
+test("shelf search, sort, and Tokyo Ghoul 12 filter work", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await page.goto("/books/");
+
+  await page.getByLabel("Search by author or title").fill("Murakami");
+  await expect(page.locator(".books-item")).toHaveCount(5);
+  for (const title of murakamiTitles) {
+    await expect(page.locator(".books-cover-link").filter({ hasText: title })).toBeVisible();
+  }
+
+  await page.getByLabel("Search by author or title").fill("Tokyo Ghoul 12");
+  await expect(page.locator(".books-item")).toHaveCount(1);
+  const volume12 = books.find((book) => book.id === "tokyo-ghoul-vol-12");
+  expect(volume12).toBeTruthy();
+  await page.locator(`.books-cover-link[href="${volume12!.canonicalPath}"]`).click();
+  await expect(page).toHaveURL(/\/books\/tokyo-ghoul-vol-12\/$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Tokyo Ghoul, Vol. 12" }),
+  ).toBeVisible();
+  await expect(page.locator(".books-detail-author")).toHaveText("Sui Ishida");
+  await expect(page.locator(".books-detail-volume")).toHaveText("Tokyo Ghoul, volume 12");
+
+  await page.getByRole("link", { name: "Back to Books" }).click();
+  await expect(page).toHaveURL(/\/books\/$/);
+  await expect(page.getByLabel("Search by author or title")).toHaveValue("Tokyo Ghoul 12");
+  await expect(page.locator(".books-item")).toHaveCount(1);
+
+  await page.getByLabel("Search by author or title").fill("");
+  await page.getByLabel("Sort").selectOption("title");
+  const firstTitle = await page.locator(".books-item-title").first().textContent();
+  expect(firstTitle).toBe("1Q84");
+
+  await page.getByLabel("Search by author or title").fill("Schrodinger");
+  await expect(
+    page.locator('.books-cover-link[href="/books/in-search-of-schrodingers-cat/"]'),
+  ).toBeVisible();
+
+  await page.getByLabel("Search by author or title").fill("7 1/2 Deaths of Evelyn Hardcastle");
+  await expect(
+    page.locator('.books-cover-link[href="/books/the-seven-deaths-of-evelyn-hardcastle/"]'),
+  ).toContainText("The Seven Deaths of Evelyn Hardcastle");
+
+  expect(errors).toEqual([]);
+});
+
+test("global Search finds Books and a Murakami title", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Search" }).click();
   const dialog = page.getByRole("dialog", { name: "Search" });
@@ -93,21 +88,25 @@ test("global Search finds Books and supplied authors", async ({ page }) => {
   await expect(first.locator(".search-result-title")).toHaveText("Books");
   await expect(first).toHaveAttribute("href", "/books/");
 
-  if (featured) {
-    await input.fill(featured.author);
-    await expect(
-      dialog.locator(".search-result-link").filter({ hasText: featured.title }),
-    ).toBeVisible();
-  }
+  await input.fill("Murakami");
+  await expect(
+    dialog.locator(".search-result-link").filter({ hasText: "Norwegian Wood" }),
+  ).toBeVisible();
 });
 
-test("book detail pages survive hard refresh, expose the source, and stay readable with JavaScript off", async ({
+test("book detail pages survive hard refresh and stay readable with JavaScript off", async ({
   browser,
   page,
 }) => {
-  test.skip(books.length === 0, "No supplied shelf items to open");
+  const samples = [
+    books.find((book) => book.id === "the-metamorphosis")!,
+    books.find((book) => book.id === "metamorphoses")!,
+    books.find((book) => book.id === "tokyo-ghoul-vol-12")!,
+    books.find((book) => book.id === "the-story-of-my-experiments-with-truth")!,
+    books.find((book) => book.id === "never-let-me-go")!,
+  ];
 
-  for (const book of books) {
+  for (const book of samples) {
     const response = await page.goto(book.canonicalPath);
     expect(response?.status()).toBe(200);
     await expect(page).toHaveTitle(`${book.title} · Manav Jairam`);
@@ -118,10 +117,15 @@ test("book detail pages survive hard refresh, expose the source, and stay readab
       "href",
       `https://manav1712.github.io${book.canonicalPath}`,
     );
-    await expect(page.getByRole("link", { name: book.sourceLabel })).toHaveAttribute(
-      "href",
-      book.sourceUrl,
-    );
+    await expect(page.locator(".books-detail-author")).toHaveText(book.author);
+    if (book.sourceUrl && book.sourceLabel) {
+      await expect(page.getByRole("link", { name: book.sourceLabel })).toHaveAttribute(
+        "href",
+        book.sourceUrl,
+      );
+    } else {
+      await expect(page.locator(".books-detail a[href^='https://']")).toHaveCount(0);
+    }
     await expect(page.getByRole("link", { name: "Back to Books" })).toHaveAttribute(
       "href",
       "/books/",
@@ -142,12 +146,11 @@ test("book detail pages survive hard refresh, expose the source, and stay readab
   await expect(
     jsOff.getByRole("heading", { level: 1, name: first.title }),
   ).toBeVisible();
-  await expect(jsOff.getByText(first.author)).toBeVisible();
-  await expect(jsOff.getByRole("link", { name: first.sourceLabel })).toBeVisible();
+  await expect(jsOff.locator(".books-detail-author")).toHaveText(first.author);
   await context.close();
 });
 
-test("Directory and /outside-work/#reading link to the live shelf", async ({
+test("Text view and /outside-work/#reading link to the live shelf", async ({
   page,
 }) => {
   await page.goto("/overview/");
@@ -161,6 +164,9 @@ test("Directory and /outside-work/#reading link to the live shelf", async ({
   await expect(
     page.locator("#reading").getByRole("link", { name: "Open Books" }),
   ).toHaveAttribute("href", "/books/");
+  await page.locator("#reading").getByRole("link", { name: "Open Books" }).click();
+  await expect(page).toHaveURL(/\/books\/$/);
+  await expect(page.locator(".books-item")).toHaveCount(34);
 });
 
 test("JavaScript-off visitors can still open the Books shelf", async ({
@@ -171,16 +177,12 @@ test("JavaScript-off visitors can still open the Books shelf", async ({
   const response = await page.goto("/books/");
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1, name: "Books" })).toBeVisible();
+  await expect(page.locator(".books-item")).toHaveCount(34);
 
-  if (books.length === 0) {
-    await expect(page.getByText("No shelf items are published yet.")).toBeVisible();
-  } else {
-    for (const book of books) {
-      await expect(page.getByRole("link", { name: book.title })).toHaveAttribute(
-        "href",
-        book.canonicalPath,
-      );
-    }
+  for (const book of books) {
+    await expect(
+      page.locator(`.books-cover-link[href="${book.canonicalPath}"]`),
+    ).toContainText(book.title);
   }
 
   await context.close();

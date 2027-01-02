@@ -12,7 +12,6 @@ import { noteFolders } from "@/content/folders";
 import {
   createDraftId,
   draftDisplayTitle,
-  formatDraftDate,
   readDrafts,
   summarizeDraftBody,
   upsertDraft,
@@ -76,10 +75,12 @@ function publishedNotesForList(
 function NoteRow({
   note,
   isOpen,
+  isSelected,
   onSelectPublished,
 }: {
   note: DocumentRecord;
   isOpen: boolean;
+  isSelected: boolean;
   onSelectPublished: () => void;
 }) {
   return (
@@ -88,18 +89,11 @@ function NoteRow({
         className="nav-link notes-item-link"
         href={note.canonicalPath}
         aria-current={isOpen ? "page" : undefined}
+        data-selected={isSelected ? "true" : undefined}
         onClick={onSelectPublished}
       >
         <span className="notes-item-title">{note.title}</span>
         <span className="muted notes-item-summary">{note.summary}</span>
-        {note.displayDate ? (
-          <time
-            className="muted notes-item-date tabular-nums"
-            dateTime={note.publishedAt}
-          >
-            {note.displayDate}
-          </time>
-        ) : null}
       </Link>
     </li>
   );
@@ -120,18 +114,13 @@ function DraftRow({
         type="button"
         className="nav-link notes-item-link notes-draft-button"
         aria-current={isOpen ? "page" : undefined}
+        data-selected={isOpen ? "true" : undefined}
         onClick={() => onSelect(draft)}
       >
         <span className="notes-item-title">{draftDisplayTitle(draft.title)}</span>
         <span className="muted notes-item-summary">
           {summarizeDraftBody(draft.body)}
         </span>
-        <time
-          className="muted notes-item-date tabular-nums"
-          dateTime={draft.updatedAt}
-        >
-          {formatDraftDate(draft.updatedAt)}
-        </time>
       </button>
     </li>
   );
@@ -143,6 +132,7 @@ function NoteListBody({
   drafts,
   showPinned,
   activeDocumentId,
+  selectedDocumentId,
   activeDraftId,
   editorOpen,
   onSelectDraft,
@@ -153,6 +143,7 @@ function NoteListBody({
   drafts: readonly LocalNoteDraft[];
   showPinned: boolean;
   activeDocumentId?: string;
+  selectedDocumentId?: string;
   activeDraftId: string | null;
   editorOpen: boolean;
   onSelectDraft: (draft: LocalNoteDraft) => void;
@@ -209,6 +200,7 @@ function NoteListBody({
                 key={note.id}
                 note={note}
                 isOpen={!editorOpen && note.id === activeDocumentId}
+                isSelected={!editorOpen && note.id === selectedDocumentId}
                 onSelectPublished={onSelectPublished}
               />
             ))}
@@ -222,6 +214,7 @@ function NoteListBody({
               key={note.id}
               note={note}
               isOpen={!editorOpen && note.id === activeDocumentId}
+              isSelected={!editorOpen && note.id === selectedDocumentId}
               onSelectPublished={onSelectPublished}
             />
           ))}
@@ -234,12 +227,14 @@ function NoteListBody({
 type NotesWorkspaceProps = {
   readonly publishedNotes: readonly DocumentRecord[];
   readonly activeDocument?: DocumentRecord;
+  readonly previewDocument?: DocumentRecord;
   readonly staticReader: ReactNode;
 };
 
 export function NotesWorkspace({
   publishedNotes,
   activeDocument,
+  previewDocument,
   staticReader,
 }: NotesWorkspaceProps) {
   const [drafts, setDrafts] = useState<LocalNoteDraft[]>([]);
@@ -284,6 +279,10 @@ export function NotesWorkspace({
       cancelled = true;
     };
   }, []);
+
+  const selectedDocumentId = editorOpen
+    ? undefined
+    : (activeDocument?.id ?? previewDocument?.id);
 
   const currentListId: ListId = editorOpen
     ? "all"
@@ -405,9 +404,6 @@ export function NotesWorkspace({
         {!isDocumentLevel && (
           <div className="notes-title-block">
             <h1 className="notes-title">Notes</h1>
-            <p className="muted">
-              Published notes and local drafts saved on this device.
-            </p>
             {storageUnavailable ? (
               <p className="notes-storage-banner" role="status">
                 Local storage is unavailable in this browser. Notes you write
@@ -469,9 +465,6 @@ export function NotesWorkspace({
                 aria-labelledby={`${list.id}-heading`}
                 data-current={isCurrent ? "true" : undefined}
               >
-                <Link className="nav-link notes-back-to-folders" href="/notes/">
-                  Back to folders
-                </Link>
                 <h2 id={`${list.id}-heading`}>{list.label}</h2>
                 {isEmpty ? (
                   <p className="notes-empty">{list.emptyState}</p>
@@ -482,6 +475,7 @@ export function NotesWorkspace({
                     drafts={listDrafts}
                     showPinned={list.showPinned}
                     activeDocumentId={activeDocument?.id}
+                    selectedDocumentId={selectedDocumentId}
                     activeDraftId={activeDraftId}
                     editorOpen={editorOpen}
                     onSelectDraft={handleSelectDraft}

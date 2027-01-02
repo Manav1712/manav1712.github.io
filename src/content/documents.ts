@@ -27,7 +27,7 @@ export const documents: readonly DocumentRecord[] = [
       {
         heading: "Around this workspace",
         paragraphs: [
-          "Use Notes to read published entries or compose local drafts saved on your device, open Calculator from Play for quick math, browse public research in Files, or open Contact for email, GitHub, LinkedIn, and the résumé.",
+          "Use Notes to read published entries or compose local drafts saved on your device, open Calculator for quick math, browse public research in Files, or open Contact for email, GitHub, LinkedIn, and the résumé.",
         ],
       },
     ],

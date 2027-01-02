@@ -12,42 +12,56 @@ function folderLabel(folderId: NoteFolderId | undefined): string {
   return noteFolders.find((folder) => folder.id === folderId)?.label ?? "Notes";
 }
 
+function defaultPublishedNote(
+  notes: readonly DocumentRecord[],
+): DocumentRecord | undefined {
+  return notes.find((note) => note.pinned) ?? notes[0];
+}
+
+function NoteReader({ document }: { document: DocumentRecord }) {
+  return (
+    <>
+      <div className="notes-reader-meta">
+        <p className="muted notes-reader-folder">
+          {folderLabel(document.noteFolder)}
+          {document.displayDate ? (
+            <>
+              {" · "}
+              <time
+                className="tabular-nums"
+                dateTime={document.publishedAt}
+              >
+                {document.displayDate}
+              </time>
+            </>
+          ) : null}
+        </p>
+        <CopyNoteLinkButton canonicalPath={document.canonicalPath} />
+      </div>
+      <DocumentBody document={document} />
+    </>
+  );
+}
+
 export function NotesBrowser({
   activeDocument,
 }: {
   activeDocument?: DocumentRecord;
 }) {
   const notes = getDocumentsByKind("note");
+  const previewDocument = activeDocument ?? defaultPublishedNote(notes);
 
-  const staticReader = activeDocument ? (
-    <>
-      <div className="notes-reader-meta">
-        <p className="muted notes-reader-folder">
-          {folderLabel(activeDocument.noteFolder)}
-          {activeDocument.displayDate ? (
-            <>
-              {" · "}
-              <time
-                className="tabular-nums"
-                dateTime={activeDocument.publishedAt}
-              >
-                {activeDocument.displayDate}
-              </time>
-            </>
-          ) : null}
-        </p>
-        <CopyNoteLinkButton canonicalPath={activeDocument.canonicalPath} />
-      </div>
-      <DocumentBody document={activeDocument} />
-    </>
+  const staticReader = previewDocument ? (
+    <NoteReader document={previewDocument} />
   ) : (
-    <p className="notes-placeholder">Select a note or start a new draft.</p>
+    <p className="notes-placeholder">No published notes yet.</p>
   );
 
   return (
     <NotesWorkspace
       publishedNotes={notes}
       activeDocument={activeDocument}
+      previewDocument={previewDocument}
       staticReader={staticReader}
     />
   );

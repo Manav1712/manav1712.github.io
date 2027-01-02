@@ -1,15 +1,12 @@
 import Link from "next/link";
 import { CopyActionButton } from "@/components/CopyActionButton";
 import { profile } from "@/content/profile";
-
-function displayUrl(url: string): string {
-  return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
-}
+import "@/app/contact.css";
 
 export function ContactCard() {
   return (
-    <section className="contact-card" aria-labelledby="contact-heading">
-      <header className="contact-identity surface-card">
+    <section className="contact-sheet" aria-labelledby="contact-heading">
+      <header className="contact-identity">
         <span className="contact-monogram" aria-hidden="true">
           MJ
         </span>
@@ -22,25 +19,17 @@ export function ContactCard() {
         </div>
       </header>
 
-      <div className="contact-primary surface-card" aria-label="Email actions">
-        <div className="contact-email-header">
-          <span className="contact-row-label">Email</span>
-          <a
-            className="nav-link contact-email-link"
-            href={`mailto:${profile.email}`}
-          >
-            {profile.email}
-          </a>
-        </div>
+      <div className="contact-email-block">
+        <p className="contact-row-label">Email</p>
+        <p className="contact-email-address">
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        </p>
         <div className="contact-email-actions">
-          <a
-            className="contact-action-primary"
-            href={`mailto:${profile.email}`}
-          >
-            Send email
+          <a className="contact-action-primary" href={`mailto:${profile.email}`}>
+            Email
           </a>
           <CopyActionButton
-            label="Copy email"
+            label="Copy"
             copiedLabel="Email copied"
             fallbackLabel="Email"
             value={profile.email}
@@ -48,7 +37,7 @@ export function ContactCard() {
         </div>
       </div>
 
-      <dl className="contact-rows surface-card">
+      <dl className="contact-rows">
         <div className="contact-row">
           <dt className="contact-row-label">GitHub</dt>
           <dd className="contact-row-value">
@@ -57,7 +46,7 @@ export function ContactCard() {
               href={profile.githubUrl}
               rel="noopener noreferrer"
             >
-              {displayUrl(profile.githubUrl)}
+              GitHub
             </a>
           </dd>
         </div>
@@ -70,29 +59,20 @@ export function ContactCard() {
               href={profile.linkedinUrl}
               rel="noopener noreferrer"
             >
-              {displayUrl(profile.linkedinUrl)}
+              LinkedIn
             </a>
           </dd>
         </div>
 
         <div className="contact-row">
           <dt className="contact-row-label">Résumé</dt>
-          <dd className="contact-row-value contact-row-links">
+          <dd className="contact-row-value">
             <Link className="nav-link" href={profile.resumePagePath}>
-              View résumé page
+              Résumé
             </Link>
-            <a className="nav-link" href={profile.resumePdfPath}>
-              Download Résumé (PDF)
-            </a>
           </dd>
         </div>
       </dl>
-
-      <p className="contact-footer">
-        <Link className="nav-link" href="/overview/">
-          Directory
-        </Link>
-      </p>
     </section>
   );
 }

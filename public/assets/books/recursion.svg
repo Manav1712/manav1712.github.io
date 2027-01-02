@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img" aria-label="Recursion by Blake Crouch">
+  <rect width="300" height="450" fill="#1d2433"/>
+  <rect x="16" y="16" width="268" height="418" fill="none" stroke="#7aa2f7" stroke-width="3"/><rect x="26" y="26" width="248" height="398" fill="none" stroke="#b7c4e0" stroke-width="1"/>
+  <text x="150" y="190" text-anchor="middle" fill="#e8eefc" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">Recursion</text>
+  <text x="150" y="408" text-anchor="middle" fill="#b7c4e0" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="14">Blake Crouch</text>
+</svg>

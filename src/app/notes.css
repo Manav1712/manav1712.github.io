@@ -1,9 +1,16 @@
+html:has(.notes-shell),
+body:has(.notes-shell) {
+  height: 100%;
+  overflow: hidden;
+}
+
 .notes-shell {
   container: notes / inline-size;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: clip;
   background: var(--color-canvas);
 }
 
@@ -170,19 +177,15 @@
 }
 
 .notes-title-block {
-  padding: 16px 20px 12px;
+  padding: 10px 16px 8px;
   background: var(--color-surface);
 }
 
 .notes-title {
   margin: 0;
-  font-size: 32px;
+  font-size: 22px;
   font-weight: 600;
   line-height: 1.15;
-}
-
-.notes-title-block .muted {
-  margin: 4px 0 0;
 }
 
 .notes-columns {
@@ -191,6 +194,7 @@
   min-height: 0;
   align-items: stretch;
   grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
 }
 
 .notes-folders,
@@ -231,8 +235,13 @@
 }
 
 .notes-folder-link[aria-current="true"],
-.notes-folder-link[data-current="true"],
-.notes-item-link[aria-current="page"] {
+.notes-folder-link[data-current="true"] {
+  background: rgba(255, 214, 103, 0.1);
+  color: var(--color-text);
+}
+
+.notes-item-link[aria-current="page"],
+.notes-item-link[data-selected="true"] {
   background: rgba(255, 214, 103, 0.16);
   color: var(--color-accent-notes);
 }
@@ -241,7 +250,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 2px;
   text-align: left;
 }
 
@@ -253,13 +262,8 @@
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   font-size: 14px;
-  font-weight: 400;
-}
-
-.notes-item-date {
-  font-size: 13px;
   font-weight: 400;
 }
 
@@ -286,6 +290,7 @@
 .notes-reader {
   padding: 18px 20px;
   font-size: 17px;
+  overflow: auto;
 }
 
 .notes-reader-meta {
@@ -314,21 +319,43 @@
 
 .notes-toolbar-nav .notes-folders-toggle,
 .notes-toolbar-nav .notes-folders-done,
-.notes-toolbar-nav .notes-back-to-folders {
+.notes-back-to-folders {
   display: none;
 }
 
 @container notes (width < 700px) {
+  .notes-toolbar-nav .notes-folders-toggle {
+    display: inline-flex;
+  }
+
+  .notes-shell[data-level="index"] .notes-folders,
+  .notes-shell[data-level="index"] .notes-reader,
+  .notes-shell[data-level="document"] .notes-folders,
+  .notes-shell[data-level="document"] .notes-lists,
+  .notes-shell[data-level="document"] .notes-title-block {
+    display: none;
+  }
+
+  .notes-shell[data-level="document"] .notes-toolbar-nav .notes-folders-toggle {
+    display: none;
+  }
+
+  .notes-shell[data-level="index"] .notes-item-link[data-selected="true"]:not([aria-current="page"]) {
+    background: transparent;
+    color: inherit;
+  }
+
   .notes-shell[data-level="index"] .notes-lists,
-  .notes-shell[data-level="index"] .notes-reader {
+  .notes-shell[data-level="document"] .notes-reader {
+    display: block;
+    min-height: calc(100dvh - 48px);
+  }
+
+  .notes-shell[data-level="index"] .notes-list {
     display: none;
   }
 
-  .notes-shell[data-level="index"]:has(.notes-list:target) .notes-folders {
-    display: none;
-  }
-
-  .notes-shell[data-level="index"]:has(.notes-list:target) .notes-lists {
+  .notes-shell[data-level="index"] .notes-list[data-current="true"] {
     display: block;
   }
 
@@ -338,25 +365,29 @@
 
   .notes-shell[data-level="index"]:has(.notes-list:target) .notes-list:target {
     display: block;
+  }
+
+  .notes-shell:has(#notes-folders:target) .notes-folders {
+    display: block;
     min-height: calc(100dvh - 48px);
   }
 
-  .notes-shell[data-level="index"]:has(.notes-list:target) .notes-toolbar-nav .notes-back-to-folders {
+  .notes-shell:has(#notes-folders:target) .notes-lists,
+  .notes-shell:has(#notes-folders:target) .notes-reader,
+  .notes-shell:has(#notes-folders:target) .notes-title-block {
+    display: none;
+  }
+
+  .notes-shell:has(#notes-folders:target) .notes-toolbar-nav .notes-folders-toggle {
+    display: none;
+  }
+
+  .notes-shell:has(#notes-folders:target) .notes-toolbar-nav .notes-folders-done {
     display: inline-flex;
   }
 
-  .notes-shell[data-level="index"]:has(.notes-list:target) .notes-title-block {
-    display: none;
-  }
-
-  .notes-shell[data-level="index"] .notes-folders,
-  .notes-shell[data-level="document"] .notes-reader {
-    min-height: calc(100dvh - 48px);
-  }
-
-  .notes-shell[data-level="document"] .notes-folders,
-  .notes-shell[data-level="document"] .notes-lists {
-    display: none;
+  .notes-shell {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }
 
@@ -430,6 +461,6 @@
   }
 
   .notes-reader {
-    padding: 40px 56px;
+    padding: 28px 40px 40px;
   }
 }

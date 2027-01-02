@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img" aria-label="Newcomer by Keigo Higashino">
+  <rect width="300" height="450" fill="#3b1f2b"/>
+  <rect x="36" y="72" width="48" height="4" fill="#e07a5f"/><rect x="36" y="360" width="228" height="1" fill="#e6c3cf"/>
+  <text x="36" y="130" text-anchor="start" fill="#f7e8ef" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">Newcomer</text>
+  <text x="36" y="392" text-anchor="start" fill="#e6c3cf" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="14">Keigo Higashino</text>
+</svg>

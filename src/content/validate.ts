@@ -209,16 +209,16 @@ function validateBooks(): void {
   const seenSlugs = new Set<string>();
   const featured = books.filter((book) => book.featuredOnHome);
 
-  if (books.length === 0) {
-    if (featured.length !== 0) {
-      throw new Error("Empty Books shelf cannot mark a Home-featured item");
-    }
-  } else if (featured.length !== 1) {
-    throw new Error("Books shelf must mark exactly one Home-featured item");
+  if (featured.length > 1) {
+    throw new Error("Books shelf cannot mark more than one Home-featured item");
   }
 
-  if (books.length > 0 && !getFeaturedBook()) {
-    throw new Error("Books shelf is missing the Home-featured item");
+  if (books.length === 0 && featured.length !== 0) {
+    throw new Error("Empty Books shelf cannot mark a Home-featured item");
+  }
+
+  if (books.length > 0 && books.length !== 34) {
+    throw new Error(`Books shelf must contain the 34 supplied titles, found ${books.length}`);
   }
 
   for (const book of books) {
@@ -244,11 +244,44 @@ function validateBooks(): void {
     if (!book.title.trim() || !book.author.trim()) {
       throw new Error(`Book "${book.id}" must have a non-empty title and author`);
     }
-    if (!book.sourceLabel.trim()) {
-      throw new Error(`Book "${book.id}" must have a source label`);
+    if (!Array.isArray(book.aliases) || book.aliases.length === 0) {
+      throw new Error(`Book "${book.id}" must include search aliases`);
     }
-    if (!book.sourceUrl.startsWith("https://")) {
-      throw new Error(`Book "${book.id}" source URL must use https://`);
+    for (const alias of book.aliases) {
+      if (!alias.trim()) {
+        throw new Error(`Book "${book.id}" has an empty alias`);
+      }
+      assertNoLoremIpsum(alias, `book "${book.id}" alias`);
+    }
+    if (book.series !== undefined && !book.series.trim()) {
+      throw new Error(`Book "${book.id}" series must be omitted or non-empty`);
+    }
+    if (book.volume !== undefined) {
+      if (!Number.isInteger(book.volume) || book.volume < 1) {
+        throw new Error(`Book "${book.id}" volume must be a positive integer`);
+      }
+      if (!book.series) {
+        throw new Error(`Book "${book.id}" volume requires a series`);
+      }
+    }
+    if (book.sourceUrl || book.sourceLabel) {
+      if (!book.sourceLabel?.trim()) {
+        throw new Error(`Book "${book.id}" must have a source label`);
+      }
+      if (!book.sourceUrl?.startsWith("https://")) {
+        throw new Error(`Book "${book.id}" source URL must use https://`);
+      }
+      assertNoLoremIpsum(book.sourceLabel, `book "${book.id}" source label`);
+    }
+    if (book.coverSrc) {
+      if (!book.coverSrc.startsWith("/assets/books/")) {
+        throw new Error(`Book "${book.id}" cover must be a local /assets/books/ file`);
+      }
+      if (!book.coverUsage?.trim()) {
+        throw new Error(`Book "${book.id}" cover is missing a usage basis`);
+      }
+      assertPublicFileExists(book.coverSrc, `book cover for "${book.id}"`);
+      assertNoLoremIpsum(book.coverUsage, `book "${book.id}" cover usage`);
     }
     if (book.canonicalPath !== `/books/${book.slug}/`) {
       throw new Error(
@@ -261,12 +294,43 @@ function validateBooks(): void {
 
     assertNoLoremIpsum(book.title, `book "${book.id}" title`);
     assertNoLoremIpsum(book.author, `book "${book.id}" author`);
-    assertNoLoremIpsum(book.sourceLabel, `book "${book.id}" source label`);
     if (book.note) {
       if (!book.note.trim()) {
         throw new Error(`Book "${book.id}" note must be omitted or non-empty`);
       }
       assertNoLoremIpsum(book.note, `book "${book.id}" note`);
+    }
+  }
+
+  if (books.length === 34) {
+    const requiredAliases: Array<{ id: string; alias: string }> = [
+      { id: "the-metamorphosis", alias: "Metamorphosis" },
+      { id: "the-story-of-my-experiments-with-truth", alias: "My Experiments with Truth" },
+      { id: "in-search-of-schrodingers-cat", alias: "Schrodinger" },
+      { id: "one-hundred-years-of-solitude", alias: "Garcia Marquez" },
+      {
+        id: "the-seven-deaths-of-evelyn-hardcastle",
+        alias: "The 7 1/2 Deaths of Evelyn Hardcastle",
+      },
+    ];
+    for (const required of requiredAliases) {
+      const book = books.find((entry) => entry.id === required.id);
+      if (!book?.aliases.includes(required.alias)) {
+        throw new Error(
+          `Book "${required.id}" is missing required alias "${required.alias}"`,
+        );
+      }
+    }
+
+    const kafka = books.find((book) => book.id === "the-metamorphosis");
+    const ovid = books.find((book) => book.id === "metamorphoses");
+    if (!kafka || !ovid || kafka.author !== "Franz Kafka" || ovid.author !== "Ovid") {
+      throw new Error("Kafka and Ovid must remain separate shelf records");
+    }
+
+    const manga = books.filter((book) => book.series && book.volume);
+    if (manga.length !== 8) {
+      throw new Error("Books shelf must include eight separate manga volume records");
     }
   }
 }
@@ -411,6 +475,12 @@ function validateSearchIndex(): void {
     { query: "photos", expectedRoute: "/photo-booth/", expectedTitleIncludes: "photo booth" },
     { query: "photo booth", expectedRoute: "/photo-booth/", expectedTitleIncludes: "photo booth" },
     { query: "books", expectedRoute: "/books/", expectedTitleIncludes: "books" },
+    { query: "book", expectedRoute: "/books/", expectedTitleIncludes: "books" },
+    {
+      query: "schrodinger",
+      expectedRoute: "/books/in-search-of-schrodingers-cat/",
+    },
+    { query: "bleach 74", expectedRoute: "/books/bleach-vol-74/" },
     { query: "neural lab", expectedRoute: "/neural-lab/", expectedTitleIncludes: "neural lab" },
     { query: "neural network", expectedRoute: "/neural-lab/", expectedTitleIncludes: "neural lab" },
     { query: "arcade", expectedRoute: "/arcade/", expectedTitleIncludes: "arcade" },
@@ -462,5 +532,19 @@ function validateSearchIndex(): void {
   const accented = rankSearchItems("  résumé  ");
   if (accented[0]?.route !== "/cv/") {
     throw new Error('Diacritic normalization failed for query "  résumé  "');
+  }
+
+  const murakami = rankSearchItems("murakami").filter((item) => item.type === "book");
+  if (murakami.length !== 5) {
+    throw new Error(
+      `Search query "murakami" must return 5 book results, got ${murakami.length}`,
+    );
+  }
+
+  const ishiguro = rankSearchItems("ishiguro").filter((item) => item.type === "book");
+  if (ishiguro.length !== 2) {
+    throw new Error(
+      `Search query "ishiguro" must return 2 book results, got ${ishiguro.length}`,
+    );
   }
 }

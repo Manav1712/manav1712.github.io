@@ -61,36 +61,29 @@ test("home pill, Files toolbar Search, and Meta+K open the search dialog", async
   await expectSearchOpen(page);
 });
 
-test("empty query shows Notes, Calculator, Files, Résumé, and Contact suggestions", async ({
-  page,
-}) => {
+test("empty query shows four app icons and names", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Search" }).click();
   const { dialog, input } = await expectSearchOpen(page);
 
-  await expect(dialog.getByText("Suggestions", { exact: true })).toBeVisible();
   const results = resultLinks(dialog);
-  await expect(results).toHaveCount(5);
-  await expect(results.nth(0).locator(".search-result-kind")).toHaveText("App");
-  await expect(results.nth(0).locator(".search-result-title")).toHaveText("Notes");
-  await expect(results.nth(0)).toHaveAttribute("href", "/notes/");
-  await expect(results.nth(1).locator(".search-result-kind")).toHaveText("App");
-  await expect(results.nth(1).locator(".search-result-title")).toHaveText("Calculator");
-  await expect(results.nth(1)).toHaveAttribute("href", "/calculator/");
-  await expect(results.nth(2).locator(".search-result-title")).toHaveText("Files");
-  await expect(results.nth(2)).toHaveAttribute("href", "/projects/");
-  await expect(results.nth(3).locator(".search-result-kind")).toHaveText("Shortcut");
-  await expect(results.nth(3).locator(".search-result-title")).toHaveText("Résumé");
-  await expect(results.nth(3)).toHaveAttribute("href", "/cv/");
-  await expect(results.nth(4).locator(".search-result-kind")).toHaveText("Contact");
-  await expect(results.nth(4).locator(".search-result-title")).toHaveText("Contact");
-  await expect(results.nth(4)).toHaveAttribute("href", "/contact/");
+  await expect(results).toHaveCount(4);
+  await expect(results.nth(0).locator(".search-result-title")).toHaveText("Files");
+  await expect(results.nth(0)).toHaveAttribute("href", "/projects/");
+  await expect(results.nth(1).locator(".search-result-title")).toHaveText("Notes");
+  await expect(results.nth(1)).toHaveAttribute("href", "/notes/");
+  await expect(results.nth(2).locator(".search-result-title")).toHaveText("Books");
+  await expect(results.nth(2)).toHaveAttribute("href", "/books/");
+  await expect(results.nth(3).locator(".search-result-title")).toHaveText("Contacts");
+  await expect(results.nth(3)).toHaveAttribute("href", "/contact/");
+  await expect(dialog.locator(".search-result-summary")).toHaveCount(0);
+  await expect(dialog.getByText("1 results")).toHaveCount(0);
 
   await typeQuery(input, "notes");
   await expect(dialog.getByRole("button", { name: "Clear" })).toBeVisible();
   await dialog.getByRole("button", { name: "Clear" }).click();
   await expect(input).toHaveValue("");
-  await expect(dialog.getByText("Suggestions", { exact: true })).toBeVisible();
+  await expect(resultLinks(dialog)).toHaveCount(4);
 });
 
 test("R2 launch acceptance queries rank expected results and no-match state", async ({
@@ -110,6 +103,7 @@ test("R2 launch acceptance queries rank expected results and no-match state", as
     { query: "new note", title: "Notes", href: "/notes/" },
     { query: "files", title: "Files", href: "/projects/" },
     { query: "cv", title: "Résumé", href: "/cv/" },
+    { query: "resume", title: "Résumé", href: "/cv/" },
     {
       query: "princeton",
       title: "Learning for Optimization under Uncertainty",
@@ -122,13 +116,19 @@ test("R2 launch acceptance queries rank expected results and no-match state", as
     },
     { query: "email", title: "Contact", href: "/contact/" },
     { query: "books", title: "Books", href: "/books/" },
+    { query: "book", title: "Books", href: "/books/" },
+    {
+      query: "schrodinger",
+      title: "In Search of Schrödinger’s Cat",
+      href: "/books/in-search-of-schrodingers-cat/",
+    },
+    { query: "bleach 74", title: "Bleach, Vol. 74", href: "/books/bleach-vol-74/" },
     { query: "neural lab", title: "Neural Lab", href: "/neural-lab/" },
     { query: "arcade", title: "Arcade", href: "/arcade/" },
   ];
 
   for (const item of cases) {
     await typeQuery(input, item.query);
-    await expect(dialog.getByText("Results", { exact: true })).toBeVisible();
     const results = resultLinks(dialog);
     await expect(results.nth(0).locator(".search-result-title")).toHaveText(
       item.title,
@@ -136,18 +136,27 @@ test("R2 launch acceptance queries rank expected results and no-match state", as
     await expect(results.nth(0)).toHaveAttribute("href", item.href);
   }
 
+  await typeQuery(input, "book");
+  await expect(dialog.getByText("1 results")).toHaveCount(0);
+
+  await typeQuery(input, "murakami");
+  await expect(resultLinks(dialog)).toHaveCount(5);
+  await expect(resultLinks(dialog).nth(0).locator(".search-result-detail")).toHaveText(
+    "Haruki Murakami",
+  );
+
+  await typeQuery(input, "Ishiguro");
+  await expect(resultLinks(dialog)).toHaveCount(2);
+  await expect(resultLinks(dialog).nth(0).locator(".search-result-detail")).toHaveText(
+    "Kazuo Ishiguro",
+  );
+  await expect(resultLinks(dialog).nth(1).locator(".search-result-detail")).toHaveText(
+    "Kazuo Ishiguro",
+  );
+
   await typeQuery(input, "zzzz");
-  await expect(dialog.getByText("No matches")).toBeVisible();
+  await expect(dialog.locator(".search-empty-title")).toHaveText("No matches");
   await expect(resultLinks(dialog)).toHaveCount(0);
-  await expect(
-    dialog.locator(".search-empty-link", { hasText: "Notes" }),
-  ).toHaveAttribute("href", "/notes/");
-  await expect(
-    dialog.locator(".search-empty-link", { hasText: "Files" }),
-  ).toHaveAttribute("href", "/projects/");
-  await expect(
-    dialog.locator(".search-empty-link", { hasText: "Contact" }),
-  ).toHaveAttribute("href", "/contact/");
 });
 
 test("diacritic and whitespace normalization finds Résumé", async ({ page }) => {
@@ -184,13 +193,13 @@ test("ArrowDown + Enter navigates to the highlighted result", async ({
   const { input } = await expectSearchOpen(page);
   await expect(input).toBeFocused();
 
-  // Suggestions: Notes (0), Calculator (1), Files (2), Résumé (3), Contact (4)
+  // Empty apps: Files (0), Notes (1), Books (2), Contacts (3)
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
 
-  await expect(page).toHaveURL(/\/calculator\/$/);
+  await expect(page).toHaveURL(/\/notes\/$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Calculator" }),
+    page.getByRole("heading", { level: 1, name: "Notes" }),
   ).toBeVisible();
 });
 

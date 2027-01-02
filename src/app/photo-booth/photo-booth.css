@@ -1,32 +1,92 @@
+.booth-page {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 12px 16px calc(20px + env(safe-area-inset-bottom));
+}
+
+.booth-page h1 {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
 .booth {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+}
+
+.booth-stage,
+.booth-effects {
+  position: relative;
+  width: min(100%, 720px);
+  margin: 0 auto;
 }
 
 .booth-stage {
-  position: relative;
   overflow: hidden;
-  border-radius: 18px;
-  background: #0c0c10;
+  aspect-ratio: 4 / 3;
+  border-radius: 22px;
+  background: #07070a;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 16px 36px rgba(0, 0, 0, 0.28);
 }
 
-.booth-video,
+.booth-source {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  max-width: 720px;
+  aspect-ratio: 4 / 3;
+  opacity: 0.02;
+  pointer-events: none;
+}
+
+.booth-stage[hidden] {
+  display: none !important;
+}
+
+.booth-live,
 .booth-preview {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   background: #000000;
-}
-
-.booth-video {
-  min-height: 180px;
   object-fit: cover;
-  transform: scaleX(-1);
 }
 
-.booth-stage [hidden] {
+.booth-preview {
+  object-fit: contain;
+}
+
+.booth-stage [hidden],
+.booth-effects [hidden] {
   display: none !important;
+}
+
+.booth-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  background: rgba(7, 7, 10, 0.42);
+  color: #f5f5f7;
+  text-align: center;
+}
+
+.booth-overlay p {
+  margin: 0;
+  max-width: 28ch;
 }
 
 .booth-countdown {
@@ -43,10 +103,69 @@
   pointer-events: none;
 }
 
-.booth-actions {
+.booth-effects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.booth-effect {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: #121218;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.booth-effect[aria-pressed="true"] {
+  border-color: #f0c36a;
+  box-shadow: 0 0 0 2px rgba(240, 195, 106, 0.35);
+}
+
+.booth-effect canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  background: #000000;
+}
+
+.booth-effect span {
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.booth-controls {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
   gap: 10px;
+}
+
+.booth-shutter {
+  width: 72px;
+  height: 72px;
+  min-width: 72px;
+  min-height: 72px;
+  border: 4px solid #f5f5f7;
+  border-radius: 50%;
+  background: #f5f5f7;
+  box-shadow: inset 0 0 0 6px #1c1c20;
+  cursor: pointer;
+}
+
+.booth-shutter:disabled {
+  cursor: default;
+  opacity: 0.55;
 }
 
 .booth-button,
@@ -86,4 +205,60 @@
 
 .booth-status {
   margin: 0;
+  text-align: center;
+}
+
+.booth-filmstrip {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+}
+
+.booth-thumb {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 48px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: #000000;
+  cursor: pointer;
+}
+
+.booth-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.booth-denied {
+  gap: 12px;
+  justify-items: center;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .booth-page {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .booth-effect span {
+    font-size: 11px;
+  }
+
+  .booth-shutter {
+    width: 68px;
+    height: 68px;
+  }
+}
+
+@media (min-width: 900px) {
+  .booth-page {
+    padding-top: 16px;
+  }
 }

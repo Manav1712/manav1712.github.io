@@ -101,6 +101,96 @@ export function predict(state: TrainerState, x: number, y: number): number {
     : predictHidden(state.hidden, x, y);
 }
 
+export type LinearInspection = {
+  readonly xContribution: number;
+  readonly yContribution: number;
+  readonly bias: number;
+  readonly logit: number;
+};
+
+export type HiddenUnitInspection = {
+  readonly index: number;
+  readonly preActivation: number;
+  readonly activation: number;
+  readonly outputWeight: number;
+  readonly contribution: number;
+};
+
+export type HiddenInspection = {
+  readonly units: readonly HiddenUnitInspection[];
+  readonly bias: number;
+  readonly logit: number;
+};
+
+export type ModelInspection = {
+  readonly probability: number;
+  readonly predicted: 0 | 1;
+  readonly logit: number;
+  readonly linear: LinearInspection | null;
+  readonly hidden: HiddenInspection | null;
+};
+
+/**
+ * Read-only forward pass for the inspector. Training math is unchanged;
+ * this exposes the same linear logit terms and hidden-unit activations
+ * the predictor already uses.
+ */
+export function inspect(
+  state: TrainerState,
+  x: number,
+  y: number,
+): ModelInspection {
+  if (state.kind === "linear") {
+    const xContribution = state.linear.w1 * x;
+    const yContribution = state.linear.w2 * y;
+    const logit = xContribution + yContribution + state.linear.b;
+    const probability = sigmoid(logit);
+    return {
+      probability,
+      predicted: probability >= 0.5 ? 1 : 0,
+      logit,
+      linear: {
+        xContribution,
+        yContribution,
+        bias: state.linear.b,
+        logit,
+      },
+      hidden: null,
+    };
+  }
+
+  const units: HiddenUnitInspection[] = [];
+  let logit = state.hidden.bOut;
+  for (let i = 0; i < HIDDEN_UNITS; i += 1) {
+    const weights = state.hidden.wHidden[i];
+    const preActivation =
+      weights[0] * x + weights[1] * y + state.hidden.bHidden[i];
+    const activation = relu(preActivation);
+    const outputWeight = state.hidden.wOut[i];
+    const contribution = outputWeight * activation;
+    logit += contribution;
+    units.push({
+      index: i,
+      preActivation,
+      activation,
+      outputWeight,
+      contribution,
+    });
+  }
+  const probability = sigmoid(logit);
+  return {
+    probability,
+    predicted: probability >= 0.5 ? 1 : 0,
+    logit,
+    linear: null,
+    hidden: {
+      units,
+      bias: state.hidden.bOut,
+      logit,
+    },
+  };
+}
+
 export function computeLoss(
   state: TrainerState,
   points: readonly NeuralPoint[],

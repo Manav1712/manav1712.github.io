@@ -7,16 +7,16 @@ async function expectVeilGone(page: Page) {
   });
 }
 
-test("Desk notebook launch and Home return restores focus when possible", async ({
+test("page 1 Notes launch and Home return restores focus when possible", async ({
   page,
 }) => {
   const errors = collectPageErrors(page);
 
   await page.goto("/");
-  const notebook = page.locator('[data-launch-id="widget-notebook"]');
-  await expect(notebook).toBeVisible();
+  const notes = page.locator('[data-launch-id="grid-1-notes"]');
+  await expect(notes).toBeVisible();
 
-  await notebook.click();
+  await notes.click();
   await expect(page).toHaveURL(/\/notes\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "Notes" })).toBeVisible();
   await expectVeilGone(page);
@@ -27,24 +27,24 @@ test("Desk notebook launch and Home return restores focus when possible", async 
   await expectVeilGone(page);
   await expect(page.locator("[data-home-pager]")).toHaveAttribute(
     "data-active-page",
-    "desk",
+    "1",
   );
 
-  const returnedTile = page.locator('[data-launch-id="widget-notebook"]');
+  const returnedTile = page.locator('[data-launch-id="grid-1-notes"]');
   await expect(returnedTile).toBeVisible();
   await expect(returnedTile).toBeFocused();
 
   expect(errors).toEqual([]);
 });
 
-test("Play launch returns to Play and focuses the originating tile", async ({
+test("page 2 launch returns to page 2 and focuses the originating tile", async ({
   page,
 }) => {
   const errors = collectPageErrors(page);
 
   await page.goto("/");
-  await page.getByRole("button", { name: "Play" }).click();
-  const calcTile = page.locator('[data-launch-id="widget-play-calculator"]');
+  await page.getByRole("button", { name: "Page 2 of 2" }).click();
+  const calcTile = page.locator('[data-launch-id="grid-2-calculator"]');
   await expect(calcTile).toBeVisible();
 
   await calcTile.click();
@@ -57,18 +57,18 @@ test("Play launch returns to Play and focuses the originating tile", async ({
   await expectVeilGone(page);
   await expect(page.locator("[data-home-pager]")).toHaveAttribute(
     "data-active-page",
-    "play",
+    "2",
   );
-  await expect(page.getByRole("button", { name: "Play" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Page 2 of 2" })).toHaveAttribute(
     "aria-current",
     "page",
   );
-  await expect(page.locator('[data-launch-id="widget-play-calculator"]')).toBeFocused();
+  await expect(page.locator('[data-launch-id="grid-2-calculator"]')).toBeFocused();
 
   expect(errors).toEqual([]);
 });
 
-test("cold deep-link Home return lands on Desk without a stuck transition veil", async ({
+test("cold deep-link Home return lands on page 1 without a stuck transition veil", async ({
   page,
 }) => {
   const errors = collectPageErrors(page);
@@ -82,7 +82,7 @@ test("cold deep-link Home return lands on Desk without a stuck transition veil",
   await expectVeilGone(page);
   await expect(page.locator("[data-home-pager]")).toHaveAttribute(
     "data-active-page",
-    "desk",
+    "1",
   );
 
   expect(errors).toEqual([]);
@@ -100,14 +100,13 @@ test("dock Notes launch lands on /notes/", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("Play New note widget keeps a new-tab-safe href", async ({ page }) => {
+test("Files grid icon keeps a new-tab-safe href", async ({ page }) => {
   const errors = collectPageErrors(page);
 
   await page.goto("/");
-  await page.getByRole("button", { name: "Play" }).click();
-  await expect(page.locator('[data-launch-id="widget-play-new-note"]')).toHaveAttribute(
+  await expect(page.locator('[data-launch-id="grid-1-files"]')).toHaveAttribute(
     "href",
-    "/notes/?compose=1",
+    "/projects/",
   );
 
   expect(errors).toEqual([]);
@@ -126,13 +125,15 @@ test("rapid double dock navigation clears the veil and lands on a valid app", as
     .catch(() => undefined);
 
   await expect(page).toHaveURL(/\/(projects|notes)\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: /^(Files|Notes)$/ }),
+  ).toBeVisible();
   await expectVeilGone(page);
 
   expect(errors).toEqual([]);
 });
 
-test("reduced motion Home → Play → Files → Home restores Play and focus", async ({
+test("reduced motion Home → page 2 → Calculator → Home restores page 2 and focus", async ({
   browser,
 }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
@@ -142,10 +143,10 @@ test("reduced motion Home → Play → Files → Home restores Play and focus", 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Manav Jairam" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Play" }).click();
-  await page.locator('[data-launch-id="shortcut-play-files"]').click();
-  await expect(page).toHaveURL(/\/projects\/$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Files" })).toBeVisible();
+  await page.getByRole("button", { name: "Page 2 of 2" }).click();
+  await page.locator('[data-launch-id="grid-2-calculator"]').click();
+  await expect(page).toHaveURL(/\/calculator\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Calculator" })).toBeVisible();
   await expectVeilGone(page);
 
   await page.getByRole("link", { name: "Home", exact: true }).click();
@@ -154,9 +155,9 @@ test("reduced motion Home → Play → Files → Home restores Play and focus", 
   await expectVeilGone(page);
   await expect(page.locator("[data-home-pager]")).toHaveAttribute(
     "data-active-page",
-    "play",
+    "2",
   );
-  await expect(page.locator('[data-launch-id="shortcut-play-files"]')).toBeFocused();
+  await expect(page.locator('[data-launch-id="grid-2-calculator"]')).toBeFocused();
 
   expect(errors).toEqual([]);
   await context.close();

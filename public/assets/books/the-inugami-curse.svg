@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450" role="img" aria-label="The Inugami Curse by Seishi Yokomizo">
+  <rect width="300" height="450" fill="#10262b"/>
+  <rect x="0" y="0" width="28" height="450" fill="#2ec4b6"/><rect x="28" y="0" width="8" height="450" fill="#b5d8d3" opacity="0.4"/>
+  <text x="168" y="190" text-anchor="middle" fill="#e5f7f4" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">The Inugami</text><text x="168" y="222" text-anchor="middle" fill="#e5f7f4" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="600">Curse</text>
+  <text x="168" y="408" text-anchor="middle" fill="#b5d8d3" font-family="'Trebuchet MS', 'Segoe UI', sans-serif" font-size="14">Seishi Yokomizo</text>
+</svg>

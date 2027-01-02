@@ -4,6 +4,9 @@ import "./globals.css";
 import "./calculator.css";
 import "./notes.css";
 import "./books.css";
+import "./files.css";
+import "./contact.css";
+import "./cv.css";
 import "./search.css";
 import "./transitions.css";
 

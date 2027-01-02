@@ -39,37 +39,38 @@ test("contact card leads with identity, compact email/copy actions, and labeled 
   await expect(page.getByRole("heading", { level: 1, name: "Contact" })).toBeVisible();
   await expect(page.locator(".contact-name")).toHaveText("Manav Jairam");
   await expect(page.locator(".contact-meta")).toContainText("Bay Area, CA");
+  await expect(page.locator(".contact-meta")).toContainText(
+    "AI Infrastructure & Systems Engineer",
+  );
 
   await expect(page.getByRole("link", { name: "manav172022@gmail.com" })).toHaveAttribute(
     "href",
     "mailto:manav172022@gmail.com",
   );
-  await expect(page.getByRole("link", { name: "Send email" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Email", exact: true })).toHaveAttribute(
     "href",
     "mailto:manav172022@gmail.com",
   );
-  await expect(page.getByRole("link", { name: /github\.com\/Manav1712/i })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "GitHub", exact: true })).toHaveAttribute(
     "href",
     "https://github.com/Manav1712",
   );
-  await expect(page.getByRole("link", { name: /linkedin\.com\/in\/manav-jairam/i })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "LinkedIn", exact: true })).toHaveAttribute(
     "href",
     "https://www.linkedin.com/in/manav-jairam-0a881a1aa/",
   );
-  await expect(page.getByRole("link", { name: "View résumé page" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Résumé", exact: true })).toHaveAttribute(
     "href",
     "/cv/",
   );
-  await expect(page.getByRole("link", { name: "Download Résumé (PDF)" })).toHaveAttribute(
-    "href",
-    "/assets/resume.pdf",
-  );
+  await expect(page.getByRole("link", { name: "Directory" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Text view" })).toHaveCount(0);
 
   await expect(page.locator("dt", { hasText: "GitHub" })).toBeVisible();
   await expect(page.locator("dt", { hasText: "LinkedIn" })).toBeVisible();
   await expect(page.locator("dt", { hasText: "Résumé" })).toBeVisible();
 
-  const copyEmail = page.getByRole("button", { name: "Copy email" });
+  const copyEmail = page.getByRole("button", { name: "Copy" });
   const box = await copyEmail.boundingBox();
   expect(box).not.toBeNull();
   expect(box!.width).toBeGreaterThanOrEqual(44);
@@ -88,38 +89,38 @@ test("contact copy-email falls back to selectable text when clipboard fails", as
 }) => {
   await stubClipboardFailure(page);
   await page.goto("/contact/");
-  await page.getByRole("button", { name: "Copy email" }).click();
+  await page.getByRole("button", { name: "Copy" }).click();
 
   await expect(page.getByText("Email copied")).toHaveCount(0);
   const fallback = page.getByRole("textbox", { name: "Email" });
   await expect(fallback).toBeVisible();
   await expect(fallback).toHaveAttribute("readonly", "");
   await expect(fallback).toHaveValue("manav172022@gmail.com");
+  await expect(fallback).toBeFocused();
 });
 
-test("résumé page links to PDF, files, research, notes, and contact", async ({ page }) => {
+test("résumé page opens as a document with PDF actions and an HTML reading path", async ({
+  page,
+}) => {
   await page.goto("/cv/");
 
   await expect(page.getByRole("heading", { level: 1, name: "Résumé" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open PDF" })).toHaveAttribute(
+    "href",
+    "/assets/resume.pdf",
+  );
   await expect(page.getByRole("link", { name: "Download Résumé (PDF)" })).toHaveAttribute(
     "href",
     "/assets/resume.pdf",
   );
-  await expect(page.getByRole("link", { name: "Browse Files" })).toHaveAttribute(
+  await expect(page.getByText("Manav Jairam")).toBeVisible();
+  await expect(page.getByText("AI Infrastructure & Systems Engineer")).toBeVisible();
+  await expect(page.getByRole("link", { name: "manav172022@gmail.com" })).toHaveAttribute(
     "href",
-    "/projects/",
+    "mailto:manav172022@gmail.com",
   );
-  await expect(
-    page.getByRole("link", { name: "Learning for Optimization under Uncertainty" }),
-  ).toHaveAttribute("href", "/projects/princeton/");
-  await expect(page.getByRole("link", { name: "Browse Notes" })).toHaveAttribute(
-    "href",
-    "/notes/",
-  );
-  await expect(page.getByRole("link", { name: "Contact Manav Jairam" })).toHaveAttribute(
-    "href",
-    "/contact/",
-  );
+  await expect(page.locator(".cv-embed")).toHaveAttribute("data", "/assets/resume.pdf");
+  await expect(page.getByRole("link", { name: "Directory" })).toHaveCount(0);
 });
 
 test("contact, résumé, and princeton remain readable with JavaScript disabled", async ({
@@ -141,9 +142,11 @@ test("contact, résumé, and princeton remain readable with JavaScript disabled"
     "href",
     "/assets/resume.pdf",
   );
-  await expect(
-    page.getByRole("link", { name: "Learning for Optimization under Uncertainty" }),
-  ).toHaveAttribute("href", "/projects/princeton/");
+  await expect(page.getByRole("link", { name: "Open PDF" })).toHaveAttribute(
+    "href",
+    "/assets/resume.pdf",
+  );
+  await expect(page.getByText("Manav Jairam")).toBeVisible();
 
   await page.goto("/projects/princeton/");
   await expect(
